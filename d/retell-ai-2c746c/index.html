@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Deal Desk for Retell AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f5f1;--panel:#fff;--ink:#17181c;--mute:#5f626b;--edge:#e2e0d8;--ok:#1d7a4f;--okbg:#e3f3ea;--warn:#9a6200;--warnbg:#fbf0d6;--hi:#b4321f;--hibg:#fae3de;--legal:#5a3fb0;--legalbg:#ece6fb;--accent:#17181c}
+@media (prefers-color-scheme:dark){:root{--bg:#121316;--panel:#1b1c20;--ink:#eeeff2;--mute:#a2a5ae;--edge:#2c2e34;--ok:#5fd39a;--okbg:#173327;--warn:#f0bb52;--warnbg:#3a2d12;--hi:#ff8a75;--hibg:#3d1d18;--legal:#b9a6ff;--legalbg:#2a2342;--accent:#eeeff2}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(30px,4.2vw,44px);font-weight:800;text-wrap:balance}
+h2{font-size:21px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.lede{color:var(--mute);margin-top:12px;max-width:66ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+.stats div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px 14px}
+.stats b{display:block;font-size:28px;font-weight:800;line-height:1}
+.stats span{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.queue button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;background:transparent;border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin-bottom:8px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.queue button:hover{border-color:var(--mute)}
+.queue button.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.queue .co{font-weight:700}
+.queue .sub{font-size:13px;color:var(--mute);grid-column:1}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;align-self:start}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-hi{background:var(--hibg);color:var(--hi)}.p-legal{background:var(--legalbg);color:var(--legal)}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.rules label{display:block;font-size:13px;color:var(--mute)}
+.rules output{float:right;font-weight:700;color:var(--ink)}
+input[type=range]{width:100%;height:40px;accent-color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;font-size:14px;margin:4px 0 14px}
+.facts span{display:block;color:var(--mute);font-size:12px}
+.checks div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--edge);font-size:14px}
+.checks i{font-style:normal;font-weight:800;text-align:center}
+.checks .pass i{color:var(--ok)}.checks .flag i{color:var(--hi)}
+.route{margin-top:14px;padding:12px;border-radius:10px;background:var(--bg);font-size:15px}
+.route ol{margin:6px 0 0;padding-left:20px}
+.slack{font-family:"IBM Plex Mono",monospace;font-size:13px;white-space:pre-wrap;background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:12px;margin-top:12px}
+button.act{font:700 14px "Inter Tight",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--edge)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+form label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+form input,form select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:8px;padding:8px 10px;min-height:44px}
+form .full{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+form .full label{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:14px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.flow div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px;font-size:14px}
+.flow b{display:block;font-size:15px;margin-bottom:4px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.rules,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.rules,.flow,form,.facts{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>A deal desk that answers in minutes, not days</h1>
+  <p class="lede">A working sketch of the deal desk I'd set up as Retell AI's first GTM operations hire. Every non-standard quote is checked against pricing and terms rules, the margin is worked out, and the request goes to exactly the people who need to approve it, with the reasons attached. Move the rules to see how the approvals change.</p>
+  <div class="stats" id="stats"></div>
+  <div class="rules box" role="group" aria-label="Approval rules">
+    <div><label for="rAuto">Auto-approve discounts up to <output id="oAuto"></output></label><input type="range" id="rAuto" min="0" max="20" value="10"></div>
+    <div><label for="rFounder">Founder approval above <output id="oFounder"></output></label><input type="range" id="rFounder" min="15" max="45" value="25"></div>
+    <div><label for="rMargin">Minimum gross margin <output id="oMargin"></output></label><input type="range" id="rMargin" min="30" max="75" value="55"></div>
+    <div><label for="rNet">Longest standard payment terms <output id="oNet"></output></label><input type="range" id="rNet" min="15" max="90" step="15" value="30"></div>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="grid">
+    <section class="box">
+      <div class="boxhead"><h2>Deal requests</h2><span class="note" style="margin:0">Newest first</span></div>
+      <div class="queue" id="queue"></div>
+    </section>
+    <section class="box" id="detail" aria-live="polite"></section>
+  </div>
+
+  <section class="box" style="margin-top:16px">
+    <div class="boxhead"><h2>Submit a deal request</h2><span class="note" style="margin:0">Try a deal and see where it goes</span></div>
+    <form id="form">
+      <label>Customer<input name="co" required value="Example Health Co"></label>
+      <label>Committed minutes per month<input name="mins" type="number" min="1000" step="1000" value="400000"></label>
+      <label>Requested price per minute ($)<input name="price" type="number" min="0.01" step="0.005" value="0.055"></label>
+      <label>Term (months)<select name="term"><option>1</option><option selected>12</option><option>24</option><option>36</option></select></label>
+      <label>Payment terms (net days)<select name="net"><option>15</option><option selected>30</option><option>45</option><option>60</option><option>90</option></select></label>
+      <label>Concurrent calls needed<input name="conc" type="number" min="1" value="200"></label>
+      <div class="full">
+        <label><input type="checkbox" name="baa" checked> HIPAA BAA</label>
+        <label><input type="checkbox" name="sla"> Custom uptime SLA</label>
+        <label><input type="checkbox" name="msa"> Customer's own MSA</label>
+        <button class="act" type="submit">Check this deal</button>
+      </div>
+    </form>
+  </section>
+  <p class="note">Sample data: the customers, prices and costs here are made up to show how the rules work. They are not Retell's real pricing.</p>
+
+  <section style="margin-top:36px">
+    <h2>How it would run in production</h2>
+    <div class="flow">
+      <div><b>1. Request</b>The AE builds a quote in the CRM. Anything off the standard price book opens a deal desk request automatically.</div>
+      <div><b>2. Check</b>Rules check price per minute, margin after model and telephony costs, term, payment terms, concurrency and legal asks.</div>
+      <div><b>3. Route</b>Only the approvers a deal needs get pinged in Slack, with the numbers and reasons, and can approve in one click.</div>
+      <div><b>4. Close</b>Approved terms flow into the order form and contract, so what was approved is exactly what gets signed.</div>
+      <div><b>5. Learn</b>A weekly report on cycle time, discount levels and win rates, so the rules are tuned on real deals.</div>
+    </div>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Retell AI. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const LIST=0.07,COST=0.026;
+const REQS=[
+  {co:"Northwind Dental Group",ae:"Priya (AE)",mins:120000,price:0.065,term:12,net:30,conc:40,baa:true,sla:false,msa:false,why:"Rolling out to 60 clinics for appointment reminders."},
+  {co:"Bluepeak Insurance",ae:"Marcus (AE)",mins:900000,price:0.048,term:24,net:45,conc:400,baa:false,sla:true,msa:false,why:"Replacing an offshore claims-intake team; competing with an in-house build."},
+  {co:"Larch Property Mgmt",ae:"Dana (AE)",mins:60000,price:0.07,term:1,net:30,conc:15,baa:false,sla:false,msa:false,why:"Monthly pilot for after-hours maintenance calls."},
+  {co:"Cobalt Lending",ae:"Jordan (AE)",mins:1500000,price:0.042,term:36,net:60,conc:800,baa:false,sla:true,msa:true,why:"Largest deal this quarter. Wants their own MSA and net 60."},
+  {co:"Meadow Home Services",ae:"Sam (AE)",mins:250000,price:0.059,term:12,net:30,conc:120,baa:false,sla:false,msa:false,why:"Inbound booking for HVAC and plumbing; price-shopping two vendors."}
+];
+let reqs=REQS.map(r=>({...r})),sel=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+function evaluate(r){
+  const R={auto:+$("rAuto").value,founder:+$("rFounder").value,margin:+$("rMargin").value,net:+$("rNet").value};
+  const disc=Math.max(0,Math.round((1-r.price/LIST)*1000)/10);
+  const margin=Math.round((1-COST/r.price)*100);
+  const acv=r.mins*r.price*12;
+  const checks=[],approvers=[];
+  const ok=(t,d)=>checks.push({pass:true,t,d}),flag=(t,d)=>checks.push({pass:false,t,d});
+  if(disc<=R.auto)ok("Discount "+disc+"% off list","Within the "+R.auto+"% the AE can give alone.");
+  else if(disc<=R.founder){flag("Discount "+disc+"% off list","Above "+R.auto+"%, so the sales lead signs off.");approvers.push("Sales lead");}
+  else{flag("Discount "+disc+"% off list","Above "+R.founder+"%, so a founder signs off.");approvers.push("Sales lead","Founder");}
+  if(margin>=R.margin)ok("Gross margin "+margin+"%","Covers model and telephony costs with room to spare (floor "+R.margin+"%).");
+  else{flag("Gross margin "+margin+"%","Under the "+R.margin+"% floor after model and telephony costs. Finance reviews.");approvers.push("Finance");}
+  if(r.term>=12)ok(r.term+"-month term","Annual or longer commitment.");
+  else if(disc>0){flag(r.term+"-month term","Discounts need an annual commitment.");approvers.push("Sales lead");}
+  else ok("Month to month at list price","No commitment needed at list price.");
+  if(r.net<=R.net)ok("Net "+r.net+" payment terms","Standard terms.");
+  else{flag("Net "+r.net+" payment terms","Longer than net "+R.net+". Finance reviews cash impact.");approvers.push("Finance");}
+  if(r.conc>Math.max(50,r.mins/1500)){flag(r.conc+" concurrent calls","Higher than usual for this volume. Engineering confirms capacity.");approvers.push("Engineering");}
+  else ok(r.conc+" concurrent calls","In line with the committed volume.");
+  const legal=[r.baa&&"HIPAA BAA",r.sla&&"custom uptime SLA",r.msa&&"customer's own MSA"].filter(Boolean);
+  if(r.msa||r.sla){flag("Legal asks: "+legal.join(", "),"Non-standard contract terms go to legal.");approvers.push("Legal");}
+  else if(r.baa)ok("HIPAA BAA","Standard BAA template, no legal review needed.");
+  else ok("Standard contract","No legal changes requested.");
+  const uniq=[...new Set(approvers)];
+  const level=!uniq.length?"ok":uniq.includes("Founder")?"hi":uniq.includes("Legal")?"legal":"warn";
+  const label=!uniq.length?"Auto-approved":uniq.includes("Founder")?"Founder review":uniq.includes("Legal")?"Legal review":"Needs approval";
+  const hours=!uniq.length?0:Math.max(...uniq.map(a=>({"Sales lead":2,"Finance":8,"Engineering":8,"Founder":4,"Legal":24})[a]));
+  return {disc,margin,acv,checks,approvers:uniq,level,label,hours};
+}
+function render(){
+  ["Auto","Founder","Margin","Net"].forEach(k=>{const v=$("r"+k).value;$("o"+k).textContent=k==="Net"?"net "+v:v+"%"});
+  const ev=reqs.map(evaluate);
+  $("queue").innerHTML=reqs.map((r,i)=>'<button class="'+(i===sel?"sel":"")+'" data-i="'+i+'"><span class="co">'+esc(r.co)+'</span><span class="pill p-'+ev[i].level+'">'+ev[i].label+'</span><span class="sub">'+money(ev[i].acv)+' per year · $'+r.price.toFixed(3)+'/min · '+ev[i].disc+'% off · '+esc(r.ae)+'</span></button>').join("");
+  const auto=ev.filter(e=>!e.approvers.length).length,total=ev.reduce((a,e)=>a+e.acv,0);
+  const avgH=ev.reduce((a,e)=>a+e.hours,0)/ev.length;
+  $("stats").innerHTML=[["Open requests",reqs.length],["Auto-approved",auto],["Pipeline in review",money(total)],["Expected wait",avgH<1?"< 1 hr":Math.round(avgH)+" hrs"]].map(s=>'<div><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join("");
+  const r=reqs[sel],e=ev[sel];
+  const steps=e.approvers.length?'<ol>'+e.approvers.map(a=>'<li>'+a+'</li>').join("")+'</ol>':' None. The AE can send the order form now.';
+  const slack=e.approvers.length
+    ? "#deal-desk\n🧾 "+r.co+" · "+money(e.acv)+"/yr · "+r.term+" mo\n$"+r.price.toFixed(3)+"/min ("+e.disc+"% off list) · "+e.margin+"% margin · net "+r.net+"\nNeeds: "+e.approvers.join(", ")+"\nWhy: "+r.why+"\n\n["+"Approve"+"]  ["+"Counter"+"]  ["+"Decline"+"]"
+    : "#deal-desk\n✅ "+r.co+" auto-approved · "+money(e.acv)+"/yr · $"+r.price.toFixed(3)+"/min\nOrder form is ready for "+r.ae.replace(" (AE)","")+".";
+  $("detail").innerHTML='<div class="boxhead"><h2>'+esc(r.co)+'</h2><span class="pill p-'+e.level+'">'+e.label+'</span></div>'+
+    '<p style="font-size:15px;color:var(--mute);margin-bottom:12px">'+esc(r.why)+'</p>'+
+    '<div class="facts"><div><span>Annual value</span>'+money(e.acv)+'</div><div><span>Price per minute</span>$'+r.price.toFixed(3)+'</div><div><span>Minutes per month</span>'+r.mins.toLocaleString("en-US")+'</div></div>'+
+    '<div class="checks">'+e.checks.map(c=>'<div class="'+(c.pass?"pass":"flag")+'"><i>'+(c.pass?"✓":"!")+'</i><span><b>'+esc(c.t)+'</b><br><span style="color:var(--mute)">'+esc(c.d)+'</span></span></div>').join("")+'</div>'+
+    '<div class="route"><b>Approvals needed:</b>'+steps+'</div>'+
+    '<div class="slack">'+esc(slack)+'</div>';
+}
+$("queue").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;sel=+b.dataset.i;render()});
+["rAuto","rFounder","rMargin","rNet"].forEach(id=>$(id).addEventListener("input",render));
+$("form").addEventListener("submit",ev=>{ev.preventDefault();const f=new FormData(ev.target);
+  reqs.unshift({co:f.get("co")||"New customer",ae:"You",mins:+f.get("mins")||1000,price:+f.get("price")||LIST,term:+f.get("term"),net:+f.get("net"),conc:+f.get("conc")||1,baa:!!f.get("baa"),sla:!!f.get("sla"),msa:!!f.get("msa"),why:"Submitted from the form on this page."});
+  sel=0;render();$("detail").scrollIntoView({behavior:"smooth",block:"nearest"})});
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Seller Onboarding for Factory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0f11;--panel:#17191c;--ink:#f1f1ee;--mute:#a3a6ab;--edge:#2a2d32;--acc:#ff7a3d;--done:#57c785;--doing:#f5c451;--todo:#3a3e45;--bad:#ff7d6e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;color-scheme:dark}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(30px,4.2vw,46px);text-wrap:balance}
+h2{font-size:22px}
+h3{font-size:16px}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.lede{color:var(--mute);margin-top:12px;max-width:68ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+.kpis div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px 14px}
+.kpis b{display:block;font:700 28px/1 "Space Grotesk",sans-serif}
+.kpis span{font-size:13px;color:var(--mute)}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.cohort{overflow-x:auto}
+.grid{display:grid;grid-template-columns:200px repeat(6,minmax(84px,1fr));gap:6px;min-width:760px;align-items:center}
+.grid .h{font-size:12px;color:var(--mute);text-align:center;line-height:1.3}
+.grid .h:first-child{text-align:left}
+.rep{background:transparent;border:1px solid var(--edge);border-radius:8px;color:var(--ink);font:inherit;text-align:left;padding:8px 10px;cursor:pointer;min-height:44px}
+.rep small{display:block;color:var(--mute);font-size:12px}
+.rep.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.cell{height:36px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:700}
+.c-done{background:color-mix(in srgb,var(--done) 30%,var(--panel));color:var(--done)}
+.c-doing{background:color-mix(in srgb,var(--doing) 25%,var(--panel));color:var(--doing)}
+.c-todo{background:var(--todo);color:var(--mute)}
+.c-late{background:color-mix(in srgb,var(--bad) 25%,var(--panel));color:var(--bad)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;margin-top:16px}
+.plan div{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:10px;padding:9px 0;border-top:1px solid var(--edge);font-size:15px;align-items:start}
+.plan span.wk{color:var(--mute);font-size:13px}
+.st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.manager{margin-top:12px;padding:12px;border-left:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--panel));font-size:15px}
+.prompt{background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:12px;font-size:15px;margin-bottom:10px}
+.prompt b{color:var(--acc)}
+textarea{width:100%;min-height:150px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:12px;resize:vertical}
+button{font:700 15px "DM Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#16100b;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--edge)}
+button:focus-visible,textarea:focus-visible{outline:3px solid #6aa8ff;outline-offset:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.score{margin-top:14px}
+.score .total{font:700 34px/1 "Space Grotesk",sans-serif}
+.crit div{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--edge);font-size:14px}
+.crit i{font-style:normal;font-weight:800}
+.crit .y i{color:var(--done)}.crit .n i{color:var(--bad)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.flow div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px;font-size:14px}
+.flow b{display:block;font-size:15px;margin-bottom:4px;font-family:"Space Grotesk",sans-serif}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.flow{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>From day one to first closed deal, on one page</h1>
+  <p class="lede">A working sketch of the onboarding system I'd build as Factory's sales enablement manager. Each new seller follows a certification track, managers see who's ahead and who's stuck, and reps practice the hardest conversations with instant feedback against the same rubric managers use.</p>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="box cohort">
+    <div class="boxhead"><h2>December cohort: certification progress</h2><span class="note" style="margin:0">Select a person to see their plan</span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <div class="split">
+    <section class="box" id="plan" aria-live="polite"></section>
+    <section class="box">
+      <div class="boxhead"><h2>Practice the objection</h2><span class="note" style="margin:0">Certification 3: competitive positioning</span></div>
+      <div class="prompt"><b>Engineering VP:</b> "Our developers already have an AI coding assistant. Why would we need Factory too?"</div>
+      <label for="answer" class="note" style="display:block;margin:0 0 6px">Your answer</label>
+      <textarea id="answer"></textarea>
+      <div class="actions"><button id="grade">Score my answer</button><button class="ghost" id="weak">Load a weak answer</button><button class="ghost" id="strong">Load a strong answer</button></div>
+      <div class="score" id="score" aria-live="polite"></div>
+    </section>
+  </div>
+  <p class="note">Sample data: the people, dates and scores are made up. This page scores answers with a fixed checklist so you can see the rubric; in production a model would grade against the same rubric, and a manager would review every certification.</p>
+
+  <section style="margin-top:36px">
+    <h2>How it would run in production</h2>
+    <div class="flow">
+      <div><b>1. Enroll</b>A new hire in the HR system starts a role-based track: AE, SE or SDR, each with a 90-day plan.</div>
+      <div><b>2. Learn</b>Short modules on the product, the buyer and the competition, built from real calls and docs, refreshed by an agent when the product ships.</div>
+      <div><b>3. Certify</b>Recorded roleplays graded against a rubric, with a manager signing off. Retakes are coached, not punished.</div>
+      <div><b>4. Ramp</b>Time to first meeting, first pipeline and first closed deal, tracked per rep and per cohort.</div>
+      <div><b>5. Improve</b>Each cohort's scores and ramp times show which modules to fix before the next class starts.</div>
+    </div>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Factory. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const CERTS=["Product fundamentals","Buyer and discovery","Competitive positioning","Live demo","Pricing and proposals","Shadow to solo"];
+const WEEKS=[1,2,3,4,6,8];
+const TODAY_WEEK=5;
+const REPS=[
+  {name:"Alana Brooks",role:"Account Executive",start:"Nov 3",status:["done","done","done","doing","todo","todo"],scores:[92,88,81],first:{meeting:"Day 12",pipeline:"Day 24",deal:null},mgr:"Ahead of plan. Pair her with the next cohort as a peer coach for discovery."},
+  {name:"Dev Patel",role:"Solutions Engineer",start:"Nov 3",status:["done","done","doing","doing","todo","todo"],scores:[95,79],first:{meeting:"Day 15",pipeline:"Day 30",deal:null},mgr:"Strong on product, still memorizing the competitive story. One more roleplay this week."},
+  {name:"Marco Silva",role:"Account Executive",start:"Nov 3",status:["done","late","todo","todo","todo","todo"],scores:[74],first:{meeting:null,pipeline:null,deal:null},mgr:"Two weeks behind on discovery. Schedule a 1:1 with his manager and a recorded retake by Friday."},
+  {name:"Hannah Cho",role:"SDR",start:"Nov 10",status:["done","done","doing","todo","todo","todo"],scores:[90,85],first:{meeting:"Day 9",pipeline:"Day 21",deal:null},mgr:"Booking meetings already. Move her into objection practice early."},
+  {name:"Sam Okafor",role:"Account Executive",start:"Nov 10",status:["done","doing","todo","todo","todo","todo"],scores:[86],first:{meeting:"Day 18",pipeline:null,deal:null},mgr:"On plan. Watch the discovery certification next week."}
+];
+let sel=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LBL={done:"Certified",doing:"In progress",todo:"Not started",late:"Behind"};
+function render(){
+  $("grid").innerHTML='<div class="h">Person</div>'+CERTS.map((c,i)=>'<div class="h">'+c+'<br>wk '+WEEKS[i]+'</div>').join("")+
+    REPS.map((r,i)=>'<button class="rep'+(i===sel?" sel":"")+'" data-i="'+i+'">'+esc(r.name)+'<small>'+r.role+' · started '+r.start+'</small></button>'+r.status.map(s=>'<div class="cell c-'+s+'">'+LBL[s]+'</div>').join("")).join("");
+  const all=REPS.flatMap(r=>r.scores),done=REPS.reduce((a,r)=>a+r.status.filter(s=>s==="done").length,0);
+  const late=REPS.filter(r=>r.status.includes("late")).length;
+  $("kpis").innerHTML=[["New sellers in cohort",REPS.length],["Certifications passed",done+" of "+REPS.length*CERTS.length],["Average certification score",Math.round(all.reduce((a,b)=>a+b,0)/all.length)],["Behind plan",late]].map(k=>'<div><b>'+k[1]+'</b><span>'+k[0]+'</span></div>').join("");
+  const r=REPS[sel];
+  const firsts=[["First meeting",r.first.meeting],["First pipeline",r.first.pipeline],["First closed deal",r.first.deal]];
+  $("plan").innerHTML='<div class="boxhead"><h2>'+esc(r.name)+'</h2><span class="note" style="margin:0">'+r.role+' · week '+TODAY_WEEK+' of 13</span></div>'+
+    '<div class="plan">'+CERTS.map((c,i)=>'<div><span class="wk">Week '+WEEKS[i]+'</span><span>'+c+(r.scores[i]?' · score '+r.scores[i]:'')+'</span><span class="st c-'+r.status[i]+'">'+LBL[r.status[i]]+'</span></div>').join("")+
+    firsts.map(f=>'<div><span class="wk">Ramp</span><span>'+f[0]+'</span><span class="st '+(f[1]?"c-done":"c-todo")+'">'+(f[1]||"Not yet")+'</span></div>').join("")+'</div>'+
+    '<div class="manager"><b>Note for the manager:</b> '+esc(r.mgr)+'</div>';
+}
+const RUBRIC=[
+  {t:"Asks a question before pitching",d:"Finds out how they use their assistant today.",test:a=>/\?/.test(a)},
+  {t:"Grounds it in their work",d:"Names a real job: migrations, backlog, code review, tickets, incidents, tests.",test:a=>/(migrat|backlog|review|ticket|incident|test|refactor|upgrade|tech debt)/i.test(a)},
+  {t:"Explains the difference clearly",d:"Assistant suggests code as you type; agents take a whole task from ticket to pull request.",test:a=>/(agent|autonom|end.to.end|whole task|entire task|pull request|\bPR\b|ticket to)/i.test(a)&&/(autocomplete|suggest|as you type|in the editor|complement|alongside|keep)/i.test(a)},
+  {t:"Uses a number",d:"Hours saved, weeks cut, a share of the backlog.",test:a=>/\d/.test(a)},
+  {t:"Doesn't attack what they have",d:"Positions as additive instead of telling them they chose wrong.",test:a=>!/(worse|bad|inferior|waste|outdated|rip (it )?out)/i.test(a)},
+  {t:"Ends with a next step",d:"A pilot, a scoped trial, or a time on the calendar.",test:a=>/(pilot|trial|next week|this week|try it|proof of|schedule|calendar|30 minutes|scoped)/i.test(a)}
+];
+const WEAK="Our product is just better than other assistants. Those tools are outdated and only do autocomplete. Factory is the future of software development and your team will love it.";
+const STRONG="Totally fair, most teams we work with keep their assistant. Can I ask what's sitting in your backlog right now that nobody has time for? For a lot of teams it's migrations or test coverage. Your assistant helps a developer as they type; Factory's agents take a whole task, like upgrading 40 services, from the ticket to a pull request for review. Want to pick one migration and run a two-week pilot so you can compare the hours?";
+function grade(){
+  const a=$("answer").value.trim();
+  if(!a){$("score").innerHTML='<p class="note">Type an answer first, or load one of the examples.</p>';return}
+  const res=RUBRIC.map(c=>({...c,ok:c.test(a)})),pts=res.filter(c=>c.ok).length;
+  const verdict=pts>=5?"Pass. Ready for a manager sign-off.":pts>=3?"Close. Fix the items below and record a retake.":"Not yet. Work through the items below with your manager.";
+  $("score").innerHTML='<div class="total">'+pts+' / '+RUBRIC.length+'</div><p style="margin:4px 0 10px">'+verdict+'</p><div class="crit">'+res.map(c=>'<div class="'+(c.ok?"y":"n")+'"><i>'+(c.ok?"✓":"✗")+'</i><span><b>'+c.t+'</b><br><span style="color:var(--mute)">'+c.d+'</span></span></div>').join("")+'</div>';
+}
+$("grid").addEventListener("click",e=>{const b=e.target.closest(".rep");if(!b)return;sel=+b.dataset.i;render()});
+$("grade").addEventListener("click",grade);
+$("weak").addEventListener("click",()=>{$("answer").value=WEAK;grade()});
+$("strong").addEventListener("click",()=>{$("answer").value=STRONG;grade()});
+render();
+}
+</script>
+</body>
+</html>

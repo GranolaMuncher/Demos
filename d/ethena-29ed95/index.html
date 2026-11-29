@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Pipeline Review for Ethena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f8;--panel:#fff;--ink:#14202b;--mute:#5a6773;--edge:#dde3e9;--brand:#0f6b5c;--brandbg:#e1f1ed;--flag:#b3261e;--flagbg:#fbe5e3;--warn:#8a5a00;--warnbg:#fdf0d5;--ok:#1e6e3e}
+@media (prefers-color-scheme:dark){:root{--bg:#0f151b;--panel:#172029;--ink:#e8eef3;--mute:#9aa7b3;--edge:#26323d;--brand:#5fd0b8;--brandbg:#14302a;--flag:#ff8f86;--flagbg:#3a1a18;--warn:#f2c060;--warnbg:#382b11;--ok:#7ad69c}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;margin:0;letter-spacing:-.01em;line-height:1.12}
+h1{font-size:clamp(30px,4.2vw,44px);text-wrap:balance}
+h2{font-size:22px}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.lede{color:var(--mute);margin-top:12px;max-width:68ch}
+.top{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+.top div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px 14px}
+.top b{display:block;font:700 28px/1 "Source Serif 4",serif}
+.top span{font-size:13px;color:var(--mute)}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:16px;align-items:end;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px;margin-top:16px}
+.controls label{display:block;font-size:14px;color:var(--mute)}
+.controls output{float:right;font-weight:700;color:var(--ink)}
+input[type=range]{width:100%;height:40px;accent-color:var(--brand)}
+button{font:700 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--brand);background:var(--brand);color:var(--panel);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--edge)}
+button:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--edge);border-radius:12px;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:760px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--edge);background:var(--panel);position:sticky;top:0}
+td{padding:10px 12px;border-bottom:1px solid var(--edge);vertical-align:top}
+tr.row{cursor:pointer}
+tr.row:hover td{background:color-mix(in srgb,var(--brand) 5%,var(--panel))}
+tr.sel td{background:var(--brandbg)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin:0 4px 4px 0;white-space:nowrap}
+.t-flag{background:var(--flagbg);color:var(--flag)}.t-warn{background:var(--warnbg);color:var(--warn)}.t-ok{background:var(--brandbg);color:var(--brand)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.fix{border-top:1px solid var(--edge);padding:10px 0;font-size:15px}
+.fix b{display:block}
+.fix .was{color:var(--mute);font-size:14px}
+.memo{white-space:pre-wrap;font-size:15px;background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:14px;line-height:1.6}
+.memo b{font-weight:700}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.flow div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px;font-size:14px}
+.flow b{display:block;font-size:15px;margin-bottom:4px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.controls,.top{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.controls,.flow{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Monday's pipeline review, done before anyone logs in</h1>
+  <p class="lede">A working sketch of an agent I'd build as Ethena's principal RevOps manager. Every Sunday night it reads the open opportunities in Salesforce, flags the ones whose data can't be trusted, drafts the fix for each rep, and writes the forecast note for the weekly review. The rules are adjustable, so the bar matches how the team actually sells.</p>
+  <div class="top" id="top"></div>
+  <div class="controls" role="group" aria-label="Hygiene rules">
+    <div><label for="cStale">Flag no activity after <output id="oStale"></output></label><input type="range" id="cStale" min="7" max="45" value="14"></div>
+    <div><label for="cAge">Flag time in stage over <output id="oAge"></output></label><input type="range" id="cAge" min="1" max="3" step="0.25" value="1.5"></div>
+    <div><label for="cCommit">Commit needs an economic buyer above <output id="oCommit"></output></label><input type="range" id="cCommit" min="10000" max="100000" step="5000" value="40000"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="apply">Apply suggested fixes</button><button class="ghost" id="reset">Reset</button></div>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Opportunity</th><th>Owner</th><th>Stage</th><th>Category</th><th class="num">Amount</th><th>Close date</th><th>Issues found</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="split">
+    <section class="box" id="detail" aria-live="polite"></section>
+    <section class="box">
+      <div class="boxhead"><h2>Forecast note for the weekly review</h2><button class="ghost" id="copy">Copy</button></div>
+      <div class="memo" id="memo"></div>
+    </section>
+  </div>
+  <p class="note">Sample data: the companies, reps and numbers are made up. "Today" on this page is Monday, December 1, 2026.</p>
+
+  <section style="margin-top:36px">
+    <h2>How it would run in production</h2>
+    <div class="flow">
+      <div><b>1. Read</b>A scheduled job pulls open opportunities, stage history, activity and contact roles from Salesforce.</div>
+      <div><b>2. Check</b>Hygiene rules run first, so the facts are exact. Then Claude reads notes and emails for what the fields miss.</div>
+      <div><b>3. Suggest</b>Each rep gets a short Slack list of their deals with a proposed fix they can accept in one click.</div>
+      <div><b>4. Report</b>The forecast note goes to the VP of RevOps and sales leaders before the Monday review.</div>
+      <div><b>5. Improve</b>Track which flags reps accept or reject, and how forecast calls compare with what actually closed.</div>
+    </div>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Ethena. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const TODAY=new Date("2026-12-01T00:00:00");
+const DAYS=d=>Math.round((TODAY-new Date(d+"T00:00:00"))/864e5);
+const NORM={"Discovery":21,"Demo":21,"Proposal":18,"Negotiation":14,"Contracting":10};
+const BASE=[
+  {name:"Harborline Health: 4,200 seats",owner:"Avery",stage:"Negotiation",cat:"Commit",amt:96000,close:"2026-12-19",last:"2026-11-26",inStage:9,next:"Redlines back from their legal",eb:true,note:"CA and NY harassment training deadline drives timing."},
+  {name:"Stonegate Logistics: renewal + expansion",owner:"Jordan",stage:"Proposal",cat:"Commit",amt:58000,close:"2026-12-12",last:"2026-11-04",inStage:31,next:"",eb:false,note:"Champion is the HR director; CFO not yet involved."},
+  {name:"Pinecrest Schools Foundation",owner:"Riley",stage:"Demo",cat:"Best case",amt:22000,close:"2026-11-21",last:"2026-11-18",inStage:12,next:"Send security questionnaire",eb:false,note:"Close date already passed."},
+  {name:"Kestrel Fintech: code of conduct",owner:"Avery",stage:"Contracting",cat:"Commit",amt:41000,close:"2026-12-15",last:"2026-11-28",inStage:6,next:"Signature from GC",eb:true,note:"Clean."},
+  {name:"Alder Retail Group: 11,000 seats",owner:"Morgan",stage:"Discovery",cat:"Best case",amt:180000,close:"2026-12-30",last:"2026-10-29",inStage:44,next:"Follow up",eb:false,note:"Big number, early stage, no recent contact."},
+  {name:"Brightwater Manufacturing",owner:"Jordan",stage:"Negotiation",cat:"Best case",amt:34000,close:"2026-12-22",last:"2026-11-24",inStage:11,next:"Pricing call with procurement",eb:true,note:"Asking for multi-year discount."},
+  {name:"Juniper Hospitality",owner:"Riley",stage:"Proposal",cat:"Pipeline",amt:27000,close:"2027-01-15",last:"2026-11-20",inStage:15,next:"Proposal review with VP People",eb:false,note:"Moved from December last week."},
+  {name:"Orchard Biotech",owner:"Morgan",stage:"Negotiation",cat:"Commit",amt:63000,close:"2026-12-10",last:"2026-11-12",inStage:26,next:"",eb:true,note:"Amount was cut from $78K last week."}
+];
+let opps=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+const fmt=d=>new Date(d+"T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
+let sel=1;
+function check(o){
+  const R={stale:+$("cStale").value,age:+$("cAge").value,commit:+$("cCommit").value};
+  const out=[],idle=DAYS(o.last),limit=Math.round(NORM[o.stage]*R.age);
+  if(DAYS(o.close)>0)out.push({lvl:"flag",t:"Close date passed",d:"Close date was "+fmt(o.close)+". Move it or close the deal.",fix:"Close date → Dec 19, pending rep confirmation"});
+  if(idle>=R.stale)out.push({lvl:"flag",t:"No activity in "+idle+" days",d:"Nothing logged since "+fmt(o.last)+" (limit "+R.stale+").",fix:"Task for "+o.owner+": re-engage the champion this week"});
+  if(!o.next||o.next==="Follow up")out.push({lvl:"warn",t:"No real next step",d:o.next?'"Follow up" doesn\'t say what or when.':"Next step field is empty.",fix:"Next step → book a call with the economic buyer, by Fri"});
+  if(o.inStage>limit)out.push({lvl:"warn",t:o.inStage+" days in "+o.stage,d:"Typical is "+NORM[o.stage]+"; the limit set above is "+limit+".",fix:"Flag for deal review on Monday"});
+  if(o.cat==="Commit"&&!o.eb&&o.amt>=R.commit)out.push({lvl:"flag",t:"Commit without an economic buyer",d:"Over "+money(R.commit)+" and no one with budget is on the contact roles.",fix:"Category → Best case until the buyer is engaged"});
+  if(/cut from/.test(o.note))out.push({lvl:"warn",t:"Amount dropped",d:o.note,fix:"Ask "+o.owner+" why, and note it on the record"});
+  if(o.stage==="Discovery"&&o.amt>=120000&&o.cat!=="Pipeline")out.push({lvl:"warn",t:"Large early-stage deal in forecast",d:"A "+money(o.amt)+" deal in Discovery is rarely a this-quarter close.",fix:"Category → Pipeline; close date → next quarter"});
+  return out;
+}
+function render(){
+  $("oStale").textContent=$("cStale").value+" days";$("oAge").textContent=$("cAge").value+"× normal";$("oCommit").textContent=money(+$("cCommit").value);
+  const res=opps.map(o=>({o,issues:check(o)}));
+  $("rows").innerHTML=res.map((r,i)=>'<tr class="row'+(i===sel?" sel":"")+'" data-i="'+i+'" tabindex="0"><td><b>'+esc(r.o.name)+'</b></td><td>'+r.o.owner+'</td><td>'+r.o.stage+'</td><td>'+r.o.cat+'</td><td class="num">'+money(r.o.amt)+'</td><td>'+fmt(r.o.close)+'</td><td>'+(r.issues.length?r.issues.map(x=>'<span class="tag t-'+x.lvl+'">'+esc(x.t)+'</span>').join(""):'<span class="tag t-ok">Clean</span>')+'</td></tr>').join("");
+  const sum=c=>res.filter(r=>r.o.cat===c).reduce((a,r)=>a+r.o.amt,0);
+  const trusted=res.filter(r=>r.o.cat==="Commit"&&!r.issues.some(x=>x.lvl==="flag")).reduce((a,r)=>a+r.o.amt,0);
+  const flagged=res.filter(r=>r.issues.length).length;
+  $("top").innerHTML=[["Commit as entered",money(sum("Commit"))],["Commit the data supports",money(trusted)],["Best case",money(sum("Best case"))],["Deals needing a fix",flagged+" of "+opps.length]].map(s=>'<div><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join("");
+  const r=res[sel];
+  $("detail").innerHTML='<div class="boxhead"><h2>'+esc(r.o.name)+'</h2></div><p style="color:var(--mute);font-size:15px">'+r.o.owner+' · '+r.o.stage+' · '+r.o.cat+' · '+money(r.o.amt)+' · closes '+fmt(r.o.close)+'</p>'+
+    (r.issues.length?'<p style="margin:12px 0 4px;font-weight:700">Suggested fixes for '+r.o.owner+'</p>'+r.issues.map(x=>'<div class="fix"><b>'+esc(x.fix)+'</b><span class="was">'+esc(x.t)+': '+esc(x.d)+'</span></div>').join(""):'<p style="margin-top:12px">No issues. This deal can be forecast as entered.</p>')+
+    '<p class="note">Context the agent read: '+esc(r.o.note)+'</p>';
+  const risky=res.filter(r=>r.o.cat==="Commit"&&r.issues.some(x=>x.lvl==="flag"));
+  const byRep={};res.forEach(r=>{if(r.issues.length)byRep[r.o.owner]=(byRep[r.o.owner]||0)+1});
+  $("memo").innerHTML='<b>Forecast, week of Dec 1</b>\nCommit as entered: '+money(sum("Commit"))+'. The data supports '+money(trusted)+'.\n'+
+    (risky.length?'\n<b>Commit at risk</b>\n'+risky.map(r=>'• '+esc(r.o.name)+' ('+money(r.o.amt)+'): '+r.issues.filter(x=>x.lvl==="flag").map(x=>x.t.toLowerCase()).join(", ")).join("\n")+'\n':'\nEvery Commit deal passes the checks.\n')+
+    '\n<b>Upside</b>\nBest case adds '+money(sum("Best case"))+'. '+(res.some(r=>r.o.stage==="Discovery"&&r.o.amt>=120000&&r.o.cat!=="Pipeline")?"Alder Retail looks like next quarter, not this one.":"No early-stage deals inflating it.")+
+    '\n\n<b>Cleanup by rep</b>\n'+(Object.keys(byRep).length?Object.entries(byRep).map(([k,v])=>'• '+k+': '+v+' deal'+(v>1?"s":"")).join("\n"):"Nothing to clean up.")+
+    '\n\n<b>Ask for Monday</b>\nWalk through the at-risk Commit deals first, then confirm close dates on anything past due.';
+}
+function reset(){opps=BASE.map(o=>({...o}));render()}
+$("rows").addEventListener("click",e=>{const t=e.target.closest("tr.row");if(!t)return;sel=+t.dataset.i;render()});
+$("rows").addEventListener("keydown",e=>{if(e.key==="Enter"){const t=e.target.closest("tr.row");if(t){sel=+t.dataset.i;render()}}});
+["cStale","cAge","cCommit"].forEach(id=>$(id).addEventListener("input",render));
+$("apply").addEventListener("click",()=>{
+  opps.forEach(o=>{const is=check(o);
+    if(is.some(x=>x.t==="Close date passed"))o.close="2026-12-19";
+    if(is.some(x=>/No activity/.test(x.t)))o.last="2026-12-01";
+    if(is.some(x=>x.t==="No real next step"))o.next="Call with economic buyer, by Fri";
+    if(is.some(x=>/without an economic buyer/.test(x.t)))o.cat="Best case";
+    if(is.some(x=>/Large early-stage/.test(x.t))){o.cat="Pipeline";o.close="2027-02-27"}
+  });render()});
+$("reset").addEventListener("click",()=>{$("cStale").value=14;$("cAge").value=1.5;$("cCommit").value=40000;reset()});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("memo").textContent);$("copy").textContent="Copied"}catch(e){$("copy").textContent="Select and copy"}setTimeout(()=>$("copy").textContent="Copy",1800)});
+reset();
+}
+</script>
+</body>
+</html>
