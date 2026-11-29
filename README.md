@@ -14,7 +14,7 @@ The script makes the unlisted folder, adds the noindex tags and the "nick.day" b
 
 ## One-time setup
 
-1. **GitHub Pages:** repo Settings → Pages → Source: *Deploy from a branch*, branch `claude/charming-heisenberg-72i0f5`, folder `/ (root)`. Custom domain: `demos.nick.day` (already set by the `CNAME` file). Tick *Enforce HTTPS* once the certificate is issued.
+1. **GitHub Pages:** repo Settings → Pages → Source: *Deploy from a branch*, branch `claude/charming-heisenberg-72i0f5`, folder `/ (root)`. Custom domain: `demos.nick.day` (already set by the `CNAME` file).
 2. **DNS (Cloudflare):** `CNAME` record, name `demos`, value `granolamuncher.github.io`, proxied. Cloudflare provides HTTPS, so GitHub's "Enforce HTTPS" stays unavailable; that's expected.
 
 ## Taking a demo down

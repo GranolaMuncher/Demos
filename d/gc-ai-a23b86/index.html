@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Revenue Engine for GC AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Public+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf8f4;--panel:#fff;--ink:#1c1a17;--mute:#625d55;--edge:#e4dfd6;--acc:#2d4a8a;--accbg:#e7ecf7;--good:#24704a;--goodbg:#e2f2e8;--bad:#a63a2a;--badbg:#f8e5e1;--bar1:#2d4a8a;--bar2:#7f9bd6}
+@media (prefers-color-scheme:dark){:root{--bg:#14161b;--panel:#1c1f26;--ink:#eceae5;--mute:#a7a39b;--edge:#2c303a;--acc:#9db6ef;--accbg:#232c43;--good:#77d19f;--goodbg:#183326;--bad:#ff9a88;--badbg:#3a1f1a;--bar1:#9db6ef;--bar2:#4d6599}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Fraunces",Georgia,serif;margin:0;letter-spacing:-.01em;line-height:1.12}
+h1{font-size:clamp(30px,4.2vw,46px);text-wrap:balance}
+h2{font-size:22px}
+h3{font-size:17px}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.lede{color:var(--mute);margin-top:12px;max-width:68ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.tabs button{font:700 15px "Public Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+button:focus-visible,input:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+.panel{display:none;margin-top:16px}
+.panel.on{display:block}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+.sliders label{display:block;font-size:14px;color:var(--mute);margin-top:8px}
+.sliders output{float:right;font-weight:700;color:var(--ink)}
+input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpis div{border:1px solid var(--edge);border-radius:10px;padding:12px;background:var(--bg)}
+.kpis b{display:block;font:700 26px/1.05 "Fraunces",serif}
+.kpis span{font-size:13px;color:var(--mute)}
+.funnel{margin-top:16px}
+.funnel div{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.funnel .bar{height:22px;border-radius:5px;display:flex;overflow:hidden;background:var(--edge)}
+.funnel .bar i{display:block;height:100%}
+.funnel b{text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+.callout{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--accbg);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500}
+.tablewrap{overflow-x:auto}
+.tablewrap table{min-width:640px}
+.st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.s-good{background:var(--goodbg);color:var(--good)}.s-bad{background:var(--badbg);color:var(--bad)}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.plan .box h3{margin-bottom:8px}
+.plan ul{margin:0;padding-left:18px;font-size:15px}
+.plan li{margin:6px 0}
+.plan .tag{font-size:13px;color:var(--acc);font-weight:700;display:block;margin-bottom:4px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:900px){.two,.plan{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.kpis{grid-template-columns:minmax(0,1fr)}.funnel div{grid-template-columns:100px minmax(0,1fr) 70px}}
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<header class="band"><div class="wrap">
+  <h1>GC AI's revenue engine, one model everyone agrees on</h1>
+  <p class="lede">A working sketch of what I'd build first as GC AI's head of revenue operations: one shared model of the funnel from first touch to renewal, across direct and partner channels, with the four numbers the business runs on. Change the assumptions and watch the quarter move. Then see the scorecard and my first 90 days.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-p="model">Revenue model</button>
+    <button role="tab" aria-selected="false" data-p="score">KPI scorecard</button>
+    <button role="tab" aria-selected="false" data-p="plan">First 90 days</button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="panel on" id="model" role="tabpanel">
+    <div class="two">
+      <div class="box sliders" role="group" aria-label="Assumptions">
+        <h2>Quarter assumptions</h2>
+        <label for="aLeads">Inbound legal-team leads <output id="oLeads"></output></label><input type="range" id="aLeads" min="200" max="2000" step="50" value="900">
+        <label for="aPartner">Partner-sourced opportunities <output id="oPartner"></output></label><input type="range" id="aPartner" min="0" max="80" value="24">
+        <label for="aMql">Lead to qualified meeting <output id="oMql"></output></label><input type="range" id="aMql" min="5" max="40" value="18">
+        <label for="aOpp">Meeting to opportunity <output id="oOpp"></output></label><input type="range" id="aOpp" min="20" max="80" value="55">
+        <label for="aWin">Win rate <output id="oWin"></output></label><input type="range" id="aWin" min="10" max="50" value="27">
+        <label for="aAcv">Average first-year contract <output id="oAcv"></output></label><input type="range" id="aAcv" min="15000" max="150000" step="5000" value="48000">
+        <label for="aCycle">Sales cycle <output id="oCycle"></output></label><input type="range" id="aCycle" min="20" max="150" step="5" value="62">
+        <label for="aNrr">Net revenue retention <output id="oNrr"></output></label><input type="range" id="aNrr" min="85" max="150" value="124">
+      </div>
+      <div class="box">
+        <div class="kpis" id="kpis"></div>
+        <div class="funnel" id="funnel"></div>
+        <div class="legend"><span style="--c:var(--bar1)">Direct</span><span style="--c:var(--bar2)">Partner-sourced</span></div>
+        <div class="callout" id="insight"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="score" role="tabpanel">
+    <div class="box tablewrap">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h2>Weekly scorecard</h2><span class="note" style="margin:0">Each number has one owner and one definition</span></div>
+      <table><thead><tr><th>Metric</th><th>How it's defined</th><th>Owner</th><th>This quarter</th><th>Target</th><th>Status</th></tr></thead><tbody id="scoreRows"></tbody></table>
+    </div>
+  </section>
+
+  <section class="panel" id="plan" role="tabpanel">
+    <div class="plan">
+      <div class="box"><span class="tag">Days 1–30</span><h3>Listen and define</h3><ul>
+        <li>Sit in on deals with sales, CS and partners to learn how in-house legal teams actually buy.</li>
+        <li>Write down one definition for each funnel stage, from lead to renewal, and get sales, marketing and CS to sign off.</li>
+        <li>Audit the CRM and tools: what's tracked, what's missing, what nobody uses.</li>
+        <li>Ship the first version of this model and the weekly scorecard.</li></ul></div>
+      <div class="box"><span class="tag">Days 31–60</span><h3>Fix the plumbing</h3><ul>
+        <li>Lead routing and handoffs with SLAs, so no general counsel waits a day for a reply.</li>
+        <li>Partner deal registration and attribution, so partner-sourced revenue is counted the same way every time.</li>
+        <li>A forecast call with clear categories and an AI agent that flags deals the data doesn't support.</li>
+        <li>Renewal and expansion signals from product usage, routed to CS.</li></ul></div>
+      <div class="box"><span class="tag">Days 61–90</span><h3>Scale it</h3><ul>
+        <li>Territory, quota and capacity plan for next year's hiring.</li>
+        <li>Comp plans that reward new logos, expansion and partner deals the way leadership wants.</li>
+        <li>Hire the first RevOps team members against the gaps the audit found.</li>
+        <li>Board-ready revenue reporting that matches finance to the dollar.</li></ul></div>
+    </div>
+  </section>
+  <p class="note">Sample assumptions only: every number on this page is made up to show how the model works. None of it is GC AI's real data.</p>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for GC AI. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const money=n=>n>=1e6?"$"+(n/1e6).toFixed(2)+"M":"$"+Math.round(n/1000)+"K";
+const IDS=["Leads","Partner","Mql","Opp","Win","Acv","Cycle","Nrr"];
+function calc(){
+  const v={};IDS.forEach(k=>v[k]=+$("a"+k).value);
+  const meetings=v.Leads*v.Mql/100,directOpp=meetings*v.Opp/100,opps=directOpp+v.Partner;
+  const pWin=Math.min(70,v.Win+12);
+  const dWon=directOpp*v.Win/100,pWon=v.Partner*pWin/100,won=dWon+pWon;
+  const newArr=won*v.Acv;
+  const velocity=opps*(won/opps)*v.Acv/v.Cycle;
+  const base=6000000,expansion=base*(v.Nrr-100)/100/4;
+  return {v,meetings,directOpp,opps,dWon,pWon,won,newArr,velocity,expansion,pWin,partnerShare:opps?v.Partner/opps:0};
+}
+function render(){
+  const c=calc(),v=c.v;
+  $("oLeads").textContent=v.Leads.toLocaleString("en-US");$("oPartner").textContent=v.Partner;
+  $("oMql").textContent=v.Mql+"%";$("oOpp").textContent=v.Opp+"%";$("oWin").textContent=v.Win+"%";
+  $("oAcv").textContent=money(v.Acv);$("oCycle").textContent=v.Cycle+" days";$("oNrr").textContent=v.Nrr+"%";
+  $("kpis").innerHTML=[["New ARR this quarter",money(c.newArr)],["Pipeline velocity","$"+Math.round(c.velocity).toLocaleString("en-US")+"/day"],["Net expansion this quarter",(c.expansion<0?"−":"")+money(Math.abs(c.expansion))]].map(k=>'<div><b>'+k[1]+'</b><span>'+k[0]+'</span></div>').join("");
+  const max=v.Leads+v.Partner;
+  const rows=[["Leads",v.Leads,0],["Qualified meetings",c.meetings,0],["Opportunities",c.directOpp,v.Partner],["Closed won",c.dWon,c.pWon]];
+  $("funnel").innerHTML=rows.map(r=>{const t=r[1]+r[2];const w=Math.max(1.5,Math.sqrt(t/max)*100);return '<div><span>'+r[0]+'</span><span class="bar" style="width:'+w+'%"><i style="width:'+(t?r[1]/t*100:0)+'%;background:var(--bar1)"></i><i style="width:'+(t?r[2]/t*100:0)+'%;background:var(--bar2)"></i></span><b>'+Math.round(t).toLocaleString("en-US")+'</b></div>'}).join("");
+  const partnerArr=c.pWon*v.Acv;
+  let tip;
+  if(v.Mql<12)tip="The biggest lever right now is lead-to-meeting conversion. Faster routing and better follow-up on inbound legal teams would add more than any other change.";
+  else if(v.Win<20)tip="Win rate is the constraint. I'd review lost deals with sales and tighten qualification before adding more pipeline.";
+  else if(v.Cycle>100)tip="Long cycles are slowing velocity. Mapping legal, procurement and security review steps up front usually takes weeks out.";
+  else tip="Partner-sourced deals close at "+c.pWin+"% here versus "+v.Win+"% direct, and bring "+money(partnerArr)+" of new ARR. That's why partner attribution belongs in the model from day one.";
+  $("insight").innerHTML="<b>What the model says:</b> "+tip;
+  const sc=[
+    ["New ARR","Signed first-year contract value, counted on signature","Sales",money(c.newArr),"$1.5M",c.newArr>=1.5e6],
+    ["Pipeline velocity","Opportunities × win rate × average contract ÷ cycle days","RevOps","$"+Math.round(c.velocity).toLocaleString("en-US")+"/day","$22K/day",c.velocity>=22000],
+    ["Net revenue retention","Revenue from customers a year ago, today ÷ then","Customer Success",v.Nrr+"%","120%",v.Nrr>=120],
+    ["Partner contribution","Share of opportunities registered by a partner first","Partnerships",Math.round(c.partnerShare*100)+"%","15%",c.partnerShare>=.15],
+    ["Speed to lead","Median time from inbound request to first reply","Marketing + Sales","3.4 hrs","1 hr",false]
+  ];
+  $("scoreRows").innerHTML=sc.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td><span class="st '+(r[5]?"s-good":"s-bad")+'">'+(r[5]?"On track":"Behind")+'</span></td></tr>').join("");
+}
+IDS.forEach(k=>$("a"+k).addEventListener("input",render));
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p));
+}));
+render();
+}
+</script>
+</body>
+</html>

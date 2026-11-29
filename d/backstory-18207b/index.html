@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>GTM Metrics for Backstory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f7;--panel:#fff;--ink:#121521;--mute:#5b6072;--edge:#dfe2ea;--acc:#5b3fd6;--accbg:#ece8fd;--up:#1f7a4c;--down:#b3352a;--new:#5b3fd6;--exp:#2f9e8f;--con:#e0913a;--churn:#c8453a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1117;--panel:#181b24;--ink:#eceef4;--mute:#a1a6b6;--edge:#2a2e3b;--acc:#a996ff;--accbg:#262143;--up:#6fd59f;--down:#ff8f84;--new:#a996ff;--exp:#5fd0c0;--con:#f2b066;--churn:#ff8f84}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Manrope",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(30px,4.2vw,46px);font-weight:800;text-wrap:balance}
+h2{font-size:21px;font-weight:800}
+p{margin:0}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.lede{color:var(--mute);margin-top:12px;max-width:68ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+.kpis div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px 14px}
+.kpis b{display:block;font-size:28px;font-weight:800;line-height:1}
+.kpis span{font-size:13px;color:var(--mute)}
+.kpis em{font-style:normal;font-size:13px;font-weight:700;margin-left:6px}
+.up{color:var(--up)}.down{color:var(--down)}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.qtabs{display:flex;gap:6px;flex-wrap:wrap}
+button{font:700 14px "Manrope",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+button:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+.bridge{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:240px;margin-top:8px;padding-top:24px;border-bottom:1px solid var(--edge)}
+.col{position:relative;height:100%}
+.col i{position:absolute;left:12%;right:12%;border-radius:4px}
+.col b{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:800}
+.labels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.qs button{display:block;width:100%;text-align:left;margin-bottom:8px;font-weight:600;padding:10px 12px;height:auto}
+.answer p{margin-bottom:10px}
+.def{font-size:14px;background:var(--accbg);border-radius:8px;padding:10px 12px;margin:10px 0}
+pre{margin:0;white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;padding:10px 12px;font-family:"JetBrains Mono",monospace;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tablewrap{overflow-x:auto}
+.tablewrap table{min-width:680px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.flow div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px;font-size:14px}
+.flow b{display:block;font-size:15px;margin-bottom:4px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.flow{grid-template-columns:minmax(0,1fr)}.bridge,.labels{gap:4px}.col b{font-size:11px}.labels{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<header class="band"><div class="wrap">
+  <h1>One set of GTM numbers, and answers anyone can trust</h1>
+  <p class="lede">A working sketch of what I'd put in place as Backstory's senior director of GTM operations: a single definition for every revenue metric, an ARR bridge that ties to finance, and an AI answers layer on top, so a sales leader asking "why did NDR drop?" gets the number, the definition behind it and the query that produced it.</p>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="box">
+    <div class="boxhead"><h2>ARR bridge</h2><div class="qtabs" id="qtabs"></div></div>
+    <div class="bridge" id="bridge"></div>
+    <div class="labels"><span>Starting ARR</span><span>New logos</span><span>Expansion</span><span>Contraction</span><span>Churn</span><span>Ending ARR</span></div>
+  </section>
+
+  <div class="split">
+    <section class="box qs">
+      <h2 style="margin-bottom:12px">Ask the GTM data</h2>
+      <div id="questions"></div>
+      <p class="note">Answers are computed from the sample data on this page, using the definitions in the table below.</p>
+    </section>
+    <section class="box answer" id="answer" aria-live="polite"></section>
+  </div>
+
+  <section class="box tablewrap" style="margin-top:16px">
+    <div class="boxhead"><h2>Metric definitions</h2><span class="note" style="margin:0">One owner, one formula, one source</span></div>
+    <table><thead><tr><th>Metric</th><th>Definition</th><th>Source of truth</th><th>Owner</th></tr></thead><tbody>
+      <tr><td><b>ARR</b></td><td>Annualized value of active subscription contracts on the last day of the period. Excludes one-time services.</td><td>Billing system, reconciled to finance monthly</td><td>Finance + GTM Ops</td></tr>
+      <tr><td><b>GRR</b></td><td>(Starting ARR − contraction − churn) ÷ starting ARR, for customers active at the start of the period. Capped at 100%.</td><td>ARR snapshot table</td><td>GTM Ops</td></tr>
+      <tr><td><b>NDR</b></td><td>(Starting ARR + expansion − contraction − churn) ÷ starting ARR, same customer group as GRR.</td><td>ARR snapshot table</td><td>GTM Ops</td></tr>
+      <tr><td><b>Pipeline coverage</b></td><td>Open pipeline closing this quarter ÷ remaining new-ARR target.</td><td>CRM opportunities</td><td>Sales leadership</td></tr>
+      <tr><td><b>Win rate</b></td><td>Closed-won ÷ (closed-won + closed-lost), by count, for opportunities that reached the demo stage.</td><td>CRM opportunities</td><td>GTM Ops</td></tr>
+    </tbody></table>
+  </section>
+  <p class="note">Sample data: every account and number here is made up to show how the definitions and answers fit together. None of it is Backstory's data.</p>
+
+  <section style="margin-top:36px">
+    <h2>How it would run in production</h2>
+    <div class="flow">
+      <div><b>1. Model</b>CRM, billing and product data land in the warehouse; dbt models build one ARR snapshot per account per month.</div>
+      <div><b>2. Define</b>Each metric gets a written definition, an owner and tests, so numbers match across every dashboard.</div>
+      <div><b>3. Reconcile</b>ARR ties to finance every month before anything goes to the leadership team or the board.</div>
+      <div><b>4. Answer</b>An AI layer answers questions only from the governed metrics, and always shows its definition and query.</div>
+      <div><b>5. Act</b>Forecast calls, comp, territories and renewals all run off the same numbers.</div>
+    </div>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Backstory. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const Q={
+  "Q2":{start:41.2,newL:4.6,exp:3.1,con:0.9,churn:1.2,cov:3.4,win:24,top:[["Northgate Systems","expansion",0.9],["Halcyon Cloud","new logo",0.7],["Verdant Pay","churn",-0.5]]},
+  "Q3":{start:46.8,newL:3.9,exp:2.2,con:1.4,churn:2.1,cov:2.6,win:21,top:[["Meridian Health","churn",-0.9],["Quarry Labs","contraction",-0.6],["Brightline Bank","expansion",0.8]]}
+};
+let q="Q3",ask=0;
+const $=id=>document.getElementById(id);
+const m=n=>"$"+n.toFixed(1)+"M";
+function stats(d){const end=d.start+d.newL+d.exp-d.con-d.churn;return{end,grr:(d.start-d.con-d.churn)/d.start*100,ndr:(d.start+d.exp-d.con-d.churn)/d.start*100}}
+const QUESTIONS=[
+  {t:"Why did NDR drop this quarter?",a:()=>{const a=stats(Q.Q2),b=stats(Q.Q3),d=Q.Q3;return{p:"NDR fell from "+a.ndr.toFixed(1)+"% in Q2 to "+b.ndr.toFixed(1)+"% in Q3. Two things drove it: churn rose from "+m(Q.Q2.churn)+" to "+m(d.churn)+", led by Meridian Health ("+m(0.9)+"), and expansion slowed from "+m(Q.Q2.exp)+" to "+m(d.exp)+".",def:"NDR = (starting ARR + expansion − contraction − churn) ÷ starting ARR, customers active on Jul 1.",sql:"select quarter,\n  sum(expansion) as exp, sum(contraction) as con, sum(churn) as churn,\n  (sum(start_arr)+sum(expansion)-sum(contraction)-sum(churn))\n    / sum(start_arr) as ndr\nfrom arr_bridge\nwhere quarter in ('2026-Q2','2026-Q3')\ngroup by quarter;"}}},
+  {t:"How much new ARR did we add in Q3?",a:()=>({p:"New logos added "+m(Q.Q3.newL)+" of ARR in Q3, down from "+m(Q.Q2.newL)+" in Q2. Win rate on demo-stage opportunities was "+Q.Q3.win+"%.",def:"New-logo ARR = annualized subscription value of customers whose first contract started this quarter.",sql:"select sum(arr) as new_logo_arr\nfrom arr_snapshot\nwhere first_contract_quarter = '2026-Q3'\n  and snapshot_date = '2026-09-30';"})},
+  {t:"Do we have enough pipeline for Q4?",a:()=>({p:"Coverage for the quarter is "+Q.Q3.cov+"x, under the 3x the team targets. At a "+Q.Q3.win+"% win rate, about "+m(Q.Q3.cov*1.6)+" of open pipeline is needed against a "+m(1.6)+" remaining target; the gap is "+m(Math.max(0,(3-Q.Q3.cov)*1.6))+".",def:"Coverage = open pipeline closing this quarter ÷ remaining new-ARR target.",sql:"select sum(amount) / :remaining_target as coverage\nfrom opportunities\nwhere is_closed = false\n  and close_date between '2026-10-01' and '2026-12-31';"})},
+  {t:"Which accounts moved ARR the most?",a:()=>({p:"The biggest Q3 movements: "+Q.Q3.top.map(x=>x[0]+" ("+x[1]+", "+(x[2]>0?"+":"−")+m(Math.abs(x[2]))+")").join("; ")+".",def:"Movement = change in an account's ARR between the start and end of the quarter, labeled by type.",sql:"select account_name, movement_type, arr_change\nfrom arr_bridge\nwhere quarter = '2026-Q3'\norder by abs(arr_change) desc\nlimit 3;"})}
+];
+function render(){
+  const d=Q[q],s=stats(d),o=q==="Q3"?stats(Q.Q2):null;
+  const delta=(a,b,suffix)=>o?'<em class="'+(a>=b?"up":"down")+'">'+(a>=b?"▲":"▼")+" "+Math.abs(a-b).toFixed(1)+suffix+"</em>":"";
+  $("kpis").innerHTML=[["Ending ARR",m(s.end),delta(s.end,o&&o.end,"M")],["Gross revenue retention",s.grr.toFixed(1)+"%",delta(s.grr,o&&o.grr,"pt")],["Net dollar retention",s.ndr.toFixed(1)+"%",delta(s.ndr,o&&o.ndr,"pt")],["Pipeline coverage",d.cov+"x",""]].map(k=>'<div><b>'+k[1]+k[2]+'</b><span>'+k[0]+', '+q+'</span></div>').join("");
+  $("qtabs").innerHTML=Object.keys(Q).map(k=>'<button aria-pressed="'+(k===q)+'" data-q="'+k+'">2026 '+k+'</button>').join("");
+  const steps=[["start",d.start,0,d.start],["new",d.newL,d.start,d.start+d.newL],["exp",d.exp,d.start+d.newL,d.start+d.newL+d.exp],["con",-d.con,d.start+d.newL+d.exp-d.con,d.start+d.newL+d.exp],["churn",-d.churn,s.end,s.end+d.churn],["end",s.end,0,s.end]];
+  const lo=Math.min(d.start,s.end)*0.85,hi=Math.max(...steps.map(x=>x[3]))*1.02,sc=v=>(v-lo)/(hi-lo)*100;
+  const col={start:"var(--mute)",new:"var(--new)",exp:"var(--exp)",con:"var(--con)",churn:"var(--churn)",end:"var(--ink)"};
+  $("bridge").innerHTML=steps.map(x=>{const b=x[0]==="start"||x[0]==="end"?0:sc(x[2]),t=sc(x[3]);const bottom=x[0]==="start"||x[0]==="end"?0:b;return '<div class="col"><i style="bottom:'+bottom+'%;height:'+Math.max(1,t-bottom)+'%;background:'+col[x[0]]+'"></i><b style="bottom:calc('+t+'% + 4px)">'+(x[0]==="con"||x[0]==="churn"?"−":x[0]==="new"||x[0]==="exp"?"+":"")+m(Math.abs(x[1]))+'</b></div>'}).join("");
+  $("questions").innerHTML=QUESTIONS.map((x,i)=>'<button aria-pressed="'+(i===ask)+'" data-a="'+i+'">'+x.t+'</button>').join("");
+  const a=QUESTIONS[ask].a();
+  $("answer").innerHTML='<h2 style="margin-bottom:12px">'+QUESTIONS[ask].t+'</h2><p>'+a.p+'</p><div class="def"><b>Definition used:</b> '+a.def+'</div><p class="note" style="margin:0 0 6px">Query behind the answer</p><pre>'+a.sql+'</pre>';
+}
+$("qtabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){q=b.dataset.q;render()}});
+$("questions").addEventListener("click",e=>{const b=e.target.closest("button");if(b){ask=+b.dataset.a;render()}});
+render();
+}
+</script>
+</body>
+</html>
