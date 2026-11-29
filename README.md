@@ -10,12 +10,12 @@ Each demo lives at `d/<company>-<random>/index.html` and is shared only by direc
 ./new-demo.sh "Acme" path/to/demo.html
 ```
 
-The script makes the unlisted folder, adds the noindex tags if they're missing and prints the link to send. Commit and push to `main`; GitHub Pages publishes it in about a minute.
+The script makes the unlisted folder, adds the noindex tags and the "nick.day" bar at the top if they're missing and prints the link to send. Commit and push to the branch GitHub Pages deploys from (currently `claude/charming-heisenberg-72i0f5`); it goes live in about a minute.
 
 ## One-time setup
 
-1. **GitHub Pages:** repo Settings → Pages → Source: *Deploy from a branch*, branch `main`, folder `/ (root)`. Custom domain: `demos.nick.day` (already set by the `CNAME` file). Tick *Enforce HTTPS* once the certificate is issued.
-2. **DNS:** at your domain registrar for nick.day, add a `CNAME` record: name `demos`, value `granolamuncher.github.io`.
+1. **GitHub Pages:** repo Settings → Pages → Source: *Deploy from a branch*, branch `claude/charming-heisenberg-72i0f5`, folder `/ (root)`. Custom domain: `demos.nick.day` (already set by the `CNAME` file). Tick *Enforce HTTPS* once the certificate is issued.
+2. **DNS (Cloudflare):** `CNAME` record, name `demos`, value `granolamuncher.github.io`, proxied. Cloudflare provides HTTPS, so GitHub's "Enforce HTTPS" stays unavailable; that's expected.
 
 ## Taking a demo down
 
