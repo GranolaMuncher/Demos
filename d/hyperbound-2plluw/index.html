@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Hyperbound Lead Router</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a RevOps tool shown to a founder, calm and exact
+   IDEA a dispatch board: inbound leads arrive, get scored, and are sent down one of four lanes
+   PICTURE the live board itself, four lanes of lead cards with score bars, re-routing as rules change
+   COLOUR navy ground, lane colours from the weather scale: blue, teal, yellow, red-orange for top priority
+   TYPE Red Hat Display 800 for titles and scores, Red Hat Text for everything else
+   LAYOUT rules strip on top, board full width, detail + Slack digest side by side; phone stacks board lanes */
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--edge:#24316a;--ink:#eef1ff;--mute:#a9b2dc;--hot:#e8452c;--warm:#f7e463;--cool:#4fc1c6;--cold:#3b4fd8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.08}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;text-wrap:balance}
+h2{font-size:22px;font-weight:700;margin-bottom:12px}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end}
+.lede{color:var(--mute);margin-top:12px;max-width:62ch}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tally div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:10px 12px}
+.tally b{display:block;font:800 30px/1 "Red Hat Display",sans-serif}
+.tally span{font-size:13px;color:var(--mute)}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:16px;align-items:end;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px;margin-top:24px}
+.rules label{display:block;font-size:14px;color:var(--mute)}
+.rules output{color:var(--ink);font-weight:700;float:right;margin-left:8px}
+input[type=range]{width:100%;height:44px;accent-color:var(--warm);background:transparent}
+button{font:700 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--edge);background:var(--warm);color:#0b1433;cursor:pointer;white-space:nowrap}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--cool);outline-offset:2px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.lane{border-radius:12px;padding:12px;background:color-mix(in srgb,var(--c) 14%,var(--bg));border-top:6px solid var(--c);min-height:300px}
+.lane h3{display:flex;justify-content:space-between;gap:8px}
+.lane small{display:block;color:var(--mute);font-size:13px;margin:2px 0 10px}
+.card{display:block;width:100%;white-space:normal;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font:inherit;min-height:44px;transition:transform .25s}
+.card:hover{border-color:var(--c)}
+.card.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.card.new{animation:pop .6s ease-out}
+@keyframes pop{from{transform:translateY(-10px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.card.new{animation:none}.card{transition:none}}
+.card .co{font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.card .co em{font-style:normal;font:800 18px/1 "Red Hat Display",sans-serif;color:var(--c)}
+.card .who{display:block;font-size:13px;color:var(--mute)}
+.card .co{white-space:normal}
+.meter{display:block;height:6px;background:var(--edge);border-radius:3px;margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--c)}
+.split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;font-size:14px;margin:10px 0 14px}
+.facts span{color:var(--mute)}
+.rows div{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px;padding:4px 0;border-bottom:1px solid var(--edge)}
+.rows div b{text-align:right;font-variant-numeric:tabular-nums}
+.why{margin-top:12px;font-size:15px}
+.line{margin-top:10px;padding:10px 12px;border-left:3px solid var(--cool);background:color-mix(in srgb,var(--cool) 10%,var(--panel));font-size:15px}
+.slack{font-size:15px;white-space:pre-wrap;background:#0e1838;border:1px solid var(--edge);border-radius:10px;padding:12px;min-height:220px}
+.slack b{color:var(--warm)}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.boxhead h2{margin:0}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.flow div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px;font-size:14px;position:relative}
+.flow div b{display:block;font-family:"Red Hat Display",sans-serif;font-size:16px;margin-bottom:4px}
+.flow div:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:2px;background:var(--cool)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:var(--cool)}
+@media(max-width:900px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow div::after{display:none}}
+@media(max-width:600px){.head,.split{grid-template-columns:minmax(0,1fr)}.board,.rules,.flow{grid-template-columns:minmax(0,1fr)}.lane{min-height:0}.tally{grid-template-columns:repeat(2,minmax(0,1fr))}.tally b{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap head">
+  <div>
+    <h1>Every inbound lead scored and routed in seconds</h1>
+    <p class="lede">A working sketch of the lead router I'd build as Hyperbound's founding RevOps lead: enrich each new lead, score it against Hyperbound's ideal customer, send it to the right lane, and post a daily summary to Slack. Move the rules and watch the board re-route.</p>
+  </div>
+  <div class="tally" id="tally"></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="rules" role="group" aria-label="Routing rules">
+    <div><label for="tEnt">Enterprise AE: score at least <output id="oEnt"></output></label><input type="range" id="tEnt" min="50" max="95" value="75"></div>
+    <div><label for="tReps">Enterprise: sales reps at least <output id="oReps"></output></label><input type="range" id="tReps" min="50" max="500" step="25" value="200"></div>
+    <div><label for="tMM">Mid-market AE: score at least <output id="oMM"></output></label><input type="range" id="tMM" min="40" max="85" value="60"></div>
+    <div><label for="tSDR">SDR follow-up: score at least <output id="oSDR"></output></label><input type="range" id="tSDR" min="20" max="70" value="40"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="add">New lead arrives</button><button class="ghost" id="reset">Reset</button></div>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div class="split">
+    <section class="box" id="detail" aria-live="polite"></section>
+    <section class="box">
+      <div class="boxhead"><h2>Daily Slack summary</h2><button class="ghost" id="copy">Copy</button></div>
+      <div class="slack" id="slack"></div>
+    </section>
+  </div>
+  <p class="note">Sample data: every company and person here is fictional. Scores use the rules shown on this page.</p>
+
+  <section style="margin-top:36px">
+    <h2>How it would run in production</h2>
+    <div class="flow">
+      <div><b>1. Capture</b>Demo requests, free-plan signups and webinar leads land in HubSpot from forms and the product.</div>
+      <div><b>2. Enrich</b>A Clay table adds company size, sales headcount, open SDR and AE roles, CRM and recent funding.</div>
+      <div><b>3. Score</b>Fit and intent points written back to HubSpot properties, so the score is visible on every record.</div>
+      <div><b>4. Route</b>A HubSpot workflow assigns the owner by lane and rotates within each pod. Hot leads alert in Slack at once.</div>
+      <div><b>5. Review</b>A morning digest in Slack, plus a weekly check of which lanes convert, so the thresholds get tuned on real results.</div>
+    </div>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Hyperbound. <a href="https://nick.day">nick.day</a> · <a href="https://github.com/GranolaMuncher">github.com/GranolaMuncher</a></div></footer>
+
+<script>
+{
+const LANES=[
+  {id:"ent",name:"Enterprise AE",c:"#e8452c",sla:"Call within 1 hour"},
+  {id:"mm",name:"Mid-market AE",c:"#f7e463",sla:"Call within 4 hours"},
+  {id:"sdr",name:"SDR follow-up",c:"#4fc1c6",sla:"Sequence within 24 hours"},
+  {id:"nur",name:"Nurture",c:"#3b4fd8",sla:"Marketing email track"}
+];
+const SRC={"Demo request":15,"Pricing page visit":10,"Free plan signup":8,"Webinar":5};
+const BASE=[
+  {co:"Larkspur Data",who:"Dana Ortiz",title:"VP Sales Enablement",seniority:"VP",src:"Demo request",reps:420,open:14,b2b:true,crm:"Salesforce",ci:true,funded:true,hook:"You're hiring 14 SDRs and AEs this quarter. Hyperbound can get them call-ready before their first live prospect."},
+  {co:"Tidewater Health Cloud",who:"Marcus Lee",title:"Director of Sales",seniority:"Director",src:"Pricing page visit",reps:120,open:6,b2b:true,crm:"HubSpot",ci:true,funded:true,hook:"With 6 open sales roles, a faster ramp is worth real pipeline. Happy to show how teams your size cut onboarding time."},
+  {co:"Quarry Security",who:"Priya Shah",title:"Head of Revenue Enablement",seniority:"VP",src:"Webinar",reps:260,open:9,b2b:true,crm:"Salesforce",ci:true,funded:false,hook:"Thanks for joining the webinar. With 260 reps, consistent discovery calls are hard to coach one by one; roleplay at scale helps."},
+  {co:"Brightfold",who:"Sam Rivera",title:"Sales Manager",seniority:"Manager",src:"Free plan signup",reps:35,open:3,b2b:true,crm:"HubSpot",ci:false,funded:true,hook:"Saw your team started on the free plan. Want a 15-minute look at how managers track rep progress?"},
+  {co:"Northpine Logistics",who:"Alex Kim",title:"Account Executive",seniority:"IC",src:"Free plan signup",reps:12,open:0,b2b:true,crm:"Other",ci:false,funded:false,hook:"Welcome aboard. Here are three practice bots to try before your next cold call."},
+  {co:"Cobalt Payroll",who:"Jordan Ellis",title:"Chief Revenue Officer",seniority:"VP",src:"Demo request",reps:85,open:11,b2b:true,crm:"Salesforce",ci:true,funded:true,hook:"Hiring 11 reps after a new round is the moment ramp time matters most. Let's look at a 30-day ramp plan."},
+  {co:"Meadowlane Retail",who:"Chris Park",title:"Store Operations Lead",seniority:"Manager",src:"Webinar",reps:8,open:0,b2b:false,crm:"Other",ci:false,funded:false,hook:"Thanks for attending. Sharing the recording and a short guide on practice for frontline teams."},
+  {co:"Harbor Analytics",who:"Taylor Nguyen",title:"Director of Sales Development",seniority:"Director",src:"Pricing page visit",reps:60,open:4,b2b:true,crm:"HubSpot",ci:true,funded:false,hook:"Your SDR team is growing. Cold-call practice bots are the fastest way to lift connect-to-meeting rates."}
+];
+const MORE=[
+  {co:"Summit Ledger",who:"Robin Hale",title:"VP Sales",seniority:"VP",src:"Demo request",reps:310,open:18,b2b:true,crm:"Salesforce",ci:true,funded:true,hook:"18 open sales roles is a big ramp. Let's map how long new reps take to hit quota today."},
+  {co:"Fernway Labs",who:"Jamie Cole",title:"Sales Enablement Manager",seniority:"Manager",src:"Free plan signup",reps:45,open:2,b2b:true,crm:"HubSpot",ci:true,funded:false,hook:"Great to see you trying it. I can set up bots that match your actual buyer personas."},
+  {co:"Oakridge Insurance Tech",who:"Morgan Diaz",title:"Senior Director, Sales",seniority:"Director",src:"Webinar",reps:540,open:7,b2b:true,crm:"Salesforce",ci:true,funded:false,hook:"With 540 reps, defining what good looks like across teams is the hard part. That's where scorecards help."},
+  {co:"Pebble Studio",who:"Riley Fox",title:"Founder",seniority:"VP",src:"Free plan signup",reps:3,open:0,b2b:true,crm:"Other",ci:false,funded:false,hook:"Welcome. Here's a quick guide to practicing your own discovery calls."}
+];
+let leads=[],queue=[],sel=0,fresh=-1;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function score(l){
+  const fit=[
+    ["Sales team size ("+l.reps+" reps)",l.reps>=200?25:l.reps>=50?18:l.reps>=15?10:3],
+    ["Sells B2B",l.b2b?10:0],
+    ["Buyer title: "+l.title,l.seniority==="VP"?15:l.seniority==="Director"?12:l.seniority==="Manager"?8:3],
+    ["CRM: "+l.crm,l.crm==="Other"?0:5],
+    ["Uses call recording",l.ci?5:0]
+  ];
+  const intent=[
+    ["Source: "+l.src,SRC[l.src]||0],
+    ["Open SDR/AE roles: "+l.open,l.open>=10?15:l.open>=3?10:l.open>=1?5:0],
+    ["Raised funding in last 12 months",l.funded?5:0]
+  ];
+  const f=Math.min(60,fit.reduce((a,r)=>a+r[1],0)),i=Math.min(40,intent.reduce((a,r)=>a+r[1],0));
+  return {fit,intent,f,i,total:f+i};
+}
+function route(l,s){
+  const T={ent:+$("tEnt").value,reps:+$("tReps").value,mm:+$("tMM").value,sdr:+$("tSDR").value};
+  if(s.total>=T.ent&&l.reps>=T.reps)return["ent","Score "+s.total+" meets the enterprise bar of "+T.ent+" and the team has "+l.reps+" reps (at least "+T.reps+")."];
+  if(s.total>=T.mm)return["mm","Score "+s.total+" clears the mid-market bar of "+T.mm+(s.total>=T.ent?", but the team is under "+T.reps+" reps.":".")];
+  if(s.total>=T.sdr)return["sdr","Score "+s.total+" is between "+T.sdr+" and "+T.mm+": worth a human touch, not yet an AE."];
+  return["nur","Score "+s.total+" is under "+T.sdr+", so it goes to the email track until intent rises."];
+}
+function render(){
+  ["Ent","Reps","MM","SDR"].forEach(k=>$("o"+k).textContent=$("t"+k).value);
+  const scored=leads.map(l=>{const s=score(l),r=route(l,s);return{l,s,lane:r[0],why:r[1]}});
+  $("board").innerHTML=LANES.map(L=>{
+    const items=scored.map((x,i)=>({...x,i})).filter(x=>x.lane===L.id).sort((a,b)=>b.s.total-a.s.total);
+    return '<div class="lane" style="--c:'+L.c+'"><h3><span>'+L.name+'</span><span>'+items.length+'</span></h3><small>'+L.sla+'</small>'+
+      items.map(x=>'<button class="card'+(x.i===sel?' sel':'')+(x.i===fresh?' new':'')+'" data-i="'+x.i+'" style="--c:'+L.c+'"><span class="co"><span>'+esc(x.l.co)+'</span><em>'+x.s.total+'</em></span><span class="who">'+esc(x.l.who)+', '+esc(x.l.title)+'</span><span class="meter"><i style="width:'+x.s.total+'%"></i></span></button>').join('')+'</div>';
+  }).join('');
+  const counts=LANES.map(L=>scored.filter(x=>x.lane===L.id).length);
+  $("tally").innerHTML=[["Leads today",leads.length],["To AEs",counts[0]+counts[1]],["To SDRs",counts[2]],["Avg score",Math.round(scored.reduce((a,x)=>a+x.s.total,0)/Math.max(1,leads.length))]].map(t=>'<div><b>'+t[1]+'</b><span>'+t[0]+'</span></div>').join('');
+  const x=scored[sel];
+  if(x){
+    const L=LANES.find(L=>L.id===x.lane);
+    $("detail").innerHTML='<div class="boxhead"><h2>'+esc(x.l.co)+'</h2><span style="font:800 28px/1 Red Hat Display,sans-serif;color:'+L.c+'">'+x.s.total+'</span></div>'+
+      '<div class="facts"><div><span>Contact</span><br>'+esc(x.l.who)+', '+esc(x.l.title)+'</div><div><span>Routed to</span><br>'+L.name+' · '+L.sla+'</div></div>'+
+      '<div class="rows">'+x.s.fit.concat(x.s.intent).map(r=>'<div><span>'+esc(r[0])+'</span><b>+'+r[1]+'</b></div>').join('')+'<div><span><b style="text-align:left">Fit '+x.s.f+'/60 · Intent '+x.s.i+'/40</b></span><b>'+x.s.total+'</b></div></div>'+
+      '<p class="why">'+esc(x.why)+'</p><p class="line"><b>Suggested opener:</b> '+esc(x.l.hook)+'</p>';
+  }
+  const top=scored.slice().sort((a,b)=>b.s.total-a.s.total).slice(0,3);
+  $("slack").innerHTML='<b>Inbound summary, today</b>\n'+leads.length+' new leads · '+(counts[0]+counts[1])+' to AEs · '+counts[2]+' to SDRs · '+counts[3]+' to nurture\n\n<b>Hottest leads</b>\n'+
+    top.map((x,n)=>(n+1)+'. '+esc(x.l.co)+' ('+x.s.total+') → '+LANES.find(L=>L.id===x.lane).name+': '+esc(x.l.src.toLowerCase())+', '+x.l.reps+' reps, '+x.l.open+' open sales roles').join('\n')+
+    '\n\n<b>Heads up</b>\n'+(scored.filter(x=>x.lane==="ent").length?'Enterprise leads have a 1-hour call target. ':'')+scored.filter(x=>x.l.open>=10).length+' companies are hiring 10+ sales reps, the strongest buying signal for faster ramp.';
+}
+function reset(){leads=BASE.map(l=>({...l}));queue=MORE.map(l=>({...l}));sel=0;fresh=-1;render()}
+$("board").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;sel=+c.dataset.i;fresh=-1;render();$("detail").scrollIntoView({behavior:"smooth",block:"nearest"})});
+["tEnt","tReps","tMM","tSDR"].forEach(id=>$(id).addEventListener("input",()=>{fresh=-1;render()}));
+$("add").addEventListener("click",()=>{if(!queue.length){$("add").textContent="No more sample leads";return}leads.push(queue.shift());sel=fresh=leads.length-1;render()});
+$("reset").addEventListener("click",()=>{$("add").textContent="New lead arrives";["tEnt","tReps","tMM","tSDR"].forEach((id,i)=>$(id).value=[75,200,60,40][i]);reset()});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("slack").textContent);$("copy").textContent="Copied"}catch(e){$("copy").textContent="Select and copy"}setTimeout(()=>$("copy").textContent="Copy",1800)});
+reset();
+}
+</script>
+</body>
+</html>
