@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Partner Launch Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b1a;--panel:#0f1630;--panel2:#141d3d;--ink:#eef2ff;--mute:#a3acd0;--edge:#243061;--acc:#3d8bff;--acc2:#7a5cff;--good:#3ddc97;--warn:#ffc857;--bad:#ff6b6b;--c1:#3d8bff;--c2:#3ddc97;--c3:#ffc857;--c4:#ff7ab6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip;color-scheme:dark}
+h1,h2,h3{font-family:"Sora",system-ui,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800;text-wrap:balance}
+h2{font-size:22px;font-weight:700}
+h3{font-size:16px}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.hero{background:radial-gradient(1200px 400px at 80% -10%,rgba(61,139,255,.25),transparent 60%),radial-gradient(800px 300px at 0% 0%,rgba(122,92,255,.18),transparent 60%)}
+.lede{color:var(--mute);margin-top:12px;max-width:70ch}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.jump a{color:var(--ink);text-decoration:none;border:1px solid var(--edge);background:var(--panel);border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+.jump a.primary{background:linear-gradient(90deg,var(--acc),var(--acc2));border-color:transparent}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+.kpis div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px}
+.kpis b{display:block;font:800 28px/1 "Sora",sans-serif}
+.kpis span{font-size:13px;color:var(--mute)}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+button{font:700 14px "Inter",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--edge);background:var(--panel2);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #9cc4ff;outline-offset:2px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:860px}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--edge)}
+td{padding:10px;border-bottom:1px solid var(--edge);vertical-align:middle}
+tr.row{cursor:pointer}
+tr.row:hover td{background:var(--panel2)}
+tr.sel td{background:#1a2550}
+.dots{display:flex;gap:4px}
+.dot{width:14px;height:14px;border-radius:4px;background:var(--edge)}
+.dot.done{background:var(--good)}.dot.late{background:var(--bad)}.dot.next{background:var(--warn)}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.p-good{background:rgba(61,220,151,.15);color:var(--good)}.p-warn{background:rgba(255,200,87,.15);color:var(--warn)}.p-bad{background:rgba(255,107,107,.15);color:var(--bad)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.adopt div{display:grid;grid-template-columns:160px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:14px;margin:10px 0}
+.adopt .bar{height:10px;background:var(--edge);border-radius:5px;overflow:hidden}
+.adopt .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.adopt b{text-align:right;font-variant-numeric:tabular-nums}
+.brief{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--edge);border-radius:10px;padding:14px;font-size:15px;line-height:1.6}
+.brief b{color:#cfe0ff}
+.detail p{font-size:15px;margin-top:6px}
+.ms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.ms div{border-radius:8px;padding:8px;font-size:12px;text-align:center;background:var(--panel2);border:1px solid var(--edge)}
+.ms div.done{border-color:var(--good);color:var(--good)}.ms div.late{border-color:var(--bad);color:var(--bad)}.ms div.next{border-color:var(--warn);color:var(--warn)}
+/* game */
+.game{margin-top:40px}
+.gamegrid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+.stage{position:relative;background:#050816;border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,8,22,.82);text-align:center;padding:20px}
+.overlay[hidden]{display:none}
+.overlay h3{font-size:26px;margin-bottom:8px;font-family:"Sora",sans-serif}
+.overlay p{color:var(--mute);max-width:46ch;margin:0 auto 14px}
+.overlay .go{background:linear-gradient(90deg,var(--acc),var(--acc2));border:0;font-size:16px;padding:0 24px}
+.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.pads button{height:60px;font-size:14px;line-height:1.2;border-width:2px}
+.pads button kbd{display:block;font:500 11px "Inter",sans-serif;color:var(--mute)}
+.how li{margin:6px 0;font-size:14px;color:var(--mute)}
+.how b{color:var(--ink)}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.flow div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px;font-size:14px}
+.flow b{display:block;font-size:15px;margin-bottom:4px;font-family:"Sora",sans-serif}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:900px){.split,.gamegrid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.flow{grid-template-columns:minmax(0,1fr)}.adopt div{grid-template-columns:110px minmax(0,1fr) 40px}.ms{grid-template-columns:repeat(3,minmax(0,1fr))}.pads button{font-size:12px;padding:0 6px}}
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<header class="band hero"><div class="wrap">
+  <h1>Every partner launch, every initiative, one view</h1>
+  <p class="lede">A working sketch of an operating hub I'd build as Sony Interactive Entertainment's Global Account Operations Manager: third-party title launches tracked milestone by milestone, adoption of key initiatives across partners, executive engagement health, and a leadership brief that writes itself from the data. Then a short game about the same job.</p>
+  <div class="jump"><a href="#hub">Open the hub</a><a class="primary" href="#game">Play Launch Window</a></div>
+  <div class="kpis" id="kpis"></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="box" id="hub">
+    <div class="boxhead"><h2>New title launch tracker</h2><div class="filters" id="filters"></div></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Title</th><th>Partner</th><th>Region</th><th>Launch</th><th>Milestones</th><th>Initiatives</th><th>Exec engagement</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <div class="split">
+    <section class="box detail" id="detail" aria-live="polite"></section>
+    <section class="box">
+      <div class="boxhead"><h2>Initiative adoption</h2><span class="note" style="margin:0">Share of upcoming titles</span></div>
+      <div class="adopt" id="adopt"></div>
+    </section>
+  </div>
+
+  <section class="box" style="margin-top:16px">
+    <div class="boxhead"><h2>Weekly brief for GAM leadership</h2><button id="copy">Copy</button></div>
+    <div class="brief" id="brief"></div>
+  </section>
+  <p class="note">Sample data only: every title, partner and number on this page is made up to show how the hub works. Nothing here is Sony Interactive Entertainment data.</p>
+
+  <section class="game" id="game">
+    <div class="boxhead"><h2>Launch Window</h2><span class="note" style="margin:0">A 60-second game about getting partner titles out on time</span></div>
+    <div class="gamegrid">
+      <div>
+        <div class="stage">
+          <canvas id="cv" width="960" height="460" tabindex="0" aria-label="Launch Window game board"></canvas>
+          <div class="overlay" id="ov">
+            <div>
+              <h3 id="ovTitle">Launch Window</h3>
+              <p id="ovText">Partner titles are racing toward their launch dates. Each one carries blockers. Clear them before the title crosses the launch line, or it slips.</p>
+              <button class="go" id="start">Start the quarter</button>
+            </div>
+          </div>
+        </div>
+        <div class="pads" id="pads"></div>
+      </div>
+      <aside class="box how">
+        <h3>How to play</h3>
+        <ol style="padding-left:18px;margin:8px 0 0">
+          <li>Each title shows colored <b>blocker</b> chips.</li>
+          <li>Press a blocker button (or keys <b>1–4</b>) to clear that blocker from the title <b>closest to launch</b>.</li>
+          <li>A clear title that crosses the line <b>launches</b>: +100, with a bonus for clearing it early.</li>
+          <li>A title that crosses with blockers <b>slips</b>. Three slips and the quarter is over.</li>
+          <li>Pressing a blocker no title has costs half a second. Prioritize.</li>
+        </ol>
+        <p class="note" id="best"></p>
+      </aside>
+    </div>
+  </section>
+
+  <section style="margin-top:40px">
+    <h2>How it would run in practice</h2>
+    <div class="flow">
+      <div><b>1. One source</b>Partner, title and milestone data from account plans and release calendars land in one tracker with clear owners.</div>
+      <div><b>2. Standard rhythm</b>Launch reviews, joint business reviews and exec engagements follow one calendar and one template in every region.</div>
+      <div><b>3. Early warning</b>Slipping milestones and missing exec touchpoints are flagged weeks ahead, not discovered in the review.</div>
+      <div><b>4. AI brief</b>The weekly leadership update is drafted from the data, then edited by a person before it goes out.</div>
+      <div><b>5. Improve</b>Each quarter, measure on-time launches and initiative adoption, and simplify the steps that cause delays.</div>
+    </div>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Sony Interactive Entertainment's Global Account Operations team. Not affiliated with or endorsed by Sony. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MS=["Deal signed","Certification","Store page live","Marketing beats","Day-one patch"];
+const INIT=["Subscription catalog","Cloud streaming","Accessibility tags","PC version","Cross-progression"];
+const TITLES=[
+  {t:"Ember Tide",p:"Northlight Games",r:"Americas",d:"Jan 23",ms:["done","done","done","next","todo"],init:[1,1,1,0,1],exec:"Met Nov 12",ex:"good",note:"On track. Marketing beat 2 (story trailer) locks Dec 9."},
+  {t:"Hollow Orbit",p:"Kestrel Interactive",r:"Europe",d:"Feb 6",ms:["done","late","todo","todo","todo"],init:[0,1,1,0,0],exec:"None in 120 days",ex:"bad",note:"Certification resubmission slipped two weeks. No executive contact since summer; schedule a partner exec call before the JBR."},
+  {t:"Paper Lanterns",p:"Mossgrove Studio",r:"Japan & Asia",d:"Feb 14",ms:["done","done","next","todo","todo"],init:[1,0,1,1,0],exec:"Met Oct 30",ex:"good",note:"Store page assets due Dec 5. Localization for 9 languages is on schedule."},
+  {t:"Iron Meridian",p:"Bastion Works",r:"Americas",d:"Mar 3",ms:["done","next","todo","todo","todo"],init:[1,1,0,1,1],exec:"Met Sep 18",ex:"warn",note:"Strong initiative adoption. Exec touchpoint is 70 days old; refresh in December."},
+  {t:"Saltwind",p:"Halvard Entertainment",r:"Europe",d:"Mar 20",ms:["done","todo","todo","todo","todo"],init:[0,0,1,0,0],exec:"Met Nov 20",ex:"good",note:"Lowest initiative adoption on the slate. Use the next JBR to pitch subscription catalog and cloud streaming."},
+  {t:"Neon Requiem",p:"Ashgrove Digital",r:"Americas",d:"Apr 9",ms:["done","late","todo","todo","todo"],init:[1,0,0,1,0],exec:"Met Aug 4",ex:"bad",note:"Two risks at once: a slipped certification date and no exec contact in a quarter."},
+  {t:"Tundra Signal",p:"Coldframe Games",r:"Japan & Asia",d:"Apr 24",ms:["done","next","todo","todo","todo"],init:[1,1,1,1,0],exec:"Met Nov 2",ex:"good",note:"On track."},
+  {t:"Gilded Fathom",p:"Lumen Forge",r:"Europe",d:"May 15",ms:["next","todo","todo","todo","todo"],init:[0,1,0,0,1],exec:"Met Oct 8",ex:"warn",note:"Deal terms still in legal review. Needs a decision from finance on marketing funds by Dec 15."}
+];
+let region="All",sel=1;
+function status(x){if(x.ms.includes("late")||x.ex==="bad")return["At risk","p-bad"];if(x.ex==="warn"||x.init.reduce((a,b)=>a+b,0)<=1)return["Watch","p-warn"];return["On track","p-good"]}
+function render(){
+  const list=TITLES.map((x,i)=>({...x,i})).filter(x=>region==="All"||x.r===region);
+  $("filters").innerHTML=["All","Americas","Europe","Japan & Asia"].map(r=>'<button aria-pressed="'+(r===region)+'" data-r="'+r+'">'+r+'</button>').join("");
+  $("rows").innerHTML=list.map(x=>{const s=status(x);return '<tr class="row'+(x.i===sel?" sel":"")+'" data-i="'+x.i+'" tabindex="0"><td><b>'+esc(x.t)+'</b></td><td>'+esc(x.p)+'</td><td>'+x.r+'</td><td>'+x.d+'</td><td><div class="dots" aria-label="milestones">'+x.ms.map(m=>'<span class="dot '+m+'"></span>').join("")+'</div></td><td>'+x.init.reduce((a,b)=>a+b,0)+' of '+INIT.length+'</td><td><span class="pill p-'+x.ex+'">'+x.exec+'</span></td><td><span class="pill '+s[1]+'">'+s[0]+'</span></td></tr>'}).join("");
+  const all=TITLES,risk=all.filter(x=>status(x)[0]==="At risk").length;
+  const adopt=all.reduce((a,x)=>a+x.init.reduce((p,q)=>p+q,0),0)/(all.length*INIT.length);
+  const stale=all.filter(x=>x.ex!=="good").length;
+  $("kpis").innerHTML=[["Partner titles launching in the next 6 months",all.length],["At risk",risk],["Average initiative adoption",Math.round(adopt*100)+"%"],["Partners needing an exec touchpoint",stale]].map(k=>'<div><b>'+k[1]+'</b><span>'+k[0]+'</span></div>').join("");
+  $("adopt").innerHTML=INIT.map((n,j)=>{const v=all.filter(x=>x.init[j]).length/all.length;return '<div><span>'+n+'</span><span class="bar"><i style="width:'+v*100+'%"></i></span><b>'+Math.round(v*100)+'%</b></div>'}).join("");
+  const x=TITLES[sel],s=status(x);
+  $("detail").innerHTML='<div class="boxhead" style="margin:0"><h2>'+esc(x.t)+'</h2><span class="pill '+s[1]+'">'+s[0]+'</span></div><p style="color:var(--mute)">'+esc(x.p)+' · '+x.r+' · launches '+x.d+'</p>'+
+    '<div class="ms">'+MS.map((m,j)=>'<div class="'+x.ms[j]+'">'+m+'<br>'+({done:"Done",late:"Late",next:"Next",todo:"—"})[x.ms[j]]+'</div>').join("")+'</div>'+
+    '<p><b>Initiatives:</b> '+INIT.filter((_,j)=>x.init[j]).join(", ")+(x.init.includes(0)?'. <span style="color:var(--mute)">Not yet: '+INIT.filter((_,j)=>!x.init[j]).join(", ")+'</span>':'')+'</p><p><b>Account manager note:</b> '+esc(x.note)+'</p>';
+  const risky=all.filter(x=>status(x)[0]==="At risk"),low=INIT.map((n,j)=>[n,all.filter(x=>x.init[j]).length/all.length]).sort((a,b)=>a[1]-b[1])[0];
+  $("brief").innerHTML='<b>Partner launches, week of Nov 30</b>\n'+all.length+' third-party titles launch in the next six months. '+(all.length-risky.length)+' are on track or on watch; '+risky.length+' need leadership attention.\n\n<b>Needs a decision</b>\n'+risky.map(x=>'• '+x.t+' ('+x.p+', '+x.d+'): '+x.note).join("\n")+'\n\n<b>Initiative adoption</b>\nAverage adoption is '+Math.round(adopt*100)+'%. '+low[0]+' is lowest at '+Math.round(low[1]*100)+'%; propose adding it to the agenda of every joint business review this quarter.\n\n<b>Executive engagement</b>\n'+stale+' partners have no executive touchpoint in the last 60 days. Recommend scheduling them before the January planning cycle.';
+}
+$("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(b){region=b.dataset.r;render()}});
+$("rows").addEventListener("click",e=>{const r=e.target.closest("tr.row");if(r){sel=+r.dataset.i;render()}});
+$("rows").addEventListener("keydown",e=>{if(e.key==="Enter"){const r=e.target.closest("tr.row");if(r){sel=+r.dataset.i;render()}}});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("brief").textContent);$("copy").textContent="Copied"}catch(e){$("copy").textContent="Select and copy"}setTimeout(()=>$("copy").textContent="Copy",1800)});
+render();
+
+/* ---------- Launch Window game ---------- */
+const BL=[{k:"C",n:"Certification",c:"#3d8bff"},{k:"S",n:"Store page",c:"#3ddc97"},{k:"M",n:"Marketing",c:"#ffc857"},{k:"P",n:"Partner sign-off",c:"#ff7ab6"}];
+const NAMES=["Starfall Run","Quiet Harbor","Velvet Engine","Ashen Crown","Moonlit Relay","Copper Saints","Driftlight","Thornwood","Glass Comet","Rune Delivery","Echo Valley","Brass Tempo","Hollow Sun","Verdant Rift","Night Courier","Cinder Bloom"];
+const cv=$("cv"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height,LANES=4,LINE=W-110;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let g=null,raf=0,last=0;
+$("pads").innerHTML=BL.map((b,i)=>'<button data-b="'+i+'" style="border-color:'+b.c+'">'+b.n+'<kbd>key '+(i+1)+'</kbd></button>').join("");
+let best=0;try{best=+localStorage.getItem("lw-best")||0}catch(e){}
+const showBest=()=>{$("best").textContent=best?"Your best this browser: "+best+" points.":""};showBest();
+function newGame(){g={t:0,score:0,slips:0,launched:0,spawn:0,cards:[],fx:[],speed:70,over:false,time:60,laneNext:0}}
+function spawn(){
+  const lane=g.laneNext++%LANES;const n=1+Math.floor(Math.random()*Math.min(3,1+g.t/18));
+  const set=[];while(set.length<n){const b=Math.floor(Math.random()*4);if(!set.includes(b))set.push(b)}
+  g.cards.push({x:-170,lane,name:NAMES[Math.floor(Math.random()*NAMES.length)],bl:set,cleared:0,done:false});
+}
+function press(i){
+  if(!g||g.over)return;
+  const c=g.cards.filter(c=>!c.gone&&c.bl.includes(i)).sort((a,b)=>b.x-a.x)[0];
+  if(c){c.bl=c.bl.filter(b=>b!==i);c.cleared++;g.score+=10;g.fx.push({x:c.x+80,y:laneY(c.lane),txt:"+10",col:BL[i].c,life:.8});}
+  else if(g.cards.length){g.time=Math.max(0,g.time-0.5);g.fx.push({x:W/2,y:H-8,txt:"No "+BL[i].n.toLowerCase()+" blockers: −0.5s",col:"#ff6b6b",life:1});}
+}
+const laneY=l=>60+l*((H-90)/LANES)+((H-90)/LANES)/2;
+function step(dt){
+  g.t+=dt;g.time-=dt;g.speed=70+g.t*2.2;g.spawn-=dt;
+  if(g.spawn<=0){spawn();g.spawn=Math.max(.75,2.1-g.t/40)}
+  g.cards.forEach(c=>{if(c.gone)return;c.x+=g.speed*dt;
+    if(!c.bl.length&&c.clearAt===undefined)c.clearAt=c.x+160;
+    if(c.x+160>=LINE&&!c.done){c.done=true;c.gone=true;
+      if(!c.bl.length){const bonus=Math.max(0,Math.round((LINE-c.clearAt)/8));g.score+=100+bonus;g.launched++;g.fx.push({x:LINE-40,y:laneY(c.lane),txt:"Launched +"+(100+bonus),col:"#3ddc97",life:1})}
+      else{g.slips++;g.fx.push({x:LINE-40,y:laneY(c.lane),txt:"Slipped",col:"#ff6b6b",life:1})}}
+  });
+  g.cards=g.cards.filter(c=>!c.gone);
+  g.fx.forEach(f=>{f.life-=dt;f.y-=reduce?0:30*dt});g.fx=g.fx.filter(f=>f.life>0);
+  if(g.slips>=3||g.time<=0)end();
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function draw(){
+  ctx.fillStyle="#050816";ctx.fillRect(0,0,W,H);
+  for(let l=0;l<LANES;l++){const y=60+l*((H-90)/LANES);ctx.fillStyle=l%2?"#0a1026":"#0c1430";ctx.fillRect(0,y,W,(H-90)/LANES)}
+  ctx.fillStyle="rgba(61,220,151,.12)";ctx.fillRect(LINE,60,W-LINE,H-90);
+  ctx.strokeStyle="#3ddc97";ctx.setLineDash([8,8]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(LINE,60);ctx.lineTo(LINE,H-30);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#3ddc97";ctx.font="700 14px Sora, sans-serif";ctx.textAlign="center";ctx.fillText("LAUNCH",LINE+55,52);
+  ctx.textAlign="left";ctx.fillStyle="#eef2ff";ctx.font="800 22px Sora, sans-serif";
+  if(g){ctx.fillText("Score "+g.score,16,36);ctx.font="600 15px Inter, sans-serif";ctx.fillStyle="#a3acd0";ctx.fillText("Launched "+g.launched+"   Slips "+g.slips+"/3   "+Math.ceil(g.time)+"s left",180,34)}
+  if(g)g.cards.forEach(c=>{const y=laneY(c.lane)-28,clear=!c.bl.length;
+    rr(c.x,y,160,56,10);ctx.fillStyle=clear?"#123b2c":"#1a2550";ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=clear?"#3ddc97":"#3a4a8a";ctx.stroke();
+    ctx.fillStyle="#eef2ff";ctx.font="700 14px Inter, sans-serif";ctx.fillText(c.name,c.x+10,y+21);
+    if(clear){ctx.fillStyle="#3ddc97";ctx.font="700 12px Inter, sans-serif";ctx.fillText("READY TO SHIP",c.x+10,y+43)}
+    else c.bl.forEach((b,j)=>{const bx=c.x+10+j*48;rr(bx,y+30,42,18,5);ctx.fillStyle=BL[b].c;ctx.fill();ctx.fillStyle="#050816";ctx.font="800 11px Inter, sans-serif";ctx.textAlign="center";ctx.fillText(BL[b].k+" · "+(b+1),bx+21,y+43);ctx.textAlign="left"});
+  });
+  if(g)g.fx.forEach(f=>{ctx.globalAlpha=Math.min(1,f.life*1.5);ctx.fillStyle=f.col;ctx.font="800 16px Sora, sans-serif";ctx.textAlign="center";ctx.fillText(f.txt,f.x,f.y);ctx.textAlign="left";ctx.globalAlpha=1});
+}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(g&&!g.over){step(dt)}draw();if(g&&!g.over)raf=requestAnimationFrame(loop)}
+function start(){newGame();$("ov").hidden=true;cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);cv.focus()}
+function end(){g.over=true;draw();
+  const total=g.launched+g.slips,rate=total?Math.round(g.launched/total*100):0;
+  if(g.score>best){best=g.score;try{localStorage.setItem("lw-best",best)}catch(e){}showBest()}
+  $("ovTitle").textContent=g.slips>=3?"Three slips. Quarter over.":"Quarter closed";
+  $("ovText").textContent="Score "+g.score+". "+g.launched+" titles launched, "+g.slips+" slipped: an on-time rate of "+rate+"%. In the real job, the hub above is how you'd spot the blockers weeks earlier.";
+  $("start").textContent="Play again";$("ov").hidden=false;
+}
+$("start").addEventListener("click",start);
+$("pads").addEventListener("click",e=>{const b=e.target.closest("button");if(b)press(+b.dataset.b)});
+addEventListener("keydown",e=>{if(!g||g.over)return;const i=["1","2","3","4"].indexOf(e.key);if(i>=0){e.preventDefault();press(i)}});
+draw();
+}
+</script>
+</body>
+</html>
