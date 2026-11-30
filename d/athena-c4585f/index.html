@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>RevOps Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f4ee;--panel:#fff;--ink:#17150f;--mute:#625c50;--edge:#e5dfd2;--acc:#c2410c;--accbg:#fdeee4;--good:#15803d;--goodbg:#e4f4e9;--bad:#b91c1c;--badbg:#fde7e7;--warn:#8a5a00;--warnbg:#fdf2d6;--blue:#1d4ed8;--bluebg:#e7edfd}
+@media (prefers-color-scheme:dark){:root{--bg:#12110e;--panel:#1b1a16;--ink:#efece4;--mute:#a8a294;--edge:#2f2c25;--acc:#fb923c;--accbg:#3a2415;--good:#6fd49a;--goodbg:#163020;--bad:#ff8f84;--badbg:#3a1a18;--warn:#f2c060;--warnbg:#382b11;--blue:#8fb0ff;--bluebg:#1d2645}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.12;letter-spacing:-.015em}
+h1{font:600 clamp(32px,4.4vw,50px)/1.05 "Fraunces",Georgia,serif;text-wrap:balance}
+h2{font-size:21px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.lede{color:var(--mute);margin-top:12px;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.kpis div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px}
+.kpis b{display:block;font-size:26px;font-weight:700;line-height:1.05}
+.kpis span{font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+.tabs button{font:700 14px "Plus Jakarta Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button{font:600 14px "Plus Jakarta Sans",sans-serif;min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button[aria-pressed=true]{background:var(--accbg);border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+.panel{display:none;margin-top:16px}.panel.on{display:block}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ctrl label{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.ctrl output{float:right;font-weight:700;color:var(--ink)}
+input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
+.lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.lane{border-radius:10px;padding:10px;background:var(--bg);border:1px solid var(--edge)}
+.lane h3{font-size:14px;display:flex;justify-content:space-between}
+.lane small{display:block;font-size:12px;color:var(--mute);margin-bottom:6px}
+.lead{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:8px;margin-top:6px;font:inherit;font-size:13px;color:inherit;cursor:pointer;min-height:44px}
+.lead b{display:flex;justify-content:space-between;gap:6px;font-size:13.5px}
+.lead.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.reason{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--edge);font-size:14px}
+.reason b{text-align:right;font-variant-numeric:tabular-nums}.reason b.neg{color:var(--bad)}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.p-good{background:var(--goodbg);color:var(--good)}.p-bad{background:var(--badbg);color:var(--bad)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-blue{background:var(--bluebg);color:var(--blue)}.p-acc{background:var(--accbg);color:var(--acc)}
+.flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.fl{border:1.5px solid var(--edge);border-radius:10px;padding:9px;font-size:12.5px;background:var(--panel)}
+.fl b{display:block;font-size:13.5px}
+.fl.ok{border-color:var(--good)}.fl.bad{border-color:var(--bad);background:var(--badbg)}
+.chk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--edge);font-size:14.5px;align-items:center}
+.chk span.d{grid-column:1/-1;color:var(--mute);font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--edge);vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}.tablewrap table{min-width:760px}
+.dec{display:flex;gap:4px}
+.dec button{min-height:34px;padding:0 9px;font-size:12.5px;white-space:nowrap}
+.cap{height:12px;border-radius:6px;background:var(--edge);overflow:hidden;margin:8px 0}
+.cap i{display:block;height:100%;background:var(--acc)}
+.cadence div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--edge);font-size:14.5px}
+.cadence b{color:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:960px){.grid2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(4,minmax(0,1fr))}.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.flow,.lanes{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<header class="band"><div class="wrap">
+  <h1>A revenue motion that runs the way Athena's product does: AI first, human in the loop</h1>
+  <p class="lede">A working sketch of what I'd run as Athena's Revenue Operations &amp; AI Systems Lead: AI lead-fit screening with people on the borderline calls, a lead-to-cash stack that checks its own data, an AI backlog where every item is tied to a revenue number, and the weekly cadence that keeps a RevOps team fast and accountable.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-p="screen">1. Lead-fit screening</button>
+    <button role="tab" aria-selected="false" data-p="cash">2. Lead to cash</button>
+    <button role="tab" aria-selected="false" data-p="backlog">3. AI backlog</button>
+    <button role="tab" aria-selected="false" data-p="team">4. Team &amp; queue</button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="panel on" id="screen" role="tabpanel">
+    <div class="box ctrl">
+      <div class="boxhead"><h2>Today's inbound, screened</h2><span class="note" style="margin:0">AI scores fit; people decide the middle</span></div>
+      <div class="grid2">
+        <div><label for="hi">Route to an AE at fit score <output id="oHi"></output></label><input type="range" id="hi" min="60" max="95" value="75"></div>
+        <div><label for="lo">Human review between <output id="oLo"></output> and the AE bar</label><input type="range" id="lo" min="30" max="70" value="50"></div>
+      </div>
+      <div class="lanes" id="lanes"></div>
+    </div>
+    <div class="box" style="margin-top:16px" id="why" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="cash" role="tabpanel">
+    <div class="box">
+      <div class="boxhead"><h2>Lead to cash</h2><span class="note" style="margin:0">Each step and the system that owns it</span></div>
+      <div class="flow" id="flow"></div>
+    </div>
+    <div class="box" style="margin-top:16px">
+      <div class="boxhead"><h2>Automated data integrity</h2><button class="pri" id="scan">Run nightly checks</button></div>
+      <div id="checks"><p class="note" style="margin:0">Runs every night across HubSpot, payments and onboarding. Press the button to see last night's run.</p></div>
+    </div>
+  </section>
+
+  <section class="panel" id="backlog" role="tabpanel">
+    <div class="box tablewrap">
+      <div class="boxhead"><h2>AI initiatives: keep, cut or re-scope</h2><span class="note" style="margin:0" id="capTxt"></span></div>
+      <div class="cap"><i id="capBar"></i></div>
+      <table><thead><tr><th>Initiative</th><th>Revenue metric it moves</th><th>Assumption to validate first</th><th class="n">Weeks</th><th class="n">Est. impact</th><th>Decision</th></tr></thead><tbody id="blRows"></tbody></table>
+      <p class="note" id="blNote"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="team" role="tabpanel">
+    <div class="grid2">
+      <div class="box">
+        <div class="boxhead"><h2>RevOps intake queue</h2><span class="pill p-good" id="slaPill"></span></div>
+        <div id="queue"></div>
+      </div>
+      <div class="box cadence">
+        <h2 style="margin-bottom:8px">Weekly operating cadence</h2>
+        <div><b>Monday</b><span>Pipeline and forecast hygiene review with the VP, Sales: the report is only as good as the data checks behind it.</span></div>
+        <div><b>Tuesday</b><span>Team standup: each specialist owns one area (CRM, billing &amp; payments, routing &amp; enrichment, reporting) and brings one metric.</span></div>
+        <div><b>Wednesday</b><span>Ship day: what we built last week goes live with a short Loom and a doc update, so reps use it the same week.</span></div>
+        <div><b>Thursday</b><span>Cross-functional sync: Finance (billing, month-end), Legal and InfoSec (deal approvals), Growth (lead flow and attribution).</span></div>
+        <div><b>Friday</b><span>1:1s and backlog review: keep, cut or re-scope, and each person's growth goal for the month.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">Sample data only: every lead, client, ticket and number on this page is made up to show the approach. None of it is Athena data.</p>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Athena's Sales organization. Not affiliated with Athena. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LEADS=[
+  {n:"Priya M.",t:"Founder & CEO, Series A fintech (40 people)",s:[["Decision-maker buying for themselves",20],["Use case fits: inbox, calendar, travel, investor follow-ups",22],["Budget fits a full-time EA",18],["Time-zone overlap workable (US Eastern)",12],["Came from a client referral",14]],flag:""},
+  {n:"Marcus T.",t:"Managing partner, 12-person law firm",s:[["Decision-maker",20],["Use case fits: scheduling, billing follow-up",18],["Budget fits",15],["Needs some work on client files: check security terms",-6],["Inbound from podcast ad",8]],flag:"Security review likely; loop in InfoSec early."},
+  {n:"Dana K.",t:"VP Marketing, 3,000-person enterprise",s:[["Not the budget holder; procurement involved",6],["Use case fits for an executive team of 5",20],["Wants 5 EAs: enterprise motion",18],["Long buying cycle",-4],["Inbound from website",8]],flag:"Route to Enterprise, not the standard AE pod."},
+  {n:"Sam R.",t:"Solo real-estate agent",s:[["Decision-maker",20],["Use case: lead calling and showing schedules",10],["Budget may be tight for full-time",4],["Needs US-hours phone coverage",-2],["Inbound from Instagram ad",6]],flag:""},
+  {n:"Jordan P.",t:"Student starting a dropshipping store",s:[["Decision-maker",18],["Use case unclear",2],["No budget signal",-6],["Wants mostly customer-service tickets",4],["Inbound from TikTok",4]],flag:""},
+  {n:"Alex W.",t:"Owner, 3 dental practices",s:[["Decision-maker",20],["Use case: scheduling across practices, vendor management",16],["Budget fits",15],["Patient data involved: needs HIPAA scope check",-8],["Referral from existing client",14]],flag:"Patient data: confirm what the EA can and can't touch before the call."},
+  {n:"Taylor B.",t:"Chief of Staff, 200-person SaaS company",s:[["Influencer, CEO is the buyer",10],["Use case fits for CEO and 2 VPs",20],["Budget fits",16],["Time zone US Pacific",10],["Inbound from website",8]],flag:""}
+];
+const score=l=>Math.max(0,Math.min(100,l.s.reduce((a,x)=>a+x[1],0)));
+let sel=0;
+function lane(l){const h=+$("hi").value,lo=+$("lo").value,s=score(l);if(/Enterprise/.test(l.flag))return"ent";if(s>=h)return"ae";if(s>=lo)return"rev";return"nur"}
+const LANES={ae:["AE call",'Book with the next AE in rotation'],ent:["Enterprise",'Director of Enterprise Sales'],rev:["Human review",'A specialist decides within 2 hours'],nur:["Nurture",'Self-serve content and checkout link']};
+function renderScreen(){
+  $("oHi").textContent=$("hi").value;$("oLo").textContent=$("lo").value;
+  if(+$("lo").value>=+$("hi").value)$("lo").value=+$("hi").value-5;
+  const by={ae:[],ent:[],rev:[],nur:[]};LEADS.forEach((l,i)=>by[lane(l)].push(i));
+  $("lanes").innerHTML=Object.keys(LANES).map(k=>'<div class="lane"><h3><span>'+LANES[k][0]+'</span><span>'+by[k].length+'</span></h3><small>'+LANES[k][1]+'</small>'+by[k].map(i=>'<button class="lead'+(i===sel?" sel":"")+'" data-i="'+i+'"><b><span>'+LEADS[i].n+'</span><span>'+score(LEADS[i])+'</span></b>'+esc(LEADS[i].t)+'</button>').join("")+'</div>').join("");
+  const l=LEADS[sel],k=lane(l);
+  $("why").innerHTML='<div class="boxhead"><h2>'+l.n+': why this score</h2><span class="pill '+({ae:"p-good",ent:"p-blue",rev:"p-warn",nur:"p-acc"})[k]+'">'+LANES[k][0]+'</span></div><p class="note" style="margin:0 0 6px">'+esc(l.t)+'</p>'+l.s.map(x=>'<div class="reason"><b class="'+(x[1]<0?"neg":"")+'">'+(x[1]>0?"+":"")+x[1]+'</b><span>'+esc(x[0])+'</span></div>').join("")+'<div class="reason"><b>'+score(l)+'</b><span><b>Fit score</b>'+(l.flag?' · <span style="color:var(--warn)">'+esc(l.flag)+'</span>':'')+'</span></div><p class="note">Each reason is read from the form, enrichment and referral source, and written back to HubSpot so the AE sees it before the call. Reviewers can override any score; overrides retrain the rules.</p>';
+  const c=Object.fromEntries(Object.keys(by).map(x=>[x,by[x].length]));
+  $("kpis").innerHTML=[["Inbound leads today",LEADS.length],["Straight to an AE",c.ae+c.ent],["Needing a person's call",c.rev],["Speed to first touch, median","6 min"]].map(x=>'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("");
+}
+$("lanes").addEventListener("click",e=>{const b=e.target.closest(".lead");if(b){sel=+b.dataset.i;renderScreen()}});
+["hi","lo"].forEach(id=>$(id).addEventListener("input",renderScreen));
+renderScreen();
+
+const FLOW=[["Form","Website, referral, ads"],["Enrich","Company, role, size"],["Screen","AI fit score + review"],["HubSpot","Deal, owner, stage"],["Checkout","Payment link, plan"],["Billing","Subscription, invoices"],["Onboarding","Handoff to Client Experience"]];
+const CHECKS=[
+  {t:"Closed-won deals with no payment",d:"3 deals marked closed-won in HubSpot, but no successful payment after 5 days.",fix:"Task to each AE; Finance copied. 2 cards declined, 1 deal closed by mistake and reopened.",step:4,lvl:"p-bad"},
+  {t:"Payments with no deal",d:"2 subscriptions started through a checkout link that wasn't tied to a deal.",fix:"Matched by email and linked to their deals; checkout link now requires a deal ID.",step:5,lvl:"p-bad"},
+  {t:"Duplicate contacts",d:"18 duplicates created by referral forms that use a different email field.",fix:"Merged by email and phone; referral form mapped to the standard field.",step:3,lvl:"p-warn"},
+  {t:"Referral credit missing",d:"4 referred clients have no referrer on the deal, so referral rewards won't pay out.",fix:"Referrer restored from the form record; reward automation re-run.",step:0,lvl:"p-warn"},
+  {t:"Onboarding handoff incomplete",d:"1 new client has no EA-matching brief 48 hours after payment.",fix:"Brief drafted from the discovery call notes; Client Experience notified.",step:6,lvl:"p-warn"}
+];
+let scanned=false,fixed=[];
+function renderCash(){
+  const bad=new Set(scanned?CHECKS.filter((c,i)=>!fixed[i]).map(c=>c.step):[]);
+  $("flow").innerHTML=FLOW.map((f,i)=>'<div class="fl '+(bad.has(i)?"bad":(scanned?"ok":""))+'"><b>'+f[0]+'</b>'+f[1]+'</div>').join("");
+  if(!scanned)return;
+  $("checks").innerHTML=CHECKS.map((c,i)=>'<div class="chk"><b>'+c.t+'</b>'+(fixed[i]?'<span class="pill p-good">Fixed</span>':'<button data-f="'+i+'">Apply fix</button>')+'<span class="d">'+(fixed[i]?c.fix:c.d)+'</span></div>').join("")+'<p class="note">'+fixed.filter(Boolean).length+' of '+CHECKS.length+' fixed. Every fix is logged with what changed, so the Monday forecast can be trusted.</p>';
+}
+$("scan").addEventListener("click",()=>{scanned=true;fixed=CHECKS.map(()=>false);renderCash()});
+$("checks").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(b){fixed[+b.dataset.f]=true;renderCash()}});
+renderCash();
+
+const BL=[
+  {i:"AI lead-fit screening + review lane",m:"AE time on qualified calls",a:"Low-fit calls are 25%+ of AE calendars today",w:3,imp:"+18% AE capacity",d:"keep"},
+  {i:"Call notes to EA-matching brief",m:"Days from payment to EA start",a:"Matching waits on missing client details",w:2,imp:"−2 days to start",d:"keep"},
+  {i:"Nightly data-integrity agent",m:"Forecast accuracy; billing leakage",a:"Won-but-unpaid deals happen weekly",w:2,imp:"Fewer surprises at month-end",d:"keep"},
+  {i:"AI-written outbound sequences",m:"Meetings booked from outbound",a:"Outbound is a real channel for us (check: most growth is referral and waitlist)",w:4,imp:"Unproven",d:"cut"},
+  {i:"Expansion signals from client usage",m:"Second-EA expansion revenue",a:"Clients who max out their EA's hours buy a second one",w:3,imp:"+ expansion pipeline",d:"rescope"},
+  {i:"Custom AI chatbot on pricing page",m:"Checkout conversion",a:"Visitors drop because of unanswered questions, not price",w:5,imp:"Unproven",d:"cut"}
+];
+const CAP=10;
+function renderBL(){
+  const used=BL.reduce((a,x)=>a+(x.d==="keep"?x.w:x.d==="rescope"?Math.ceil(x.w/2):0),0);
+  $("capTxt").textContent="Team capacity this quarter: "+used+" of "+CAP+" build-weeks";
+  $("capBar").style.width=Math.min(100,used/CAP*100)+"%";$("capBar").style.background=used>CAP?"var(--bad)":"var(--acc)";
+  $("blRows").innerHTML=BL.map((x,i)=>'<tr><td><b>'+x.i+'</b></td><td>'+x.m+'</td><td>'+x.a+'</td><td class="n">'+(x.d==="rescope"?Math.ceil(x.w/2)+' <span class="note">(was '+x.w+')</span>':x.w)+'</td><td class="n">'+x.imp+'</td><td><span class="dec">'+["keep","rescope","cut"].map(d=>'<button data-i="'+i+'" data-d="'+d+'" aria-pressed="'+(x.d===d)+'">'+({keep:"Keep",rescope:"Re-scope",cut:"Cut"})[d]+'</button>').join("")+'</span></td></tr>').join("");
+  $("blNote").textContent=used>CAP?"Over capacity: cut or re-scope something before committing to the VP, Sales.":"Within capacity. Each kept item ships behind a one-week test of its assumption before the full build.";
+}
+$("blRows").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b){BL[+b.dataset.i].d=b.dataset.d;renderBL()}});
+renderBL();
+
+const Q=[["Can't move deal to closed-won: payment field locked","AE · Enterprise","Billing & payments",0.5,4],["Referral reward didn't fire for my client","AE","Routing & enrichment",3,8],["Need a report: win rate by lead source, last 90 days","Director, Enterprise","Reporting",20,24],["Lead routed to me but I'm out this week","AE","Routing & enrichment",1,2],["Contract needs custom security terms","AE · Enterprise","CRM (with Legal/InfoSec)",6,8]];
+function renderQ(){
+  const ok=Q.filter(q=>q[3]<=q[4]*0.8).length;
+  $("slaPill").textContent=ok+" of "+Q.length+" on track for SLA";$("slaPill").className="pill "+(ok===Q.length?"p-good":"p-warn");
+  $("queue").innerHTML=Q.map(q=>{const r=q[3]/q[4],c=r>.8?"p-bad":r>.5?"p-warn":"p-good";return '<div class="chk"><b>'+q[0]+'</b><span class="pill '+c+'">'+q[3]+'h of '+q[4]+'h SLA</span><span class="d">From '+q[1]+' · owner: '+q[2]+' specialist</span></div>'}).join("")+'<p class="note">Tickets at 80% of SLA escalate to the lead automatically. Repeat questions become a doc or an automation, not another ticket.</p>';
+}
+renderQ();
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}));
+}
+</script>
+</body>
+</html>
