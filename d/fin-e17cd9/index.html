@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Sales Operating System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f6f4;--panel:#fff;--ink:#121212;--mute:#5c5c58;--edge:#e2e1dc;--acc:#1f4fd6;--accbg:#e8eefc;--c2:#0f9d8a;--c3:#e07a1f;--good:#177a45;--goodbg:#e2f3e9;--bad:#b42318;--badbg:#fbe5e2;--warn:#8a5a00;--warnbg:#fdf2d6;--grid:#ecebe6}
+@media (prefers-color-scheme:dark){:root{--bg:#101010;--panel:#191918;--ink:#ededea;--mute:#a3a29c;--edge:#2c2c29;--acc:#8fb0ff;--accbg:#1d2645;--c2:#4fd1c1;--c3:#f5a53a;--good:#6fd49a;--goodbg:#15301f;--bad:#ff8f84;--badbg:#3a1a18;--warn:#f2c060;--warnbg:#382b11;--grid:#252523}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",system-ui,sans-serif;margin:0;line-height:1.1;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800;text-wrap:balance}
+h2{font-size:21px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.lede{color:var(--mute);margin-top:12px;max-width:72ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+.tabs button{font:600 14px "Inter",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button{font:600 14px "Inter",sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--accbg);border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+.panel{display:none;margin-top:16px}.panel.on{display:block}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpis div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px}
+.kpis b{display:block;font:800 26px/1.05 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--mute)}
+.kpis em{font-style:normal;font-size:13px;font-weight:600}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px}
+.grid2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ctrl label{display:block;font-size:14px;color:var(--mute);margin-top:6px}
+.ctrl output{float:right;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:34px;accent-color:var(--acc)}
+svg text{font-family:"Inter",sans-serif}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}.tablewrap table{min-width:640px}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.p-good{background:var(--goodbg);color:var(--good)}.p-bad{background:var(--badbg);color:var(--bad)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-acc{background:var(--accbg);color:var(--acc)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.callout{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--accbg);font-size:15px}
+.stage{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--edge);font-size:14px}
+.stage .bar{height:14px;border-radius:4px;background:var(--grid);position:relative;overflow:hidden}
+.stage .bar i{position:absolute;top:0;bottom:0;left:0;border-radius:4px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:960px){.grid2,.grid2b{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.stage{grid-template-columns:100px minmax(0,1fr) 56px}}
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<header class="band"><div class="wrap">
+  <h1>The operating system behind a fast-growing AI sales team</h1>
+  <p class="lede">A working sketch of the programs I'd own as a Senior Sales Operations Manager at Fin: a forecast that handles both committed and usage-based revenue, a capacity and territory model leaders can test live, a comp plan you can stress-test before it ships, and the sales-cycle bottlenecks with the metric definitions everyone agrees on.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-p="fc">1. Forecast</button>
+    <button role="tab" aria-selected="false" data-p="cap">2. Capacity &amp; territories</button>
+    <button role="tab" aria-selected="false" data-p="comp">3. Comp plan</button>
+    <button role="tab" aria-selected="false" data-p="flow">4. Bottlenecks &amp; definitions</button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="panel on" id="fc" role="tabpanel">
+    <div class="kpis" id="fcK"></div>
+    <div class="grid2b">
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Quarter forecast by segment</h2><span class="note" style="margin:0">$K new ARR</span></div>
+        <table style="min-width:0"><thead><tr><th>Segment</th><th class="n">Commit</th><th class="n">Best case</th><th class="n">Rep call</th><th class="n">Model</th><th class="n">Gap</th></tr></thead><tbody id="fcRows"></tbody></table>
+        <div class="callout" id="fcCall"></div>
+      </div>
+      <div class="box">
+        <div class="boxhead"><h2>Usage-based revenue</h2><span class="note" style="margin:0">Customers pay per resolution</span></div>
+        <div class="ctrl"><label for="uRamp">New customers' usage ramp, month 3 vs contract <output id="oRamp"></output></label><input type="range" id="uRamp" min="40" max="140" step="5" value="85"></div>
+        <svg id="useChart" viewBox="0 0 520 220" role="img" aria-label="Usage revenue by month" style="width:100%;height:auto"></svg>
+        <p class="note" id="useNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="cap" role="tabpanel">
+    <div class="grid2">
+      <div class="box ctrl">
+        <h2 style="margin-bottom:6px">Next year's capacity</h2>
+        <label for="aes">Ramped AEs today <output id="oAes"></output></label><input type="range" id="aes" min="20" max="80" value="42">
+        <label for="hires">New AE hires (spread across H1) <output id="oHires"></output></label><input type="range" id="hires" min="0" max="60" value="24">
+        <label for="ramp">Months to full productivity <output id="oRampM"></output></label><input type="range" id="ramp" min="2" max="9" value="5">
+        <label for="quota">Quota per ramped AE ($K) <output id="oQuota"></output></label><input type="range" id="quota" min="500" max="1500" step="50" value="900">
+        <label for="att">Expected attainment <output id="oAtt"></output></label><input type="range" id="att" min="50" max="110" step="5" value="80">
+        <label for="tgt">Company new-ARR target ($M) <output id="oTgt"></output></label><input type="range" id="tgt" min="20" max="80" value="48">
+      </div>
+      <div>
+        <div class="kpis" id="capK" style="margin-bottom:12px"></div>
+        <div class="box tablewrap">
+          <div class="boxhead"><h2>Coverage by segment</h2><span class="note" style="margin:0">Accounts per AE vs what the motion can handle</span></div>
+          <table style="min-width:0"><thead><tr><th>Segment</th><th class="n">Accounts</th><th class="n">AEs</th><th class="n">Accts / AE</th><th class="n">Target</th><th>Status</th></tr></thead><tbody id="covRows"></tbody></table>
+          <div class="callout" id="capCall"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="comp" role="tabpanel">
+    <div class="grid2">
+      <div class="box ctrl">
+        <h2 style="margin-bottom:6px">AE plan design</h2>
+        <label for="ote">On-target variable pay ($K) <output id="oOte"></output></label><input type="range" id="ote" min="60" max="200" step="5" value="120">
+        <label for="mix">Weight on new ARR vs usage growth <output id="oMix"></output></label><input type="range" id="mix" min="50" max="100" step="5" value="80">
+        <label for="acc">Accelerator above 100% <output id="oAcc"></output></label><input type="range" id="acc" min="1" max="3" step="0.25" value="1.75">
+        <label for="cap2">Payout cap <output id="oCap"></output></label><input type="range" id="cap2" min="150" max="400" step="25" value="250">
+        <label for="repAtt">Test a rep at attainment <output id="oRep"></output></label><input type="range" id="repAtt" min="0" max="250" step="5" value="120">
+      </div>
+      <div class="box">
+        <div class="boxhead"><h2>Payout curve</h2><span class="note" style="margin:0" id="payNote"></span></div>
+        <svg id="payChart" viewBox="0 0 560 260" role="img" aria-label="Payout versus attainment" style="width:100%;height:auto"></svg>
+        <div class="callout" id="compCall"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="flow" role="tabpanel">
+    <div class="grid2b">
+      <div class="box">
+        <div class="boxhead"><h2>Where deals wait</h2><span class="note" style="margin:0">Median days in each step, last 2 quarters</span></div>
+        <div id="stages"></div>
+        <div class="callout" id="flowCall"></div>
+      </div>
+      <div class="box tablewrap">
+        <h2 style="margin-bottom:10px">Metric definitions</h2>
+        <table style="min-width:0"><thead><tr><th>Metric</th><th>Definition</th><th>Owner</th></tr></thead><tbody>
+          <tr><td><b>New ARR</b></td><td>Annualized committed contract value on signature, excluding usage above commit.</td><td>Sales Ops + Finance</td></tr>
+          <tr><td><b>Usage revenue</b></td><td>Billed resolutions above the committed amount, recognized monthly.</td><td>Finance</td></tr>
+          <tr><td><b>Pipeline coverage</b></td><td>Open pipeline closing this quarter ÷ remaining target, by segment.</td><td>Sales Ops</td></tr>
+          <tr><td><b>Win rate</b></td><td>Won ÷ (won + lost) by count, opportunities that reached solution demo.</td><td>Sales Ops</td></tr>
+          <tr><td><b>Ramped AE</b></td><td>AE past their ramp months, measured from start date, not first deal.</td><td>Sales Ops + Recruiting</td></tr>
+          <tr><td><b>Attainment</b></td><td>Credited bookings ÷ quota for the plan period, per the comp plan document.</td><td>Comp admin</td></tr>
+        </tbody></table>
+        <p class="note">One definition, one owner, one place in the BI layer. Dashboards read the definition; they don't redefine it.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">Sample data only: segments, numbers, plans and pricing are made up to show the approach. None of it is Fin or Salesforce data.</p>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Fin's Sales Operations team. Not affiliated with Fin or Salesforce. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const K=n=>{const a=Math.abs(n),sg=n<0?"\u2212":"";return sg+"$"+(a>=10000?(a/1000).toFixed(1)+"M":Math.round(a).toLocaleString("en-US")+"K")};
+const SEG=[["Enterprise",4200,7600,5400,4650],["Mid-market",3100,4300,3700,3420],["Commercial",1900,2600,2300,2180],["Ecommerce",900,1700,1500,1080]];
+const TGT=12000;
+const tot=SEG.reduce((a,s)=>[a[0]+s[1],a[1]+s[2],a[2]+s[3],a[3]+s[4]],[0,0,0,0]);
+$("fcRows").innerHTML=SEG.map(s=>{const g=s[3]-s[4];return '<tr><td><b>'+s[0]+'</b></td><td class="n">'+K(s[1])+'</td><td class="n">'+K(s[2])+'</td><td class="n">'+K(s[3])+'</td><td class="n">'+K(s[4])+'</td><td class="n '+(Math.abs(g)/s[3]>.12?"neg":"")+'">'+(g>0?"+":"")+K(g)+'</td></tr>'}).join("")+'<tr><td><b>Total</b></td><td class="n"><b>'+K(tot[0])+'</b></td><td class="n"><b>'+K(tot[1])+'</b></td><td class="n"><b>'+K(tot[2])+'</b></td><td class="n"><b>'+K(tot[3])+'</b></td><td class="n"><b>+'+K(tot[2]-tot[3])+'</b></td></tr>';
+$("fcCall").innerHTML="<b>For the forecast call:</b> the rep calls total "+K(tot[2])+"; the model says "+K(tot[3])+". The gap is mostly <b>Enterprise</b> (three deals in legal review past their close date) and <b>Ecommerce</b> (calls assume holiday-season deals that haven't reached the pricing stage). Recommend calling "+K(Math.round((tot[2]+tot[3])/2/50)*50)+".";
+function usage(){
+  const r=+$("uRamp").value/100;$("oRamp").textContent=Math.round(r*100)+"%";
+  const months=["Jan","Feb","Mar","Apr","May","Jun"],base=[820,860,905,950,1000,1050],plan=[200,260,330,400,470,540];
+  const act=plan.map((p,i)=>p*Math.min(1.6,r*(0.55+i*0.15)));
+  const W=520,H=220,L=44,B=28,T=12,R=10,max=1700,x=i=>L+(i+.5)*(W-L-R)/6,y=v=>T+(1-v/max)*(H-T-B),bw=(W-L-R)/6*.5;
+  let s="";for(let k=0;k<=4;k++){const v=max*k/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="var(--mute)">${Math.round(v)}</text>`}
+  months.forEach((m,i)=>{s+=`<rect x="${x(i)-bw/2}" y="${y(base[i])}" width="${bw}" height="${y(0)-y(base[i])}" fill="var(--acc)" opacity=".85"/><rect x="${x(i)-bw/2}" y="${y(base[i]+act[i])}" width="${bw}" height="${y(0)-y(act[i])}" fill="var(--c2)"/><text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mute)">${m}</text>`});
+  let pts="";months.forEach((m,i)=>pts+=(i?"L":"M")+x(i)+" "+y(base[i]+plan[i])+" ");
+  s+=`<path d="${pts}" fill="none" stroke="var(--c3)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  $("useChart").innerHTML=s;
+  const diff=act.reduce((a,b)=>a+b,0)-plan.reduce((a,b)=>a+b,0);
+  $("useNote").innerHTML='<span class="sw" style="background:var(--acc)"></span>Existing customers <span class="sw" style="background:var(--c2);margin-left:10px"></span>New-customer usage <span class="sw" style="background:var(--c3);margin-left:10px"></span>Plan. At this ramp, H1 usage revenue is <b class="'+(diff>=0?"pos":"neg")+'">'+(diff>=0?"+":"")+K(diff)+'</b> vs plan, a separate line in the forecast from committed bookings.';
+  const cov=(tot[1])/(TGT-tot[0]*0.6);
+  $("fcK").innerHTML=[["Quarter target",K(TGT),""],["Commit + model",K(tot[3]),'<em class="'+(tot[3]>=TGT?"pos":"neg")+'">'+Math.round(tot[3]/TGT*100)+'% of target</em>'],["Pipeline coverage",cov.toFixed(1)+"x",'<em class="'+(cov>=3?"pos":"neg")+'">target 3.0x</em>'],["H1 usage vs plan",(diff>=0?"+":"")+K(diff),""]].map(k=>'<div><b>'+k[1]+'</b><span>'+k[0]+'</span><br>'+k[2]+'</div>').join("");
+}
+$("uRamp").addEventListener("input",usage);usage();
+
+function cap(){
+  const aes=+$("aes").value,h=+$("hires").value,rm=+$("ramp").value,q=+$("quota").value,att=+$("att").value/100,tgt=+$("tgt").value;
+  $("oAes").textContent=aes;$("oHires").textContent=h;$("oRampM").textContent=rm+" mo";$("oQuota").textContent=K(q);$("oAtt").textContent=Math.round(att*100)+"%";$("oTgt").textContent="$"+tgt+"M";
+  let hireMonths=0;for(let i=0;i<h;i++){const start=Math.floor(i/h*6);const prod=Math.max(0,12-start-rm)+Math.min(rm,12-start)*0.4;hireMonths+=prod}
+  const eff=aes+hireMonths/12,capacity=eff*q*att/1000,gap=capacity-tgt;
+  $("capK").innerHTML=[["Productive capacity",eff.toFixed(1)+" AEs",""],["Expected new ARR","$"+capacity.toFixed(1)+"M",""],["vs target",(gap>=0?"+$":"−$")+Math.abs(gap).toFixed(1)+"M",'<em class="'+(gap>=0?"pos":"neg")+'">'+(gap>=0?"covered":"short")+'</em>'],["Hires needed to close gap",gap>=0?"0":Math.ceil(-gap*1000/(q*att*0.55)),""]].map(k=>'<div><b>'+k[1]+'</b><span>'+k[0]+'</span><br>'+k[2]+'</div>').join("");
+  const tot2=aes+h,split=[["Enterprise",420,.22,35],["Mid-market",1600,.30,90],["Commercial",5200,.33,260],["Ecommerce",2400,.15,200]];
+  const under=split.filter(s=>{const a=Math.max(1,Math.round(tot2*s[2]));return Math.round(s[1]/a)>s[3]*1.15}).map(s=>s[0]);
+  $("covRows").innerHTML=split.map(s=>{const a=Math.max(1,Math.round(tot2*s[2])),per=Math.round(s[1]/a),st=per>s[3]*1.15?["Under-covered","p-bad"]:per<s[3]*.7?["Over-covered","p-warn"]:["Balanced","p-good"];return '<tr><td><b>'+s[0]+'</b></td><td class="n">'+s[1].toLocaleString("en-US")+'</td><td class="n">'+a+'</td><td class="n">'+per+'</td><td class="n">'+s[3]+'</td><td><span class="pill '+st[1]+'">'+st[0]+'</span></td></tr>'}).join("");
+  $("capCall").innerHTML=gap>=0?"<b>Plan covers the target</b> with "+(gap/tgt*100).toFixed(0)+"% cushion. Check that hiring can actually land "+h+" AEs in H1; a 2-month slip costs about $"+(h*q*att/1000*2/12).toFixed(1)+"M.":"<b>Short by $"+(-gap).toFixed(1)+"M.</b> Levers, cheapest first: shorten ramp with better onboarding, "+(under.length?"move territory from balanced segments into "+under.join(" and ")+", which is under-covered":"rebalance territories")+", then add hires. Each month of ramp saved is worth about $"+(h*q*att/1000/12*0.6).toFixed(1)+"M.";
+}
+["aes","hires","ramp","quota","att","tgt"].forEach(id=>$(id).addEventListener("input",cap));cap();
+
+function comp(){
+  const ote=+$("ote").value,mix=+$("mix").value/100,acc=+$("acc").value,capP=+$("cap2").value/100,ra=+$("repAtt").value/100;
+  $("oOte").textContent=K(ote);$("oMix").textContent=Math.round(mix*100)+"% / "+Math.round((1-mix)*100)+"%";$("oAcc").textContent=acc.toFixed(2)+"x";$("oCap").textContent=Math.round(capP*100)+"%";$("oRep").textContent=Math.round(ra*100)+"%";
+  const pay=a=>{let p=a<=0.5?a*0.5:a<=1?0.25+(a-0.5)*1.5:1+(a-1)*acc;return Math.min(p,capP)*ote};
+  const W=560,H=260,L=50,B=34,T=12,R=14,maxA=2.5,maxP=ote*Math.max(capP,1)*1.05,x=a=>L+a/maxA*(W-L-R),y=v=>T+(1-v/maxP)*(H-T-B);
+  let s="";for(let k=0;k<=4;k++){const v=maxP*k/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="var(--mute)">${Math.round(v)}K</text>`}
+  for(let a=0;a<=2.5;a+=0.5)s+=`<text x="${x(a)}" y="${H-12}" text-anchor="middle" font-size="11" fill="var(--mute)">${a*100}%</text>`;
+  let d="";for(let a=0;a<=2.5;a+=0.02)d+=(a?"L":"M")+x(a).toFixed(1)+" "+y(pay(a)).toFixed(1)+" ";
+  s+=`<line x1="${x(1)}" x2="${x(1)}" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="3 4"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+  s+=`<circle cx="${x(ra)}" cy="${y(pay(ra))}" r="6" fill="var(--c3)" stroke="var(--panel)" stroke-width="2"/>`;
+  $("payChart").innerHTML=s;
+  $("payNote").textContent="Rep at "+Math.round(ra*100)+"% earns "+K(pay(ra));
+  const costPct=pay(ra)/(ra*900)*100;
+  $("compCall").innerHTML="<b>What this plan rewards:</b> "+Math.round(mix*100)+"% on new ARR, "+Math.round((1-mix)*100)+"% on usage growth"+(mix>0.9?". With so little on usage, reps have no reason to help customers ramp; that hits the usage line in the forecast.":", so reps still care whether customers actually use what they bought.")+" Payout at "+Math.round(ra*100)+"% attainment is "+K(pay(ra))+", about "+costPct.toFixed(1)+"% cost of sales on a $900K quota."+(ra>=capP-0.01?" <b>This rep is at the cap;</b> check that the cap doesn't stall deals at quarter-end.":"");
+}
+["ote","mix","acc","cap2","repAtt"].forEach(id=>$(id).addEventListener("input",comp));comp();
+
+const ST=[["Lead to first meeting",4,3,"var(--acc)"],["Discovery",9,8,"var(--acc)"],["Solution demo",12,10,"var(--acc)"],["Security review",21,10,"var(--bad)"],["Pricing approval",6,2,"var(--c3)"],["Legal / contracting",18,12,"var(--c3)"],["Handoff to onboarding",5,2,"var(--c3)"]];
+$("stages").innerHTML=ST.map(s=>'<div class="stage"><span>'+s[0]+'</span><span class="bar"><i style="width:'+(s[1]/24*100)+'%;background:'+s[3]+'"></i></span><b style="text-align:right">'+s[1]+' d</b></div>').join("");
+$("flowCall").innerHTML="<b>Biggest bottleneck: security review</b>, 21 days against a 10-day benchmark. Fix: a pre-filled security packet and trust page the AE sends at discovery, plus a standing weekly slot with InfoSec. Pricing approvals (6 days) fall to same-day with clear discount bands and auto-approval under 10%. Together, about 15 days off the median cycle.";
+
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}));
+}
+</script>
+</body>
+</html>
