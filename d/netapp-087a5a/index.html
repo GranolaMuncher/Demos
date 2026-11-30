@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Product Org Resource Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f9;--panel:#fff;--ink:#111827;--mute:#566074;--edge:#dde2ea;--acc:#0067c5;--accbg:#e5f0fb;--good:#1a7f4b;--goodbg:#e3f4ea;--bad:#b42318;--badbg:#fde8e6;--warn:#8a5a00;--warnbg:#fdf2d6;--t1:#0067c5;--t2:#7c4dcc;--t3:#0f9d8a;--t4:#d97706;--grid:#e8ecf2}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--panel:#151b24;--ink:#e8edf4;--mute:#9aa6b8;--edge:#28313f;--acc:#5aa9f0;--accbg:#13283d;--good:#6dd49c;--goodbg:#15301f;--bad:#ff8a80;--badbg:#3a1a18;--warn:#f2c060;--warnbg:#382b11;--t1:#5aa9f0;--t2:#b18cff;--t3:#4fd1bf;--t4:#f5a53a;--grid:#222b38}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.015em;line-height:1.15}
+h1{font-size:clamp(30px,4.2vw,44px);font-weight:700;text-wrap:balance}
+h2{font-size:21px;font-weight:700}
+h3{font-size:16px;font-weight:600}
+p{margin:0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1220px;margin:0 auto}
+.lede{color:var(--mute);margin-top:12px;max-width:72ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px;border-bottom:1px solid var(--edge)}
+.tabs button{font:600 15px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+.panel{display:none;margin-top:18px}.panel.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpis div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px 14px}
+.kpis b{display:block;font-size:26px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--mute)}
+.kpis em{font-style:normal;font-size:13px;font-weight:600}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;margin-top:16px}
+.sl label{display:block;font-size:14px;color:var(--mute);margin-top:6px}
+.sl output{float:right;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:34px;accent-color:var(--acc)}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.btn{font:600 14px "IBM Plex Sans",sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn[aria-pressed=true]{background:var(--accbg);border-color:var(--acc)}
+svg text{font-family:"IBM Plex Sans",sans-serif}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.tablewrap table{min-width:720px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.p-good{background:var(--goodbg);color:var(--good)}.p-bad{background:var(--badbg);color:var(--bad)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-info{background:var(--accbg);color:var(--acc)}
+.checks div.ck{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--edge);align-items:start}
+.checks i{font-style:normal;font-weight:700;text-align:center}
+.log{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:var(--bg);border:1px solid var(--edge);border-radius:8px;padding:10px 12px;white-space:pre-wrap;max-height:260px;overflow:auto}
+.memo{font-size:15px;line-height:1.65}
+.memo h3{margin:14px 0 4px}
+.memo ul{margin:4px 0;padding-left:20px}
+.valid{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--edge);font-size:14px}
+.valid div{margin:4px 0}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.flow div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px;font-size:14px}
+.flow b{display:block;font-size:15px;margin-bottom:4px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:960px){.grid2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.flow{grid-template-columns:minmax(0,1fr)}.kpis b{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<header class="band"><div class="wrap">
+  <h1>Where the product org's people and money go, and what to change</h1>
+  <p class="lede">A working sketch of how I'd run resource planning as NetApp's AI-Native Business Operations analyst: one trusted model of headcount, open reqs and spend across investment themes; what-if scenarios leaders can test in the room; data checks that run before any number is used; and a recommendation that updates with the model. Start with the plan, then try the other tabs.</p>
+  <div class="kpis" id="kpis" style="margin-top:22px"></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-p="plan">1. Plan &amp; scenarios</button>
+    <button role="tab" aria-selected="false" data-p="trust">2. Source of truth</button>
+    <button role="tab" aria-selected="false" data-p="spend">3. Spend review</button>
+    <button role="tab" aria-selected="false" data-p="rec">4. Recommendation</button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="panel on" id="plan" role="tabpanel">
+    <div class="grid2">
+      <div class="box sl" role="group" aria-label="Scenario assumptions">
+        <h2 style="margin-bottom:8px">Rest-of-year assumptions</h2>
+        <div class="presets" id="presets"></div>
+        <label for="sFill">Open reqs filled by April <output id="oFill"></output></label><input type="range" id="sFill" min="0" max="100" step="5" value="70">
+        <label for="sAttr">Monthly attrition <output id="oAttr"></output></label><input type="range" id="sAttr" min="0.3" max="2" step="0.1" value="0.9">
+        <label for="sBack">Leavers backfilled <output id="oBack"></output></label><input type="range" id="sBack" min="0" max="100" step="5" value="80">
+        <label for="sShift">Reqs moved to AI data platform <output id="oShift"></output></label><input type="range" id="sShift" min="0" max="40" step="2" value="0">
+        <label for="sAi">AI tools per engineer per month <output id="oAi"></output></label><input type="range" id="sAi" min="0" max="200" step="10" value="60">
+        <label for="sCloud">Cloud savings from commitments <output id="oCloud"></output></label><input type="range" id="sCloud" min="0" max="25" value="0">
+      </div>
+      <div>
+        <div class="box">
+          <div class="boxhead"><h2>Monthly spend vs budget</h2><span class="note" style="margin:0">Nov–Apr, $M per month</span></div>
+          <svg id="chart" viewBox="0 0 720 260" role="img" aria-label="Monthly spend versus budget chart" style="width:100%;height:auto"></svg>
+          <div class="note" id="chartNote"></div>
+        </div>
+        <div class="box tablewrap" style="margin-top:16px">
+          <div class="boxhead"><h2>Headcount by investment theme</h2><span class="note" style="margin:0">Engineers, end of April</span></div>
+          <table><thead><tr><th>Theme</th><th class="n">Today</th><th class="n">Open reqs</th><th class="n">Plan</th><th class="n">Forecast</th><th class="n">vs plan</th><th class="n">Share of capacity</th></tr></thead><tbody id="hcRows"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="trust" role="tabpanel">
+    <div class="grid2">
+      <div class="box">
+        <h2>Before any number is used</h2>
+        <p class="note" style="margin:8px 0 12px">The model joins the HR roster, the recruiting system, Finance cost centers and cloud billing. These checks run first, every cycle, and every fix is logged.</p>
+        <button class="btn primary" id="runChecks">Run data checks</button>
+        <button class="btn" id="applyFix" disabled>Apply proposed fixes</button>
+        <div class="valid" id="trustScore" style="margin-top:14px"></div>
+      </div>
+      <div class="box checks">
+        <div class="boxhead"><h2>Check results</h2><span class="note" style="margin:0" id="lastRun">Not run yet</span></div>
+        <div id="ckList"></div>
+        <h3 style="margin:14px 0 6px">Audit trail</h3>
+        <div class="log" id="log">No checks run yet.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="spend" role="tabpanel">
+    <div class="box tablewrap">
+      <div class="boxhead"><h2>Software, cloud and AI spend: where to act</h2><span class="note" style="margin:0" id="saveTotal"></span></div>
+      <table><thead><tr><th>Line</th><th>Category</th><th class="n">Annual cost</th><th class="n">Usage</th><th>Finding</th><th>Action</th><th class="n">Annual savings</th><th>Include</th></tr></thead><tbody id="spRows"></tbody></table>
+      <p class="note">Included actions flow straight into the scenario and the recommendation.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="rec" role="tabpanel">
+    <div class="grid2">
+      <div class="box">
+        <h2>How this was built</h2>
+        <p class="note" style="margin:8px 0">AI drafts; judgment checks every step. The memo is only marked ready when these pass.</p>
+        <div class="valid" id="validation"></div>
+      </div>
+      <div class="box memo" id="memo" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <p class="note">Sample data only: themes, headcount, vendors and dollars are made up to show how the model works. None of it is NetApp data.</p>
+
+  <section style="margin-top:36px">
+    <h2>How it would run in practice</h2>
+    <div class="flow">
+      <div><b>1. Connect</b>HR roster, recruiting, Finance actuals and cloud billing joined in one warehouse model, keyed on employee, req and cost center.</div>
+      <div><b>2. Validate</b>Duplicate, orphan and stale-record checks run before every cycle, with an audit trail a leader can show Finance.</div>
+      <div><b>3. Model</b>One driver-based headcount and spend model; scenarios are saved, named and compared, never copied into side spreadsheets.</div>
+      <div><b>4. Advise</b>A Claude-drafted point of view for each VP review, edited and owned by a person, with every figure traceable.</div>
+      <div><b>5. Automate</b>Each month the refresh, checks and first-draft memo run on their own, so the team spends its time on the decision.</div>
+    </div>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for NetApp's AI-Native Business Operations team. Not affiliated with NetApp. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const M=n=>"$"+n.toFixed(1)+"M";
+const MONTHS=["Nov","Dec","Jan","Feb","Mar","Apr"];
+const THEMES=[
+  {n:"AI data platform",hc:420,req:40,plan:470,c:"var(--t1)"},
+  {n:"Core storage software",hc:610,req:25,plan:625,c:"var(--t2)"},
+  {n:"Cloud services",hc:380,req:35,plan:410,c:"var(--t3)"},
+  {n:"Data protection & security",hc:290,req:20,plan:305,c:"var(--t4)"}
+];
+const COST=230000/12/1e6, CLOUD=2.4, SOFT=0.95, BUDGET=36.6;
+const SPEND=[
+  {l:"Code assistant, vendor A",cat:"AI tools",cost:1.38,use:"61% of 1,400 seats active",f:"39% of seats unused for 60+ days",a:"Reclaim 540 seats",s:0.53,kind:"soft"},
+  {l:"Code assistant, vendor B",cat:"AI tools",cost:0.62,use:"Overlaps vendor A on 72% of users",f:"Two tools for the same job",a:"Consolidate onto one",s:0.48,kind:"soft"},
+  {l:"Observability platform",cat:"Software",cost:2.1,use:"Renewal in March",f:"Priced 22% above two comparable quotes",a:"Renegotiate at renewal",s:0.38,kind:"soft"},
+  {l:"Legacy CI service",cat:"Software",cost:0.44,use:"3 pipelines left, migration done",f:"Paying for a tool we've replaced",a:"Stop at term end",s:0.44,kind:"soft"},
+  {l:"Reserved GPU capacity",cat:"Cloud",cost:6.2,use:"48% average utilization",f:"Reserved for a peak that hasn't come",a:"Right-size the commitment",s:1.6,kind:"cloud"},
+  {l:"LLM API usage",cat:"AI",cost:1.9,use:"Growing 9% a month",f:"Worth it, but no budget guardrail",a:"Keep; set per-team limits",s:0,kind:"none"}
+];
+let inc=SPEND.map(x=>x.s>0);
+let checksRun=false,fixed=false;
+const PRE={Base:{sFill:70,sAttr:0.9,sBack:80,sShift:0,sAi:60,sCloud:0},Freeze:{sFill:20,sAttr:0.9,sBack:50,sShift:0,sAi:60,sCloud:10},"AI push":{sFill:85,sAttr:0.9,sBack:80,sShift:24,sAi:150,sCloud:5}};
+let preset="Base";
+const v=id=>+$(id).value;
+function model(){
+  const fill=v("sFill")/100,attr=v("sAttr")/100,back=v("sBack")/100,shift=v("sShift"),ai=v("sAi"),cloud=v("sCloud")/100;
+  const softSave=SPEND.reduce((a,x,i)=>a+(inc[i]&&x.kind==="soft"?x.s:0),0)/12,cloudSave=SPEND.reduce((a,x,i)=>a+(inc[i]&&x.kind==="cloud"?x.s:0),0)/12;
+  const reqs=THEMES.map(t=>t.req);reqs[0]+=shift;reqs[1]=Math.max(0,reqs[1]-Math.min(shift,25));reqs[2]=Math.max(0,reqs[2]-Math.max(0,shift-25));
+  let hc=THEMES.map(t=>t.hc);const series=[];
+  for(let m=0;m<6;m++){
+    hc=hc.map((h,i)=>{const leave=h*attr,hire=reqs[i]*fill/6;return h-leave+leave*back+hire});
+    const tot=hc.reduce((a,b)=>a+b,0);
+    const people=tot*COST,aiCost=tot*ai/1e6,cl=CLOUD*(1-cloud)-cloudSave,sw=SOFT-softSave;
+    series.push({tot,people,ai:aiCost,cloud:cl,soft:sw,total:people+aiCost+cl+sw});
+  }
+  const spend=series.reduce((a,s)=>a+s.total,0),budget=BUDGET*6;
+  return {hc,reqs,series,spend,budget,gap:spend-budget,fill,attr,back,shift,ai,cloud,softSave,cloudSave};
+}
+function chart(r){
+  const W=720,H=260,L=50,R=96,T=16,B=36,max=Math.max(...r.series.map(s=>s.total),BUDGET)*1.04,min=Math.min(...r.series.map(s=>s.people),BUDGET)*0.85;
+  const x=i=>L+(i+.5)*(W-L-R)/6,y=val=>T+(1-(val-min)/(max-min))*(H-T-B),bw=(W-L-R)/6*0.55;
+  let s="";
+  for(let k=0;k<=4;k++){const val=min+(max-min)*k/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y(val)}" y2="${y(val)}" stroke="var(--grid)"/><text x="${L-8}" y="${y(val)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${val.toFixed(0)}</text>`}
+  r.series.forEach((m,i)=>{
+    let base=0;[["people","var(--t2)"],["cloud","var(--t3)"],["soft","var(--t4)"],["ai","var(--t1)"]].forEach(([k,c])=>{const top=base+m[k],b0=Math.max(base,min);if(top>min)s+=`<rect x="${x(i)-bw/2}" y="${y(top)}" width="${bw}" height="${Math.max(0,y(b0)-y(top))}" fill="${c}" opacity=".9"/>`;base=top});
+    s+=`<text x="${x(i)}" y="${H-B+18}" text-anchor="middle" font-size="12" fill="var(--mute)">${MONTHS[i]}</text><text x="${x(i)}" y="${y(m.total)-6}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">${m.total.toFixed(1)}</text>`;
+  });
+  s+=`<line x1="${L}" x2="${W-R}" y1="${y(BUDGET)}" y2="${y(BUDGET)}" stroke="var(--bad)" stroke-width="2" stroke-dasharray="6 5"/><text x="${W-R+8}" y="${y(BUDGET)+4}" text-anchor="start" font-size="12" font-weight="600" fill="var(--bad)">Budget ${BUDGET}</text>`;
+  $("chart").innerHTML=s;
+  $("chartNote").innerHTML='<span class="sw" style="background:var(--t2)"></span>People &nbsp; <span class="sw" style="background:var(--t3)"></span>Cloud &nbsp; <span class="sw" style="background:var(--t4)"></span>Software &nbsp; <span class="sw" style="background:var(--t1)"></span>AI tools. The axis starts above zero so the differences are visible.';
+}
+function render(){
+  $("oFill").textContent=v("sFill")+"%";$("oAttr").textContent=v("sAttr").toFixed(1)+"%";$("oBack").textContent=v("sBack")+"%";$("oShift").textContent=v("sShift");$("oAi").textContent="$"+v("sAi");$("oCloud").textContent=v("sCloud")+"%";
+  $("presets").innerHTML=Object.keys(PRE).map(k=>'<button class="btn" aria-pressed="'+(k===preset)+'" data-k="'+k+'">'+k+'</button>').join("");
+  const r=model(),tot=r.hc.reduce((a,b)=>a+b,0),plan=THEMES.reduce((a,t)=>a+t.plan,0);
+  $("kpis").innerHTML=[
+    ["Engineers, end of April",Math.round(tot).toLocaleString("en-US"),'<em class="'+(tot>=plan?"pos":"neg")+'">'+(tot>=plan?"+":"")+Math.round(tot-plan)+' vs plan</em>'],
+    ["Open reqs",r.reqs.reduce((a,b)=>a+b,0),""],
+    ["Rest-of-year spend",M(r.spend),'<em class="'+(r.gap<=0?"pos":"neg")+'">'+(r.gap<=0?"":"+")+M(r.gap)+' vs budget</em>'],
+    ["AI data platform share of capacity",Math.round(r.hc[0]/tot*100)+"%",""]
+  ].map(k=>'<div><b>'+k[1]+'</b><span>'+k[0]+'</span><br>'+k[2]+'</div>').join("");
+  $("hcRows").innerHTML=THEMES.map((t,i)=>{const f=Math.round(r.hc[i]),d=f-t.plan;return '<tr><td><span class="sw" style="background:'+t.c+'"></span>'+t.n+'</td><td class="n">'+t.hc+'</td><td class="n">'+r.reqs[i]+'</td><td class="n">'+t.plan+'</td><td class="n">'+f+'</td><td class="n '+(d>=0?"pos":"neg")+'">'+(d>=0?"+":"")+d+'</td><td class="n">'+Math.round(r.hc[i]/tot*100)+'%</td></tr>'}).join("")+
+    '<tr><td><b>Total</b></td><td class="n"><b>'+THEMES.reduce((a,t)=>a+t.hc,0)+'</b></td><td class="n"><b>'+r.reqs.reduce((a,b)=>a+b,0)+'</b></td><td class="n"><b>'+plan+'</b></td><td class="n"><b>'+Math.round(tot)+'</b></td><td class="n '+(tot>=plan?"pos":"neg")+'"><b>'+(tot>=plan?"+":"")+Math.round(tot-plan)+'</b></td><td class="n">100%</td></tr>';
+  chart(r);renderSpend();renderMemo(r,tot,plan);
+}
+function renderSpend(){
+  const save=SPEND.reduce((a,x,i)=>a+(inc[i]?x.s:0),0);
+  $("saveTotal").textContent="Included savings: "+M(save)+" a year";
+  $("spRows").innerHTML=SPEND.map((x,i)=>'<tr><td><b>'+x.l+'</b></td><td>'+x.cat+'</td><td class="n">'+M(x.cost)+'</td><td class="n">'+x.use+'</td><td>'+x.f+'</td><td><span class="pill '+(x.s?"p-info":"p-good")+'">'+x.a+'</span></td><td class="n">'+(x.s?M(x.s):"—")+'</td><td>'+(x.s?'<input type="checkbox" data-i="'+i+'" '+(inc[i]?"checked":"")+' aria-label="Include '+x.l+'" style="width:22px;height:22px">':"")+'</td></tr>').join("");
+}
+const CHECKS=[
+  {t:"Duplicate employee records",d:"14 rehires appear twice in the HR roster with different start dates.",fix:"Keep the latest record per employee ID; 14 rows merged."},
+  {t:"Open reqs with no cost center",d:"9 reqs in the recruiting system don't map to a Finance cost center, so their cost lands nowhere.",fix:"Mapped 9 reqs using hiring manager's cost center; flagged 2 for Finance review."},
+  {t:"Contractors past end date",d:"6 contractors are still billing after their contract end date.",fix:"Sent to managers for extend-or-end; excluded from forecast until confirmed."},
+  {t:"Retired theme codes",d:"31 engineers are tagged to an investment theme retired last quarter.",fix:"Re-tagged to successor theme per the mapping table, with owner sign-off."},
+  {t:"Untagged cloud accounts",d:"$0.31M a month of cloud spend has no team tag.",fix:"Tagged by account owner; 1 account still unowned and escalated."},
+  {t:"Roster vs Finance headcount",d:"HR roster shows 1,700 engineers; Finance actuals show 1,712.",fix:"Gap explained by 12 approved transfers in flight; reconciled to within 0."}
+];
+function renderTrust(){
+  $("ckList").innerHTML=checksRun?CHECKS.map(c=>'<div class="ck"><i class="'+(fixed?"pos":"neg")+'">'+(fixed?"✓":"!")+'</i><span><b>'+c.t+'</b><br><span style="color:var(--mute);font-size:14px">'+(fixed?c.fix:c.d)+'</span></span><span class="pill '+(fixed?"p-good":"p-bad")+'">'+(fixed?"Fixed":"Found")+'</span></div>').join(""):'<p class="note">Run the checks to see what the raw data looks like before it reaches the model.</p>';
+  $("trustScore").innerHTML=!checksRun?"<b>Trust status:</b> unknown until checks run.":fixed?'<b>Trust status:</b> <span class="pill p-good">Ready</span> All 6 checks pass. Roster reconciles to Finance headcount.':'<b>Trust status:</b> <span class="pill p-bad">Not ready</span> 6 issues found. Numbers from this data should not go to leadership yet.';
+  $("applyFix").disabled=!checksRun||fixed;
+  render();
+}
+function log(lines){const ts=new Date().toISOString().slice(0,19).replace("T"," ");const el=$("log");if(el.textContent.startsWith("No checks"))el.textContent="";el.textContent+=lines.map(l=>ts+"  "+l).join("\n")+"\n";el.scrollTop=el.scrollHeight}
+$("runChecks").addEventListener("click",()=>{checksRun=true;fixed=false;$("lastRun").textContent="Last run just now";log(["run checks: roster=1,714 rows, reqs=120, cost_centers=58, cloud_accounts=212",...CHECKS.map(c=>"FOUND  "+c.t.toLowerCase())]);renderTrust()});
+$("applyFix").addEventListener("click",()=>{fixed=true;log(CHECKS.map(c=>"FIXED  "+c.fix));log(["reconcile: roster 1,700 + 12 transfers = finance 1,712 ✓","status: ready for leadership"]);renderTrust()});
+function renderMemo(r,tot,plan){
+  const save=SPEND.reduce((a,x,i)=>a+(inc[i]?x.s:0),0);
+  const over=r.gap>0;
+  const v1=checksRun&&fixed,v2=Math.abs(r.attr-0.009)<0.0051,v3=save>0;
+  $("validation").innerHTML=[
+    [v1,"Source data checked and reconciled to Finance",v1?"6 of 6 checks pass":"Run and fix the checks on the Source of truth tab"],
+    [true,"Every figure traces to one model","Same numbers as the Plan tab, no side spreadsheets"],
+    [v2,"Attrition assumption matches the last 12 months",v2?"Within range of the 0.9% monthly actual":"Scenario uses "+(r.attr*100).toFixed(1)+"%, outside the 0.4–1.4% seen in the last year; say why"],
+    [v3,"Spend actions have owners and dates",v3?"Included actions each have an owner and a renewal or term date":"No spend actions included yet"]
+  ].map(c=>'<div><span class="pill '+(c[0]?"p-good":"p-warn")+'">'+(c[0]?"Pass":"Check")+'</span> <b>'+c[1]+'</b><br><span class="note" style="margin:0">'+c[2]+'</span></div>').join("");
+  const ready=v1&&v2;
+  const aiShare=Math.round(r.hc[0]/tot*100);
+  $("memo").innerHTML='<div class="boxhead" style="margin:0"><h2>Resource plan: point of view for the VP review</h2><span class="pill '+(ready?"p-good":"p-warn")+'">'+(ready?"Ready to send":"Draft: checks open")+'</span></div>'+
+    '<h3>Bottom line</h3><p>On this scenario the product org ends April with '+Math.round(tot).toLocaleString("en-US")+' engineers ('+(tot>=plan?"+":"")+Math.round(tot-plan)+' vs plan) and spends '+M(r.spend)+' for the rest of the year, '+(over?M(r.gap)+" over":M(-r.gap)+" under")+' budget.</p>'+
+    '<h3>Recommendation</h3><ul>'+
+      (over?'<li><b>Close the gap before hiring slows.</b> The included spend actions save '+M(save)+' a year; '+(save/2>=r.gap?"that covers the overrun this half on its own.":"they cover part of it, so hold "+Math.ceil((r.gap-save/2)/(COST*3))+" lower-priority reqs in Core storage software until May.")+'</li>':'<li><b>Hold the plan.</b> Spend is within budget with '+M(-r.gap)+' of room; use it for the AI data platform reqs first.</li>')+
+      (r.shift>0?'<li><b>Moving '+r.shift+' reqs to the AI data platform</b> takes it to '+aiShare+'% of engineering capacity. Confirm the Core storage roadmap can absorb '+Math.min(r.shift,25)+' fewer hires.</li>':'<li><b>AI data platform is '+aiShare+'% of capacity.</b> If it is the top priority for next year, moving 15–20 reqs from Core storage is the fastest lever and costs nothing extra.</li>')+
+      '<li><b>AI tools at $'+r.ai+' per engineer a month</b> cost '+M(r.series[5].ai*12)+' a year. Tie the next increase to a measured productivity gain, and set per-team limits on LLM API usage.</li>'+
+      (r.cloud>0||inc[4]?'<li><b>Cloud:</b> right-sizing the GPU commitment and the '+v("sCloud")+'% commitment savings are already in these numbers.</li>':'<li><b>Cloud:</b> GPU reservations run at 48% utilization; right-sizing them is the largest single saving available.</li>')+
+    '</ul><h3>Risks</h3><ul><li>Fill rate of '+v("sFill")+'% assumes recruiting capacity holds through the holidays.</li><li>'+(r.back<0.7?"Backfilling only "+v("sBack")+"% of leavers will thin teams with on-call duties; check with engineering leads.":"Attrition above 1.2% a month would push headcount below plan by March.")+'</li></ul>'+
+    '<p class="note">Drafted from the model with Claude, then reviewed and edited by the analyst before it goes to leadership.</p>';
+}
+const IDS=["sFill","sAttr","sBack","sShift","sAi","sCloud"];
+IDS.forEach(id=>$(id).addEventListener("input",()=>{preset="";render()}));
+$("presets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;preset=b.dataset.k;Object.entries(PRE[preset]).forEach(([k,val])=>$(k).value=val);render()});
+$("spRows").addEventListener("change",e=>{const c=e.target.closest("input[data-i]");if(c){inc[+c.dataset.i]=c.checked;render()}});
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}));
+renderTrust();
+}
+</script>
+</body>
+</html>
