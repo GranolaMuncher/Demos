@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>AI for Staffing Teams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fa;--panel:#fff;--ink:#0f172a;--mute:#556078;--edge:#dde3ec;--acc:#0f766e;--accbg:#e0f2ef;--blue:#1d4ed8;--bluebg:#e7edfd;--good:#15803d;--goodbg:#e3f4e8;--bad:#b42318;--badbg:#fbe5e2;--warn:#8a5a00;--warnbg:#fdf2d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1016;--panel:#151a23;--ink:#e8edf5;--mute:#9da7ba;--edge:#263040;--acc:#5fd3c4;--accbg:#143430;--blue:#8fb0ff;--bluebg:#1d2645;--good:#6fd49a;--goodbg:#15301f;--bad:#ff8f84;--badbg:#3a1a18;--warn:#f2c060;--warnbg:#382b11}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Outfit",system-ui,sans-serif;margin:0;line-height:1.1;letter-spacing:-.015em}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800;text-wrap:balance}
+h2{font-size:22px;font-weight:700}
+h3{font-size:16.5px;font-weight:700}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.lede{color:var(--mute);margin-top:12px;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.kpis div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px}
+.kpis b{display:block;font:800 27px/1.05 "Outfit",sans-serif}
+.kpis span{font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+.tabs button{font:600 14px "Inter",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+button{font:600 14px "Inter",sans-serif;min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button[aria-pressed=true]{background:var(--accbg);border-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+.panel{display:none;margin-top:16px}.panel.on{display:block}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.jo{display:flex;gap:6px;flex-wrap:wrap}
+.req{background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:12px;font-size:14.5px;margin-top:10px}
+.req .chips{margin-top:8px}
+.chip{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;margin:2px 4px 2px 0;background:var(--bluebg);color:var(--blue)}
+.chip.must{background:var(--accbg);color:var(--acc)}
+.cand{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--edge);font-size:14.5px}
+.cand .why{grid-column:1/-1;color:var(--mute);font-size:13.5px}
+.score{font:800 20px/1 "Outfit",sans-serif;color:var(--acc)}
+.cand .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.draft{white-space:pre-wrap;background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:12px;font-size:14.5px;margin-top:10px}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+#stack .pill{white-space:normal;display:inline-block}.p-good{background:var(--goodbg);color:var(--good)}.p-bad{background:var(--badbg);color:var(--bad)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-blue{background:var(--bluebg);color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font-size:12.5px;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}.tablewrap table{min-width:720px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.seq div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--edge);font-size:14.5px}
+.seq b{color:var(--acc)}
+.sec div.row{display:grid;grid-template-columns:minmax(0,1fr) 120px 64px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--edge);font-size:14.5px}
+.bar{height:10px;border-radius:5px;background:var(--edge);overflow:hidden}
+.bar i{display:block;height:100%}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.plan .box h3{margin:4px 0 8px}
+.plan .tag{font-size:13px;font-weight:700;color:var(--acc)}
+.plan ul{margin:0;padding-left:18px;font-size:14.5px}
+.plan li{margin:5px 0}
+.plan .rev{color:var(--blue);font-weight:600}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:960px){.grid2,.plan{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sec div.row{grid-template-columns:minmax(0,1fr) 80px 48px}}
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<header class="band"><div class="wrap">
+  <h1>Place more people, faster, on a stack that's secure and paid for</h1>
+  <p class="lede">A working sketch of what I'd do as EDI Staffing's first Director of AI, Revenue &amp; Technology: AI that turns a new job order into a ranked shortlist in minutes, prospect lists built from who's hiring right now, and a security and tool stack a 10-person firm can trust and afford. Plus how the first 90 days would split between revenue and systems.</p>
+  <div class="kpis">
+    <div><b>8 min</b><span>Job order to recruiter-ready shortlist (was about 2 hours)</span></div>
+    <div><b>42</b><span>Companies hiring in your niches this week</span></div>
+    <div><b>83%</b><span>Accounts with MFA on (target 100%)</span></div>
+    <div><b>$1,340</b><span>Monthly tool spend that could be cut</span></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-p="match">1. Job order to shortlist</button>
+    <button role="tab" aria-selected="false" data-p="sales">2. Who's hiring</button>
+    <button role="tab" aria-selected="false" data-p="sys">3. Security &amp; stack</button>
+    <button role="tab" aria-selected="false" data-p="plan">4. First 90 days</button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="panel on" id="match" role="tabpanel">
+    <div class="grid2">
+      <div class="box">
+        <div class="boxhead"><h2>New job order</h2><div class="jo" id="jo"></div></div>
+        <div id="req"></div>
+        <p class="note">An n8n or Make flow watches JobDiva for new job orders, has an LLM pull out the must-haves, searches the candidate database and recent applicants, and posts the shortlist to the recruiter. Nothing is sent to a candidate until a recruiter approves it.</p>
+      </div>
+      <div class="box">
+        <div class="boxhead"><h2>Ranked shortlist</h2><span class="note" style="margin:0">Every score shows its reasons</span></div>
+        <div id="cands"></div>
+        <div id="draft"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="sales" role="tabpanel">
+    <div class="box tablewrap">
+      <div class="boxhead"><h2>Companies hiring in EDI's niches this week</h2><div class="filters" id="filters"></div></div>
+      <table><thead><tr><th>Company</th><th>Open roles we place</th><th>Signal</th><th class="n">Fit</th><th>Next step</th></tr></thead><tbody id="pros"></tbody></table>
+      <p class="note">Built weekly from public job postings, matched against the CRM so current clients go to their account owner and new logos go into a sequence. Companies that already said no in the last 6 months are skipped.</p>
+    </div>
+    <div class="box seq" style="margin-top:16px">
+      <h2 style="margin-bottom:6px">The sequence a salesperson gets</h2>
+      <div><b>Day 1</b><span>Email: "Saw you're hiring a Senior Data Engineer in Columbus. We placed 3 similar engineers this quarter; 2 candidates are available now." Written from the posting, edited by the salesperson.</span></div>
+      <div><b>Day 3</b><span>LinkedIn connect with the hiring manager, with a one-line note.</span></div>
+      <div><b>Day 6</b><span>Call task with a 3-line brief: the role, how long it's been open, and our closest placed candidate.</span></div>
+      <div><b>Day 10</b><span>Short follow-up with one anonymized candidate profile.</span></div>
+    </div>
+  </section>
+
+  <section class="panel" id="sys" role="tabpanel">
+    <div class="grid2">
+      <div class="box sec">
+        <h2 style="margin-bottom:6px">Security baseline</h2>
+        <div id="secRows"></div>
+        <p class="note">Candidate resumes and client data are personal information. These basics protect them, and they're what client security questionnaires ask about.</p>
+      </div>
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Tool stack and cost</h2><span class="note" style="margin:0" id="stackTot"></span></div>
+        <table style="min-width:0"><thead><tr><th>Tool</th><th>Used for</th><th class="n">$ / month</th><th>Call</th></tr></thead><tbody id="stack"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="plan" role="tabpanel">
+    <div class="plan">
+      <div class="box"><span class="tag">Days 1–30</span><h3>Learn the business, lock it down</h3><ul>
+        <li>Shadow recruiters, salespeople and the EVP to learn the day-to-day end to end.</li>
+        <li>MFA on every account; admin access reviewed; device policy written.</li>
+        <li>Audit JobDiva, the CRM and every paid tool: who uses what, and what it costs.</li>
+        <li class="rev">Ship the first AI win: the job order to shortlist flow for one recruiter.</li></ul></div>
+      <div class="box"><span class="tag">Days 31–60</span><h3>Revenue engine</h3><ul>
+        <li class="rev">Weekly "who's hiring" prospect list and sequences for every salesperson.</li>
+        <li class="rev">Shortlist flow rolled out to all recruiters, with time-to-submit tracked.</li>
+        <li>Marketing basics: website refresh, a monthly email to clients and candidates, LinkedIn cadence.</li>
+        <li>Cancel or downgrade the tools nobody uses.</li></ul></div>
+      <div class="box"><span class="tag">Days 61–90</span><h3>Sell AI to clients</h3><ul>
+        <li class="rev">A short AI briefing deck for client meetings; join sales calls as the AI expert.</li>
+        <li class="rev">Package one AI offering clients can buy alongside staffing.</li>
+        <li>Monthly report to the CEO: time saved, placements, pipeline, tool spend.</li>
+        <li>Written runbooks so the EVP backup works both ways.</li></ul></div>
+    </div>
+    <p class="note">Blue items move revenue directly. The split follows the role: about half systems, half helping sales win.</p>
+  </section>
+
+  <p class="note">Sample data only: job orders, candidates, companies, accounts and prices are made up to show the approach. None of it is EDI Staffing data.</p>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for EDI Staffing. Not affiliated with EDI Staffing. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const JOBS=[
+  {t:"Senior Data Engineer",c:"Regional bank · Columbus, OH · hybrid",rate:"$85–95/hr contract-to-hire",must:["Python","Snowflake","Airflow","5+ yrs"],nice:["dbt","Banking data"],cands:[
+    {n:"Candidate A",s:94,w:"8 yrs Python and Snowflake; built Airflow pipelines at a credit union; local to Columbus; available in 2 weeks.",st:"Available"},
+    {n:"Candidate B",s:86,w:"6 yrs; Snowflake and dbt strong; Airflow only 1 year; remote, open to hybrid.",st:"Interviewing elsewhere"},
+    {n:"Candidate C",s:78,w:"Placed by EDI in 2023 at a similar bank; contract ends next month; no Snowflake yet.",st:"Available soon"},
+    {n:"Candidate D",s:61,w:"Strong Python but mostly analytics, not engineering; rate expectation above range.",st:"Available"}]},
+  {t:"Controller",c:"Manufacturer · Dallas, TX · onsite",rate:"$150–170K direct hire",must:["CPA","Month-end close","NetSuite","Manufacturing"],nice:["Inventory costing"],cands:[
+    {n:"Candidate E",s:91,w:"CPA; 6 yrs as assistant controller at a manufacturer; led NetSuite close; in Dallas.",st:"Available"},
+    {n:"Candidate F",s:80,w:"CPA; strong close process; SAP not NetSuite; would relocate from Houston.",st:"Available"},
+    {n:"Candidate G",s:66,w:"Manufacturing and NetSuite, but not a CPA yet (sitting exams).",st:"Available"}]},
+  {t:"Electrical Engineer",c:"Utility contractor · Remote with travel",rate:"$110–130K direct hire",must:["PE license","Substation design","AutoCAD"],nice:["Renewables"],cands:[
+    {n:"Candidate H",s:89,w:"PE; 9 yrs substation design; AutoCAD and MicroStation; open to 25% travel.",st:"Available"},
+    {n:"Candidate I",s:73,w:"EIT, PE exam in spring; substation and solar projects.",st:"Available"}]}
+];
+let jo=0,ci=0;
+function renderMatch(){
+  $("jo").innerHTML=JOBS.map((j,i)=>'<button aria-pressed="'+(i===jo)+'" data-j="'+i+'">'+j.t+'</button>').join("");
+  const j=JOBS[jo];
+  $("req").innerHTML='<div class="req"><b>'+j.t+'</b><br>'+j.c+' · '+j.rate+'<div class="chips">'+j.must.map(m=>'<span class="chip must">Must: '+m+'</span>').join("")+j.nice.map(m=>'<span class="chip">Nice: '+m+'</span>').join("")+'</div></div>';
+  $("cands").innerHTML=j.cands.map((c,i)=>'<div class="cand"><b>'+c.n+' <span class="pill '+(c.st==="Available"?"p-good":c.st.startsWith("Interviewing")?"p-warn":"p-blue")+'">'+c.st+'</span></b><span class="score">'+c.s+'</span><span class="why">'+c.w+'</span><span class="acts"><button data-c="'+i+'">Draft outreach</button><button>Not a fit</button></span></div>').join("");
+  const c=j.cands[ci]||j.cands[0];
+  $("draft").innerHTML='<h3 style="margin-top:14px">Draft outreach to '+c.n+' (recruiter reviews before sending)</h3><div class="draft">Hi [first name], a '+j.c.split(" · ")[0].toLowerCase()+' we work with is hiring a '+j.t+' ('+j.c.split(" · ").slice(1).join(", ")+'). Based on your background ('+c.w.split(";")[0]+'), I think it\'s a strong match. The range is '+j.rate+'. Do you have 15 minutes this week to talk about it?</div>';
+}
+$("jo").addEventListener("click",e=>{const b=e.target.closest("button");if(b){jo=+b.dataset.j;ci=0;renderMatch()}});
+$("cands").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(b){ci=+b.dataset.c;renderMatch()}});
+renderMatch();
+
+const PROS=[
+  {c:"Midwest regional bank",v:"IT",r:"3 data engineers, 1 cloud architect",sig:"Roles open 45+ days",f:92,n:"New logo: start sequence",cur:false},
+  {c:"Specialty manufacturer",v:"Finance",r:"Controller, 2 senior accountants",sig:"Just raised prices; finance team growing",f:84,n:"New logo: start sequence",cur:false},
+  {c:"Existing client: health insurer",v:"IT",r:"4 .NET developers",sig:"Posted roles we didn't get",f:88,n:"Alert account owner",cur:true},
+  {c:"Utility contractor",v:"Engineering",r:"2 electrical engineers (PE)",sig:"New state contract announced",f:81,n:"New logo: start sequence",cur:false},
+  {c:"Logistics software company",v:"IT",r:"QA lead, DevOps engineer",sig:"Reposted same role twice",f:76,n:"New logo: start sequence",cur:false},
+  {c:"Regional CPA firm",v:"Finance",r:"Tax senior (seasonal)",sig:"Tax season ramp",f:69,n:"Nurture: send content",cur:false}
+];
+let vf="All";
+function renderPros(){
+  $("filters").innerHTML=["All","IT","Finance","Engineering"].map(v=>'<button aria-pressed="'+(v===vf)+'" data-v="'+v+'">'+v+'</button>').join("");
+  $("pros").innerHTML=PROS.filter(p=>vf==="All"||p.v===vf).map(p=>'<tr><td><b>'+p.c+'</b></td><td>'+p.r+'</td><td>'+p.sig+'</td><td class="n"><b>'+p.f+'</b></td><td><span class="pill '+(p.cur?"p-warn":p.f>=75?"p-good":"p-blue")+'">'+p.n+'</span></td></tr>').join("");
+}
+$("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(b){vf=b.dataset.v;renderPros()}});
+renderPros();
+
+const SEC=[["MFA on all accounts",83,"var(--warn)"],["Laptops with disk encryption",90,"var(--warn)"],["Admin accounts reviewed this quarter",40,"var(--bad)"],["Former staff fully offboarded",100,"var(--good)"],["Staff trained on phishing this year",60,"var(--warn)"],["Shared passwords moved to a password manager",70,"var(--warn)"]];
+$("secRows").innerHTML=SEC.map(s=>'<div class="row"><span>'+s[0]+'</span><span class="bar"><i style="width:'+s[1]+'%;background:'+s[2]+'"></i></span><b style="text-align:right">'+s[1]+'%</b></div>').join("");
+const STACK=[["JobDiva","ATS and candidate database",1400,"Keep: core system",0],["CRM","Client pipeline",450,"Keep; connect to JobDiva",0],["Second email-sequencing tool","Outbound email",420,"Cut: overlaps the CRM's sequences",420],["Job board slots (3)","Posting jobs",2100,"Keep 2; cut the lowest-yield board",700],["Automation platform","Zaps between tools",70,"Move flows to n8n, same cost, more control",0],["LLM API","Shortlists, drafts",120,"Keep; set a monthly cap",0],["Unused design tool seats","Marketing",220,"Cut 4 of 5 seats",220]];
+$("stack").innerHTML=STACK.map(s=>'<tr><td><b>'+s[0]+'</b></td><td>'+s[1]+'</td><td class="n">$'+s[2].toLocaleString("en-US")+'</td><td><span class="pill '+(s[4]?"p-bad":"p-good")+'">'+s[3]+'</span></td></tr>').join("");
+$("stackTot").textContent="$"+STACK.reduce((a,s)=>a+s[2],0).toLocaleString("en-US")+"/mo now · $"+STACK.reduce((a,s)=>a+s[4],0).toLocaleString("en-US")+" could be cut";
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}));
+}
+</script>
+</body>
+</html>
