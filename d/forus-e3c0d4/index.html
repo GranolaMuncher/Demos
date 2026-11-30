@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Patient Access Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f5f0;--panel:#fff;--ink:#141414;--mute:#5d5b56;--edge:#e3dfd6;--acc:#0b6e4f;--accbg:#e2f1ea;--ai:#2f5bd3;--aibg:#e6ecfb;--hu:#b65c12;--hubg:#fbeedf;--bad:#b42318;--badbg:#fbe5e2;--good:#0b6e4f}
+@media (prefers-color-scheme:dark){:root{--bg:#111312;--panel:#1a1d1b;--ink:#ecefe9;--mute:#a3a8a1;--edge:#2c312d;--acc:#5ed0a6;--accbg:#173328;--ai:#8aa8ff;--aibg:#1f2742;--hu:#f2a65a;--hubg:#3a2814;--bad:#ff8f84;--badbg:#3a1a18;--good:#5ed0a6}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.01em}
+h1{font:400 clamp(36px,5vw,58px)/1.02 "Instrument Serif",Georgia,serif;text-wrap:balance}
+h2{font-size:22px;font-weight:700}
+h3{font-size:16px;font-weight:600}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.lede{color:var(--mute);margin-top:14px;max-width:70ch}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.flowmap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:4px}
+.step{border:1px solid var(--edge);border-radius:10px;padding:12px;background:var(--panel)}
+.step b{display:block;font-size:15px}
+.step .split{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:10px 0 6px}
+.step .split i{display:block;height:100%}
+.step small{display:block;font-size:12.5px;color:var(--mute);line-height:1.4}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:10px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c);vertical-align:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.ctrl label{display:block;font-size:14px;color:var(--mute)}
+.ctrl output{float:right;font-weight:700;color:var(--ink)}
+input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
+.mets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.mets div{border:1px solid var(--edge);border-radius:10px;padding:10px;background:var(--bg)}
+.mets b{display:block;font-size:24px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.mets span{font-size:12.5px;color:var(--mute)}
+.bar-ok{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:14px}
+.ok{background:var(--accbg);color:var(--good)}.no{background:var(--badbg);color:var(--bad)}
+svg text{font-family:"Inter Tight",sans-serif}
+.queue .case{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-top:1px solid var(--edge);font-size:14px}
+.queue .case .why{color:var(--mute);grid-column:1/-1;font-size:13.5px}
+.queue .acts{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+button{font:600 14px "Inter Tight",sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.t-ai{background:var(--aibg);color:var(--ai)}.t-hu{background:var(--hubg);color:var(--hu)}.t-ok{background:var(--accbg);color:var(--good)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+.tablewrap{overflow-x:auto}.tablewrap table{min-width:720px}
+.spec{font-size:15px}
+.spec h3{margin:14px 0 4px}
+.spec ul{margin:4px 0;padding-left:20px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.flowmap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.flowmap,.mets{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<header class="band"><div class="wrap">
+  <h1>From prescription to first dose: where AI acts, and where people decide</h1>
+  <p class="lede">A working sketch of how I'd approach an AI Operations workflow at Forus. Map the access pathway, set the confidence bar where the AI can act alone, route everything else to a frontline team that resolves exceptions and labels the data, and name the failure modes and their controls before anything ships. Move the quality bar and watch the trade-off.</p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="box">
+    <div class="boxhead"><h2>The access pathway</h2><span class="note" style="margin:0">Share of cases at each step, at the current threshold</span></div>
+    <div class="flowmap" id="flowmap"></div>
+    <div class="legend"><span style="--c:var(--ai)">AI completes</span><span style="--c:var(--hu)">Frontline team resolves</span></div>
+  </section>
+
+  <div class="two">
+    <section class="box ctrl">
+      <h2 style="margin-bottom:6px">Where should the AI act alone?</h2>
+      <p class="note" style="margin:0 0 6px">Benefits verification agent, scored on 2,000 labeled sample cases. The agent acts only when its confidence clears the bar.</p>
+      <label for="th">Confidence needed to act <output id="oTh"></output></label><input type="range" id="th" min="50" max="99" value="94">
+      <label for="qb">Quality bar: maximum error rate on auto-completed cases <output id="oQb"></output></label><input type="range" id="qb" min="0.2" max="3" step="0.1" value="0.5">
+      <div class="mets" id="mets"></div>
+      <div class="bar-ok" id="verdict"></div>
+      <svg id="curve" viewBox="0 0 520 220" role="img" aria-label="Automation rate versus error rate curve" style="width:100%;height:auto;margin-top:10px"></svg>
+    </section>
+
+    <section class="box queue">
+      <div class="boxhead"><h2>Exception queue</h2><span class="tag t-hu" id="qcount"></span></div>
+      <div id="cases"></div>
+      <p class="note">Every resolution is saved as a labeled example, so next week's eval set covers the cases the agent got wrong. <b id="labels"></b></p>
+    </section>
+  </div>
+
+  <section class="box tablewrap" style="margin-top:16px">
+    <div class="boxhead"><h2>Failure modes and controls</h2><span class="note" style="margin:0">Written before launch, reviewed after every incident</span></div>
+    <table><thead><tr><th>Failure mode</th><th>What it costs the patient</th><th>Control</th><th>How we'd catch it</th></tr></thead><tbody>
+      <tr><td><b>Wrong plan matched</b> (typo in member ID, two plans on file)</td><td>Days lost on a denial that never should have happened</td><td>Match on member ID + date of birth + payer; if two plans match, route to a person</td><td>Daily audit of 50 auto-matched cases; alert if mismatch rate tops the quality bar</td></tr>
+      <tr><td><b>Prior auth form prefilled with an unsupported diagnosis</b></td><td>Rejected PA or a compliance problem</td><td>Prefill only from structured chart fields, and cite the source line next to every field</td><td>Any field without a source is blocked; reviewers spot-check citations</td></tr>
+      <tr><td><b>Stale formulary or coverage rules</b></td><td>Wrong pathway chosen; patient told the drug isn't covered</td><td>Refresh rules daily; show rule age on every decision; block decisions on rules older than 7 days</td><td>Monitor denials by payer for sudden jumps</td></tr>
+      <tr><td><b>Patient missed for copay assistance</b></td><td>Patient abandons therapy at the pharmacy counter</td><td>Check every commercial-plan case against assistance programs before handoff</td><td>Weekly report of abandoned prescriptions with an eligible program</td></tr>
+      <tr><td><b>Silent queue backlog</b></td><td>Exceptions wait while the dashboard looks green</td><td>Time-in-queue SLA per exception type, escalation at 80% of SLA</td><td>Live queue age chart for the frontline lead</td></tr>
+    </tbody></table>
+  </section>
+
+  <div class="two">
+    <section class="box spec">
+      <h2>Spec: benefits verification agent, v2</h2>
+      <h3>Outcome</h3><p>Cut median time from prescription to benefits verified from 1.5 days to under 4 hours, with no increase in wrong-plan errors.</p>
+      <h3>Scope</h3><ul><li>In: commercial and Medicare Part D plans for the top 20 payers.</li><li>Out: Medicaid managed care (rules vary by state; phase 2).</li></ul>
+      <h3>Guardrails</h3><ul><li>Act alone only above the confidence bar set from the eval, reviewed weekly.</li><li>Every decision shows its source documents and rule version.</li><li>A person can override any decision, and every override becomes a labeled example.</li></ul>
+      <h3>Rollout</h3><ul><li>Week 1–2: shadow mode, agent decides but people still do the work; compare.</li><li>Week 3: act alone on the top 5 payers above the bar.</li><li>Week 4+: expand payer by payer as each clears the quality bar.</li></ul>
+    </section>
+    <section class="box">
+      <h2>Impact to measure</h2>
+      <p class="note" style="margin:6px 0 10px">Illustrative targets for a shadow-mode test, not results.</p>
+      <table><thead><tr><th>Metric</th><th>Before</th><th>Target</th></tr></thead><tbody>
+        <tr><td>Prescription to benefits verified (median)</td><td>1.5 days</td><td>&lt; 4 hours</td></tr>
+        <tr><td>Prescription to first dose (median)</td><td>9 days</td><td>6 days</td></tr>
+        <tr><td>Cases completed without a person</td><td id="impAuto">—</td><td>Set by the quality bar</td></tr>
+        <tr><td>Wrong-plan errors</td><td>0.8%</td><td>≤ quality bar</td></tr>
+        <tr><td>Exceptions resolved within SLA</td><td>72%</td><td>95%</td></tr>
+      </tbody></table>
+      <p class="note">Measured per payer and per drug, so a gain in one place can't hide a problem in another.</p>
+    </section>
+  </div>
+
+  <p class="note">Sample data only: every case, payer, rate and number on this page is made up to show the method. No patient information is used, and none of it is Forus data.</p>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Forus's AI Operations team. Not affiliated with Forus. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// Synthetic eval set: confidence scores for correct and incorrect agent decisions.
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const EVAL=[];for(let i=0;i<2000;i++){const correct=rnd()<0.93;const c=correct?Math.min(.999,.55+Math.pow(rnd(),.45)*.45):Math.min(.97,.3+Math.pow(rnd(),4)*.65);EVAL.push({c,correct})}
+function at(t){const auto=EVAL.filter(e=>e.c>=t),wrong=auto.filter(e=>!e.correct).length;return{rate:auto.length/EVAL.length,err:auto.length?wrong/auto.length:0,queue:EVAL.length-auto.length}}
+const STEPS=[["Prescription intake","Read the Rx, match doctor and patient",.97],["Benefits verification","Find the plan and coverage",null],["Prior authorization","Build and submit the PA packet",.55],["Financial assistance","Match copay and foundation programs",.8],["Pharmacy routing","Send to an in-network specialty pharmacy",.9]];
+const CASES=[
+  {id:"Case 4812",why:"Two active plans found for the patient; can't tell which is primary.",kind:"Coordination of benefits",acts:["Primary is employer plan","Primary is spouse's plan"]},
+  {id:"Case 4819",why:"Prescriber NPI on the Rx doesn't match the practice address on file.",kind:"Prescriber mismatch",acts:["Confirm with practice","Correct NPI"]},
+  {id:"Case 4823",why:"Payer's PA criteria mention a step therapy, but the chart doesn't say whether it was tried.",kind:"Missing clinical detail",acts:["Request chart note","Step therapy documented"]},
+  {id:"Case 4831",why:"Agent confidence 71%: plan name on the card is abbreviated and matches three plans.",kind:"Low confidence",acts:["Pick plan A","Call payer"]},
+  {id:"Case 4840",why:"Patient income near the cutoff for a foundation program; needs a person's call.",kind:"Judgment call",acts:["Apply","Route to copay card"]}
+];
+let open=CASES.map(()=>true),labels=0;
+function curve(){
+  const W=520,H=220,L=44,R=12,T=12,B=34;let pts="";
+  for(let t=50;t<=99;t++){const m=at(t/100);const x=L+m.rate*(W-L-R),y=T+(1-Math.min(m.err,.04)/.04)*(H-T-B);pts+=(t===50?"M":"L")+x.toFixed(1)+" "+y.toFixed(1)+" "}
+  const cur=at(+$("th").value/100),qb=+$("qb").value/100;
+  const cx=L+cur.rate*(W-L-R),cy=T+(1-Math.min(cur.err,.04)/.04)*(H-T-B),qy=T+(1-Math.min(qb,.04)/.04)*(H-T-B);
+  let s="";for(let k=0;k<=4;k++){const y=T+k*(H-T-B)/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--edge)"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mute)">${4-k}%</text>`}
+  for(let k=0;k<=4;k++){const x=L+k*(W-L-R)/4;s+=`<text x="${x}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="var(--mute)">${k*25}%</text>`}
+  s+=`<text x="${(W+L)/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="var(--mute)">Cases the agent completes alone</text>`;
+  s+=`<line x1="${L}" x2="${W-R}" y1="${qy}" y2="${qy}" stroke="var(--bad)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W-R}" y="${qy-5}" text-anchor="end" font-size="11" font-weight="600" fill="var(--bad)">Quality bar</text>`;
+  s+=`<path d="${pts}" fill="none" stroke="var(--ai)" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="6" fill="var(--acc)" stroke="var(--panel)" stroke-width="2"/>`;
+  $("curve").innerHTML=s;
+}
+function render(){
+  const th=+$("th").value/100,qb=+$("qb").value/100,m=at(th);
+  $("oTh").textContent=Math.round(th*100)+"%";$("oQb").textContent=(qb*100).toFixed(1)+"%";
+  let best=99;for(let t=50;t<=99;t++){if(at(t/100).err<=qb){best=t;break}}
+  const bm=at(best/100);
+  $("mets").innerHTML=[["Completed by AI alone",Math.round(m.rate*100)+"%"],["Errors in those cases",(m.err*100).toFixed(1)+"%"],["Sent to frontline team",m.queue.toLocaleString("en-US")+" of 2,000"]].map(k=>'<div><b>'+k[1]+'</b><span>'+k[0]+'</span></div>').join("");
+  const pass=m.err<=qb;
+  $("verdict").className="bar-ok "+(pass?"ok":"no");
+  $("verdict").innerHTML=pass?"<b>Clears the quality bar.</b> "+(th*100>best+2?"Lowering the threshold to "+best+"% would still clear it and let the AI finish "+Math.round(bm.rate*100)+"% of cases.":"This is close to the most automation the bar allows."):"<b>Fails the quality bar.</b> Raise the threshold to at least "+best+"%, which lets the AI finish "+Math.round(bm.rate*100)+"% of cases within the bar.";
+  $("flowmap").innerHTML=STEPS.map(s=>{const a=s[2]===null?m.rate:s[2];return '<div class="step"><b>'+s[0]+'</b><small>'+s[1]+'</small><span class="split"><i style="width:'+a*100+'%;background:var(--ai)"></i><i style="width:'+(1-a)*100+'%;background:var(--hu)"></i></span><small>'+Math.round(a*100)+'% AI · '+Math.round((1-a)*100)+'% team</small></div>'}).join("");
+  $("impAuto").textContent="0% (all manual)";
+  curve();
+}
+function renderCases(){
+  const n=open.filter(Boolean).length;
+  $("qcount").textContent=n+" open";
+  $("cases").innerHTML=CASES.map((c,i)=>open[i]?'<div class="case"><b>'+c.id+'</b><span class="tag t-hu">'+c.kind+'</span><span class="why">'+c.why+'</span><span class="acts">'+c.acts.map(a=>'<button data-i="'+i+'">'+a+'</button>').join("")+'</span></div>':'<div class="case"><b>'+c.id+'</b><span class="tag t-ok">Resolved · labeled</span></div>').join("");
+  $("labels").textContent=labels?labels+" new labeled example"+(labels>1?"s":"")+" added this session.":"";
+}
+$("cases").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;open[+b.dataset.i]=false;labels++;renderCases()});
+["th","qb"].forEach(id=>$(id).addEventListener("input",render));
+render();renderCases();
+}
+</script>
+</body>
+</html>
