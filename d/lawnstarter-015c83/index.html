@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Service Delivery, Built</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f2;--panel:#fff;--ink:#132013;--mute:#56634f;--edge:#dbe3d5;--acc:#2e7d32;--accbg:#e3f1e2;--c2:#1565c0;--c2bg:#e6eefb;--c3:#e08a00;--good:#1e7a46;--goodbg:#e2f3e9;--bad:#b42318;--badbg:#fbe5e2;--warn:#8a5a00;--warnbg:#fdf2d6;--grid:#e9eee5}
+@media (prefers-color-scheme:dark){:root{--bg:#0e130d;--panel:#161d15;--ink:#e8efe5;--mute:#9fab99;--edge:#29331f;--acc:#7fd483;--accbg:#173018;--c2:#8fb6ff;--c2bg:#1b2645;--c3:#f5a53a;--good:#6fd49a;--goodbg:#15301f;--bad:#ff8f84;--badbg:#3a1a18;--warn:#f2c060;--warnbg:#382b11;--grid:#20291c}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.08;letter-spacing:-.015em}
+h1{font-size:clamp(32px,4.6vw,52px);font-weight:800;text-wrap:balance}
+h2{font-size:22px;font-weight:600}
+h3{font-size:16.5px;font-weight:600}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.lede{color:var(--mute);margin-top:12px;max-width:72ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+.tabs button{font:600 14px "Inter",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--panel);border-color:var(--acc)}
+button{font:600 14px "Inter",sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+button[aria-pressed=true]{background:var(--accbg);border-color:var(--acc)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+.panel{display:none;margin-top:16px}.panel.on{display:block}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpis div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px}
+.kpis b{display:block;font:800 27px/1.05 "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--mute)}
+.kpis em{font-style:normal;font-size:13px;font-weight:600}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid3{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px}
+.std div{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;padding:9px 0;border-top:1px solid var(--edge);font-size:15px;align-items:center}
+.std b.t{text-align:right;font-variant-numeric:tabular-nums}
+.std small{display:block;color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--edge);vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}.tablewrap table{min-width:640px}
+.heat{display:inline-block;min-width:54px;text-align:center;border-radius:6px;padding:3px 6px;font-weight:600;font-variant-numeric:tabular-nums}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.p-good{background:var(--goodbg);color:var(--good)}.p-bad{background:var(--badbg);color:var(--bad)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-blue{background:var(--c2bg);color:var(--c2)}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--edge);font-size:14.5px}
+.job .why{grid-column:1/-1;color:var(--mute);font-size:13.5px}
+.job .rec{grid-column:1/-1;font-size:14px;padding:8px 10px;border-radius:8px;background:var(--accbg)}
+.job .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.guard div{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--edge);font-size:14.5px}
+.guard i{font-style:normal;color:var(--acc);font-weight:800}
+.ctrl label{display:block;font-size:14px;color:var(--mute);margin-top:6px}
+.ctrl output{float:right;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:34px;accent-color:var(--acc)}
+.callout{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--accbg);font-size:15px}
+.callout.bad{background:var(--badbg)}
+svg text{font-family:"Inter",sans-serif}
+.build{font:12.5px/1.6 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--edge);border-radius:8px;padding:10px 12px;white-space:pre-wrap;margin-top:12px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:960px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<header class="band"><div class="wrap">
+  <h1>Service Delivery, from no owner to a running function</h1>
+  <p class="lede">A working sketch of how I'd build LawnStarter's Service Delivery function in year one, AI-first: define the service standard, measure every job against it, catch at-risk jobs while there's still time to save them, test incentives with Pros in the field, and connect it all to customer and Pro retention. Each piece notes how it would be built in Brain.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-p="std">1. Standard &amp; scorecard</button>
+    <button role="tab" aria-selected="false" data-p="live">2. At-risk jobs today</button>
+    <button role="tab" aria-selected="false" data-p="test">3. Incentive test</button>
+    <button role="tab" aria-selected="false" data-p="ret">4. Retention &amp; balance</button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="panel on" id="std" role="tabpanel">
+    <div class="kpis">
+      <div><b>91.4%</b><span>Jobs delivered to standard, last 4 weeks</span><br><em class="neg">target 95%</em></div>
+      <div><b>6.2 h</b><span>Median time from request to Pro claim</span><br><em class="pos">target &lt; 8 h</em></div>
+      <div><b>3.1%</b><span>Jobs never completed</span><br><em class="neg">target &lt; 1.5%</em></div>
+      <div><b>2.4%</b><span>Redo or complaint within 7 days</span><br><em class="pos">target &lt; 3%</em></div>
+    </div>
+    <div class="grid2">
+      <div class="box std">
+        <h2 style="margin-bottom:6px">The service standard</h2>
+        <p class="note" style="margin:0 0 6px">A job counts as "delivered" only if all five are true.</p>
+        <div><span>Claimed by an eligible Pro<small>Within 24 hours of request, or 48 hours before the scheduled date</small></span><b class="t">≤ 24 h</b></div>
+        <div><span>Completed in the promised window<small>On the scheduled date, or within 1 day if weather-delayed with notice</small></span><b class="t">± 1 day</b></div>
+        <div><span>Proof of work<small>Before and after photos, checked by a vision model for the right property and task</small></span><b class="t">2 photos</b></div>
+        <div><span>Customer kept informed<small>Automatic notice for claim, en route and done; any delay explained</small></span><b class="t">3 notices</b></div>
+        <div><span>No redo or complaint<small>Within 7 days of completion</small></span><b class="t">0</b></div>
+      </div>
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Delivered to standard</h2><span class="note" style="margin:0">By service and market, last 4 weeks</span></div>
+        <table style="min-width:0"><thead><tr><th>Service</th><th class="n">Austin</th><th class="n">Atlanta</th><th class="n">Phoenix</th><th class="n">Chicago</th></tr></thead><tbody id="heat"></tbody></table>
+        <p class="note">Weakest cell: leaf removal in Chicago. Fall surge, few Pros equipped for it.</p>
+      </div>
+    </div>
+    <div class="build">Built in Brain: a nightly job joins bookings, claims, completions, photos and support tickets; scores every job against the 5 checks; writes job_delivery_status; the scorecard and heat map read that one table.
+Evals: 300 hand-labeled jobs keep the photo check honest (current agreement with reviewers: 96%).</div>
+  </section>
+
+  <section class="panel" id="live" role="tabpanel">
+    <div class="grid3">
+      <div>
+        <div class="box guard">
+          <h2 style="margin-bottom:6px">What the agent may do on its own</h2>
+          <div><i>✓</i><span>Send claim reminders and offer a bonus up to <b>$10</b> on unclaimed jobs.</span></div>
+          <div><i>✓</i><span>Re-offer a job to the next eligible Pro after a no-show.</span></div>
+          <div><i>✓</i><span>Message customers about a delay, with a new date.</span></div>
+          <div><i>!</i><span><b>Needs a person:</b> bonuses above $10, refunds, removing a Pro, anything a customer has complained about twice.</span></div>
+          <div><i>!</i><span><b>Budget:</b> intervention spend capped per market per day; the agent stops and pages the on-call if it's reached.</span></div>
+        </div>
+        <div class="kpis" id="liveK" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0 0"></div>
+      </div>
+      <div class="box">
+        <div class="boxhead"><h2>At-risk jobs, this morning</h2><button class="pri" id="runAll">Apply all within guardrails</button></div>
+        <div id="jobs"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="test" role="tabpanel">
+    <div class="grid3">
+      <div class="box ctrl">
+        <h2 style="margin-bottom:6px">Test: claim bonus on hard-to-fill jobs</h2>
+        <p class="note" style="margin:0 0 4px">Jobs still unclaimed after 12 hours, randomly split. Treatment Pros see a bonus.</p>
+        <label for="bonus">Bonus offered <output id="oBonus"></output></label><input type="range" id="bonus" min="0" max="20" value="6">
+        <label for="jobsN">Jobs in the test (4 weeks) <output id="oJobs"></output></label><input type="range" id="jobsN" min="400" max="6000" step="100" value="2400">
+        <label for="ltv">Value of a completed job (commission + retention) <output id="oLtv"></output></label><input type="range" id="ltv" min="10" max="60" value="34">
+      </div>
+      <div class="box">
+        <div class="boxhead"><h2>Result</h2><span class="pill" id="verdict"></span></div>
+        <svg id="testChart" viewBox="0 0 560 220" role="img" aria-label="Completion rate control vs treatment" style="width:100%;height:auto"></svg>
+        <div class="callout" id="testCall"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="ret" role="tabpanel">
+    <div class="grid2">
+      <div class="box">
+        <div class="boxhead"><h2>Service quality drives retention</h2><span class="note" style="margin:0">Customers still booking after 6 months</span></div>
+        <svg id="retChart" viewBox="0 0 520 240" role="img" aria-label="Retention by first-month experience" style="width:100%;height:auto"></svg>
+        <p class="note">One missed job in a customer's first month cuts 6-month retention by almost half. That makes first-month delivery the highest-value place to intervene.</p>
+      </div>
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Supply and demand balance</h2><span class="note" style="margin:0">Next 7 days</span></div>
+        <table style="min-width:0"><thead><tr><th>Market</th><th class="n">Jobs booked</th><th class="n">Pro capacity</th><th class="n">Ratio</th><th>Action</th></tr></thead><tbody>
+          <tr><td><b>Austin</b></td><td class="n">3,120</td><td class="n">3,900</td><td class="n">1.25</td><td><span class="pill p-good">Balanced</span></td></tr>
+          <tr><td><b>Atlanta</b></td><td class="n">2,860</td><td class="n">3,050</td><td class="n">1.07</td><td><span class="pill p-warn">Watch: recruit Pros</span></td></tr>
+          <tr><td><b>Phoenix</b></td><td class="n">1,740</td><td class="n">2,610</td><td class="n">1.50</td><td><span class="pill p-blue">Oversupplied: Pros under-earning</span></td></tr>
+          <tr><td><b>Chicago</b></td><td class="n">2,410</td><td class="n">2,150</td><td class="n">0.89</td><td><span class="pill p-bad">Short: pause leaf-removal promos</span></td></tr>
+        </tbody></table>
+        <p class="note">Both sides have to win: oversupplied markets churn Pros who can't fill their week; undersupplied ones churn customers. Pro retention is tracked by weekly earnings, not just jobs claimed.</p>
+      </div>
+    </div>
+    <div class="box" style="margin-top:16px">
+      <h2 style="margin-bottom:6px">Year-one plan</h2>
+      <div class="grid2" style="gap:10px 24px">
+        <p><b>Q1</b> · Standard defined with Product, Data and Support; scorecard live; first at-risk agent in one market.</p>
+        <p><b>Q2</b> · Agent in all markets; claim-bonus and on-time-streak tests; SOPs for Support handoffs.</p>
+        <p><b>Q3</b> · Intervention playbook proven by test; first-month customer program; Pro quality tiers.</p>
+        <p><b>Q4</b> · Standard raised to 96%; Service Delivery owner and KPIs handed off; next unscoped problem picked up.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">Sample data only: markets, jobs, rates and results are made up to show the method. None of it is LawnStarter data.</p>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for LawnStarter. Not affiliated with LawnStarter. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const H=[["Lawn mowing",[95.8,94.9,93.7,94.2]],["Leaf removal",[90.2,88.6,null,79.4]],["Landscaping",[89.1,87.5,90.3,86.2]],["Gutter cleaning",[92.4,91.0,null,88.1]],["Pest control",[93.5,92.7,94.1,91.3]]];
+const col=v=>v===null?"var(--grid)":v>=95?"var(--goodbg)":v>=90?"var(--warnbg)":"var(--badbg)";
+$("heat").innerHTML=H.map(r=>'<tr><td><b>'+r[0]+'</b></td>'+r[1].map(v=>'<td class="n"><span class="heat" style="background:'+col(v)+'">'+(v===null?"—":v.toFixed(1)+"%")+'</span></td>').join("")+'</tr>').join("");
+
+const JOBS=[
+  {j:"Mowing · Atlanta · due tomorrow",why:"Unclaimed 30 hours; 4 eligible Pros nearby have declined jobs on this street before (steep yard).",rec:"Offer $8 claim bonus to the 6 closest eligible Pros; flag property for a 'steep yard' price adjustment.",cost:8,auto:true,lift:0.41},
+  {j:"Leaf removal · Chicago · due today",why:"Pro hasn't started; GPS shows them 40 miles away. History: 2 late jobs this month.",rec:"Re-offer to the next eligible Pro now; message the customer with an updated time window.",cost:0,auto:true,lift:0.55},
+  {j:"Landscaping · Phoenix · due today",why:"Customer's second complaint this season; the last job needed a redo.",rec:"Needs a person: Support calls the customer before the visit; assign a top-tier Pro.",cost:0,auto:false,lift:0.35},
+  {j:"Mowing · Austin · due today",why:"Storm forecast after 2pm; Pro scheduled for 4pm.",rec:"Ask the Pro to move to the morning; if not, tell the customer it moves to tomorrow.",cost:0,auto:true,lift:0.3},
+  {j:"Gutter cleaning · Chicago · due tomorrow",why:"Unclaimed 40 hours; job needs a 2-story ladder and only 2 Pros nearby are equipped.",rec:"Bonus of $15 needed (above the $10 auto limit): send to a person to approve.",cost:15,auto:false,lift:0.5}
+];
+const done=JOBS.map(()=>false),skip=JOBS.map(()=>false);
+function renderJobs(){
+  $("jobs").innerHTML=JOBS.map((x,i)=>'<div class="job"><b>'+x.j+'</b><span class="pill '+(done[i]?"p-good":skip[i]?"p-warn":x.auto?"p-blue":"p-warn")+'">'+(done[i]?"Done":skip[i]?"Skipped: reason logged":x.auto?"Agent can act":"Needs approval")+'</span><span class="why">'+x.why+'</span><span class="rec"><b>Recommended:</b> '+x.rec+'</span><span class="acts">'+(done[i]||skip[i]?'':'<button data-i="'+i+'">'+(x.auto?"Apply":"Approve")+'</button><button data-skip="'+i+'">Skip</button>')+'</span></div>').join("");
+  const saved=JOBS.reduce((a,x,i)=>a+(done[i]?x.lift:0),0),spend=JOBS.reduce((a,x,i)=>a+(done[i]?x.cost:0),0);
+  $("liveK").innerHTML=[["Jobs at risk",JOBS.length],["Expected jobs saved",saved.toFixed(1)],["Intervention spend","$"+spend],["Left for a person",JOBS.filter((x,i)=>!done[i]&&!skip[i]&&!x.auto).length]].map(k=>'<div><b>'+k[1]+'</b><span>'+k[0]+'</span></div>').join("");
+}
+$("jobs").addEventListener("click",e=>{const b=e.target.closest("button[data-i]"),k=e.target.closest("button[data-skip]");if(b){done[+b.dataset.i]=true;renderJobs()}if(k){skip[+k.dataset.skip]=true;renderJobs()}});
+$("runAll").addEventListener("click",()=>{JOBS.forEach((x,i)=>{if(x.auto&&!skip[i])done[i]=true});renderJobs()});
+renderJobs();
+
+function test(){
+  const b=+$("bonus").value,n=+$("jobsN").value,v=+$("ltv").value;
+  $("oBonus").textContent="$"+b;$("oJobs").textContent=n.toLocaleString("en-US");$("oLtv").textContent="$"+v;
+  const base=0.70,lift=0.26*(1-Math.exp(-b/6)),tr=base+lift,half=n/2;
+  const se=Math.sqrt(base*(1-base)/half+tr*(1-tr)/half),z=lift/se,sig=z>1.96;
+  const extra=lift*half,cost=b*tr*half,cpe=extra?cost/extra:0;
+  const W=560,H=220,L=50,B=30,T=16,R=20,x=i=>L+(i+.5)*(W-L-R)/2,y=p=>T+(1-(p-0.6)/0.4)*(H-T-B),bw=120;
+  let s="";for(let k=0;k<=4;k++){const p=0.6+k*0.1;s+=`<line x1="${L}" x2="${W-R}" y1="${y(p)}" y2="${y(p)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(p)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${Math.round(p*100)}%</text>`}
+  [["Control",base,"var(--mute)"],["Bonus $"+b,tr,"var(--acc)"]].forEach((d,i)=>{s+=`<rect x="${x(i)-bw/2}" y="${y(d[1])}" width="${bw}" height="${y(0.6)-y(d[1])}" rx="6" fill="${d[2]}"/><text x="${x(i)}" y="${y(d[1])-6}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${(d[1]*100).toFixed(1)}%</text><text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--mute)">${d[0]}</text>`});
+  $("testChart").innerHTML=s;
+  const worth=sig&&cpe<v;
+  $("verdict").textContent=!b?"No treatment":!sig?"Not significant":worth?"Ship it":"Significant but too expensive";
+  $("verdict").className="pill "+(worth?"p-good":!sig||!b?"p-warn":"p-bad");
+  $("testCall").className="callout"+(worth||!b?"":" bad");
+  $("testCall").innerHTML=!b?"Set a bonus above $0 to run the test.":"<b>Completion within the window:</b> "+(base*100).toFixed(1)+"% control vs "+(tr*100).toFixed(1)+"% with a $"+b+" bonus (+"+(lift*100).toFixed(1)+" pts, z = "+z.toFixed(1)+"). That's about "+Math.round(extra)+" extra jobs completed for $"+Math.round(cost).toLocaleString("en-US")+", or <b>$"+cpe.toFixed(0)+" per extra job</b> against a $"+v+" value. "+(worth?"Ship it for hard-to-fill jobs, and re-test at a lower bonus to find the cheapest amount that works.":!sig?"Not enough jobs to tell; extend the test or raise the sample before deciding.":"Each saved job costs more than it's worth. Try a smaller bonus, or fix the underlying price for these jobs instead.");
+}
+["bonus","jobsN","ltv"].forEach(id=>$(id).addEventListener("input",test));test();
+
+(function ret(){
+  const D=[["On standard",[100,88,79,72,68,64,61],"var(--acc)"],["One late job",[100,82,70,61,55,50,47],"var(--c3)"],["One missed job",[100,68,52,43,38,35,32],"var(--bad)"]];
+  const W=520,H=240,L=40,B=30,T=12,R=150,x=i=>L+i/6*(W-L-R),y=v=>T+(1-v/100)*(H-T-B);
+  let s="";for(let k=0;k<=4;k++){const v=k*25;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}%</text>`}
+  for(let i=0;i<=6;i++)s+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--mute)">M${i}</text>`;
+  D.forEach(d=>{s+=`<path d="${d[1].map((v,i)=>(i?"L":"M")+x(i)+" "+y(v)).join(" ")}" fill="none" stroke="${d[2]}" stroke-width="2.5"/><text x="${x(6)+8}" y="${y(d[1][6])+4}" font-size="12" font-weight="600" fill="${d[2]}">${d[0]}: ${d[1][6]}%</text>`});
+  $("retChart").innerHTML=s;
+})();
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}));
+}
+</script>
+</body>
+</html>
