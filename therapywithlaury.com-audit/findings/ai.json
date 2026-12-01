@@ -1,0 +1,30 @@
+{
+ "name": "AI Search Readiness",
+ "score": 78,
+ "weight": 10,
+ "what_works": [
+  "llms.txt present and excellent: credentials, supervisor, audience, format, fees, crisis line, key pages",
+  "robots.txt allows all agents; content server-rendered",
+  "Concise Q&A answers in FAQPage blocks are easy to cite"
+ ],
+ "findings": [
+  {
+   "title": "Entity not yet grounded in web search",
+   "severity": "High",
+   "description": "A web search for 'Laury Monk AMFT therapist' (2026-12-01) returned no result for Laury or her site; results were other Monks and Lauras. Searches for 'AuDHD therapist online California' and the late-diagnosed autism query did not surface the site. The blog dates from 2026-10, so the site is very new and assistants will not recommend it yet.",
+   "recommendation": "Build off-site corroboration: complete the Psychology Today, TherapyDen and Neurodivergent Practitioners profiles with the same name format ('Laury Monk, AMFT') linking to the site; get listed on mindfulcenter.org with a link; claim a Google Business Profile (service-area, no address shown); seek 2-3 guest posts or podcast spots in neurodivergent communities.",
+   "effort": "High",
+   "surface": "Off-Site Accounts",
+   "verify_check": "Re-run the 3 queries in 30 days; site or profile appears for the name query."
+  },
+  {
+   "title": "Name variants are inconsistent",
+   "severity": "Low",
+   "description": "'Laury Monk', 'Lauren Monk' (schema alternateName) and 'Lauren (Laury) Monk, MA, AMFT' (llms.txt) all appear.",
+   "recommendation": "Keep alternateName, but use one display format on every directory.",
+   "effort": "Low",
+   "surface": "Off-Site Accounts",
+   "verify_check": "All profiles show 'Laury Monk, AMFT'."
+  }
+ ]
+}

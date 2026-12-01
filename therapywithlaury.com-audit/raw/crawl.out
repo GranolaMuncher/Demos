@@ -1,0 +1,1310 @@
+{
+  "meta": {
+    "start_url": "https://therapywithlaury.com/",
+    "canonical_host": "www.therapywithlaury.com",
+    "pages_crawled": 41,
+    "max_pages": 100,
+    "robots_skipped": 0,
+    "robots_status": "ok",
+    "robots_http_status": 200,
+    "robots_error": null,
+    "crawl_blocked_reason": null,
+    "errors_count": 0,
+    "sitemap_urls_count": 30,
+    "depth_limited": false,
+    "rate_limited": false,
+    "truncated": false,
+    "crawl_complete": true
+  },
+  "summary": {
+    "status_counts": {
+      "200": 41
+    },
+    "duplicate_titles": [],
+    "duplicate_descriptions": [],
+    "duplicate_h1s": [],
+    "missing_titles": [],
+    "missing_descriptions": [],
+    "thin_pages_under_300w": [
+      "https://www.therapywithlaury.com/blog/topic/burnout",
+      "https://www.therapywithlaury.com/blog/topic/depression",
+      "https://www.therapywithlaury.com/blog/topic/diagnosis",
+      "https://www.therapywithlaury.com/blog/topic/finding-a-therapist",
+      "https://www.therapywithlaury.com/blog/topic/masking",
+      "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+      "https://www.therapywithlaury.com/blog/topic/relationships",
+      "https://www.therapywithlaury.com/blog/topic/talk-therapy-cbt",
+      "https://www.therapywithlaury.com/good-faith-estimate",
+      "https://www.therapywithlaury.com/lets-talk"
+    ],
+    "redirect_chains": [],
+    "broken_internal_links": [],
+    "orphan_urls": [],
+    "orphans_verified": true,
+    "unverified_orphan_candidates": [],
+    "uncrawled_sitemap_urls": [],
+    "ai_directive_pages": [],
+    "top_linked_pages": [
+      {
+        "url": "https://therapywithlaury.com/",
+        "inlinks": 40
+      },
+      {
+        "url": "https://www.therapywithlaury.com/about",
+        "inlinks": 40
+      },
+      {
+        "url": "https://www.therapywithlaury.com/blog",
+        "inlinks": 40
+      },
+      {
+        "url": "https://www.therapywithlaury.com/cookies",
+        "inlinks": 40
+      },
+      {
+        "url": "https://www.therapywithlaury.com/faq",
+        "inlinks": 40
+      },
+      {
+        "url": "https://www.therapywithlaury.com/for-referrers",
+        "inlinks": 40
+      },
+      {
+        "url": "https://www.therapywithlaury.com/good-faith-estimate",
+        "inlinks": 40
+      },
+      {
+        "url": "https://www.therapywithlaury.com/lets-talk",
+        "inlinks": 40
+      },
+      {
+        "url": "https://www.therapywithlaury.com/privacy",
+        "inlinks": 40
+      },
+      {
+        "url": "https://www.therapywithlaury.com/sketchbook",
+        "inlinks": 40
+      }
+    ],
+    "least_linked_pages": [
+      {
+        "url": "https://www.therapywithlaury.com/blog/depression-and-neurodivergence-when-unmet-nervous-system-needs-are-mistaken",
+        "inlinks": 2
+      },
+      {
+        "url": "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships",
+        "inlinks": 2
+      },
+      {
+        "url": "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online",
+        "inlinks": 2
+      },
+      {
+        "url": "https://www.therapywithlaury.com/blog/navigating-partner-conflict-around-a-major-release-when-one-partner-is-hyped",
+        "inlinks": 4
+      },
+      {
+        "url": "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+        "inlinks": 4
+      },
+      {
+        "url": "https://www.therapywithlaury.com/blog/what-is-liberation-oriented-anti-oppressive-therapy-neurodivergent",
+        "inlinks": 4
+      },
+      {
+        "url": "https://www.therapywithlaury.com/blog/healing-artistic-and-autistic-burnout-a-neuro-affirming-guide-to-reclaiming",
+        "inlinks": 6
+      },
+      {
+        "url": "https://www.therapywithlaury.com/blog/high-achieving-women-missed-adhd-autism-burnout",
+        "inlinks": 6
+      },
+      {
+        "url": "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy",
+        "inlinks": 6
+      },
+      {
+        "url": "https://www.therapywithlaury.com/blog/why-didnt-traditional-talk-therapy-or-cbt-work-for-my-adhd-or-autism-and-what-actually-helps",
+        "inlinks": 6
+      }
+    ]
+  },
+  "pages": [
+    {
+      "url": "https://therapywithlaury.com/",
+      "final_url": "https://www.therapywithlaury.com/",
+      "status": 200,
+      "depth": 0,
+      "redirect_hops": 1,
+      "title": "Laury Monk, AMFT: Autistic & ADHD Therapist, Online in CA",
+      "title_len": 57,
+      "meta_description": "Therapy for neurodivergent (ASD/ADHD) teens and adults by a late-diagnosed AuDHD therapist. Online anywhere in California. Free consultation call.",
+      "desc_len": 146,
+      "h1": [
+        "Therapy for neurodivergent (ASD/ADHD) teens and adults, by a therapist who gets it."
+      ],
+      "h1_count": 1,
+      "word_count": 772,
+      "canonical": "https://www.therapywithlaury.com/",
+      "inlinks": 40,
+      "outlinks": 16,
+      "images_total": 20,
+      "images_missing_alt": 11,
+      "schema_types": [
+        "FAQPage",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/about",
+      "final_url": "https://www.therapywithlaury.com/about",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "About Laury Monk, AMFT: AuDHD Therapist in CA | Therapy with Laury",
+      "title_len": 66,
+      "meta_description": "Laury Monk is a late-diagnosed AuDHD therapist offering relational, play- and expressive-arts-based therapy for neurodivergent adults and teens in California.",
+      "desc_len": 158,
+      "h1": [
+        "Hi, I\u2019m Laury."
+      ],
+      "h1_count": 1,
+      "word_count": 924,
+      "canonical": "https://www.therapywithlaury.com/about",
+      "inlinks": 40,
+      "outlinks": 11,
+      "images_total": 8,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/adhd-therapy",
+      "final_url": "https://www.therapywithlaury.com/adhd-therapy",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "ADHD Therapy for Adults, Online in California | Therapy with Laury",
+      "title_len": 66,
+      "meta_description": "Neurodivergent-affirming ADHD therapy for adults, including women missed in childhood. Online anywhere in California, from a late-diagnosed AuDHD therapist.",
+      "desc_len": 156,
+      "h1": [
+        "ADHD therapy for adults who are worn out from trying so hard."
+      ],
+      "h1_count": 1,
+      "word_count": 558,
+      "canonical": "https://www.therapywithlaury.com/adhd-therapy",
+      "inlinks": 18,
+      "outlinks": 20,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "FAQPage",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/audhd-therapy",
+      "final_url": "https://www.therapywithlaury.com/audhd-therapy",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "AuDHD Therapist in California, Online | Therapy with Laury",
+      "title_len": 58,
+      "meta_description": "Neurodivergent-affirming therapy for AuDHD adults (autistic and ADHD), online anywhere in California, from a late-diagnosed AuDHD therapist.",
+      "desc_len": 140,
+      "h1": [
+        "Therapy by and for AuDHD adults."
+      ],
+      "h1_count": 1,
+      "word_count": 509,
+      "canonical": "https://www.therapywithlaury.com/audhd-therapy",
+      "inlinks": 18,
+      "outlinks": 20,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "FAQPage",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/autism-therapy",
+      "final_url": "https://www.therapywithlaury.com/autism-therapy",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Therapy for Late-Diagnosed Autistic Adults, Online in CA | Therapy with Laury",
+      "title_len": 77,
+      "meta_description": "Neurodivergent-affirming therapy for autistic adults diagnosed later in life, or still exploring. Online anywhere in California, from a late-diagnosed AuDHD therapist.",
+      "desc_len": 167,
+      "h1": [
+        "Therapy for autistic adults, diagnosed, identified, or exploring later in life."
+      ],
+      "h1_count": 1,
+      "word_count": 575,
+      "canonical": "https://www.therapywithlaury.com/autism-therapy",
+      "inlinks": 19,
+      "outlinks": 20,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "FAQPage",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog",
+      "final_url": "https://www.therapywithlaury.com/blog",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Neurodivergent & AuDHD Therapy Journal | Therapy with Laury",
+      "title_len": 59,
+      "meta_description": "Guides and clinical insights by late-diagnosed AuDHD therapist Laury Monk, AMFT on autistic burnout, safe unmasking, late diagnosis, and beyond-talk care.",
+      "desc_len": 154,
+      "h1": [
+        "Insights for clarity, one step at a time."
+      ],
+      "h1_count": 1,
+      "word_count": 930,
+      "canonical": "https://www.therapywithlaury.com/blog",
+      "inlinks": 40,
+      "outlinks": 34,
+      "images_total": 46,
+      "images_missing_alt": 42,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/carving-out-space-not-just-the-turkey-navigating-family-dinner-after",
+      "final_url": "https://www.therapywithlaury.com/blog/carving-out-space-not-just-the-turkey-navigating-family-dinner-after",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Carving Out Space (Not Just the Turkey): Navigating Family Dinner After a Late Neurodivergent Diagnosis | Therapy with Laury",
+      "title_len": 124,
+      "meta_description": "Navigating Thanksgiving after a late ADHD, AuDHD, or autism diagnosis? Explore sensory prep, family boundary scripts, and unmasking permission slips.",
+      "desc_len": 149,
+      "h1": [
+        "Carving Out Space (Not Just the Turkey): Navigating Family Dinner After a Late Neurodivergent Diagnosis"
+      ],
+      "h1_count": 1,
+      "word_count": 2560,
+      "canonical": "https://www.therapywithlaury.com/blog/carving-out-space-not-just-the-turkey-navigating-family-dinner-after",
+      "inlinks": 9,
+      "outlinks": 21,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/depression-and-neurodivergence-when-unmet-nervous-system-needs-are-mistaken",
+      "final_url": "https://www.therapywithlaury.com/blog/depression-and-neurodivergence-when-unmet-nervous-system-needs-are-mistaken",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Depression and Neurodivergence: When Unmet Nervous System Needs Are Mistaken for a Mood Disorder | Therapy with Laury",
+      "title_len": 117,
+      "meta_description": "A comprehensive clinical and neuro-affirming exploration of the overlap between depression and neurodivergence, examining how masking, burnout, and executive dysfunction are frequently misunderstood as primary mood disorders in late-identified Autistic, ADHD, and AuDHD adults and teens.",
+      "desc_len": 287,
+      "h1": [
+        "Depression and Neurodivergence: When Unmet Nervous System Needs Are Mistaken for a Mood Disorder"
+      ],
+      "h1_count": 1,
+      "word_count": 2353,
+      "canonical": "https://www.therapywithlaury.com/blog/depression-and-neurodivergence-when-unmet-nervous-system-needs-are-mistaken",
+      "inlinks": 2,
+      "outlinks": 21,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+      "final_url": "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Do You Need an Autism or ADHD Diagnosis for Therapy? | Laury Monk",
+      "title_len": 65,
+      "meta_description": "No formal autism or ADHD diagnosis is required to start neuro-affirming therapy. Learn why self-realization is honored and how private-pay care works in CA.",
+      "desc_len": 156,
+      "h1": [
+        "Do I Need an Official Autism or ADHD Diagnosis to Start Neuro-Affirming Therapy?"
+      ],
+      "h1_count": 1,
+      "word_count": 1899,
+      "canonical": "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+      "inlinks": 8,
+      "outlinks": 18,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "FAQPage",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/healing-artistic-and-autistic-burnout-a-neuro-affirming-guide-to-reclaiming",
+      "final_url": "https://www.therapywithlaury.com/blog/healing-artistic-and-autistic-burnout-a-neuro-affirming-guide-to-reclaiming",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Healing Artistic and Autistic Burnout: A Neuro-Affirming Guide to Reclaiming Your Creative Way | Therapy with Laury",
+      "title_len": 115,
+      "meta_description": "A comprehensive clinical and theoretical exploration of creative shame and neuro-affirming recovery frameworks for AuDHD adults in artistic and autistic burnout, using Julia Cameron\u2019s The Artist\u2019s Way.",
+      "desc_len": 201,
+      "h1": [
+        "Healing Artistic and Autistic Burnout: A Neuro-Affirming Guide to Reclaiming Your Creative Way"
+      ],
+      "h1_count": 1,
+      "word_count": 1889,
+      "canonical": "https://www.therapywithlaury.com/blog/healing-artistic-and-autistic-burnout-a-neuro-affirming-guide-to-reclaiming",
+      "inlinks": 6,
+      "outlinks": 18,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/high-achieving-women-missed-adhd-autism-burnout",
+      "final_url": "https://www.therapywithlaury.com/blog/high-achieving-women-missed-adhd-autism-burnout",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "High-Achieving Women, Missed AuDHD & Burnout | Therapy with Laury",
+      "title_len": 65,
+      "meta_description": "Why are high-achieving women missed for ADHD and autism until burnout hits? Explore the AuDHD camouflage effect, perfectionism as survival, and how to heal.",
+      "desc_len": 156,
+      "h1": [
+        "Why High-Achieving Women Get Missed for ADHD and Autism Until They Hit Burnout"
+      ],
+      "h1_count": 1,
+      "word_count": 2773,
+      "canonical": "https://www.therapywithlaury.com/blog/high-achieving-women-missed-adhd-autism-burnout",
+      "inlinks": 6,
+      "outlinks": 18,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults",
+      "final_url": "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "How to Unmask Safely as a Late-Diagnosed AuDHD Adult | Laury Monk",
+      "title_len": 65,
+      "meta_description": "Masking kept you safe\u2014so how do you unmask without overwhelming your nervous system? Learn the 4 pillars of safe, contextual unmasking for AuDHD adults.",
+      "desc_len": 152,
+      "h1": [
+        "How Do We Actually \"Unmask\" as Late-Diagnosed AuDHD Adults When Masking Kept Us Safe?"
+      ],
+      "h1_count": 1,
+      "word_count": 1450,
+      "canonical": "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults",
+      "inlinks": 8,
+      "outlinks": 18,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships",
+      "final_url": "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Late-Diagnosed AuDHD: Boundaries, Dating & Relationships | Laury Monk",
+      "title_len": 69,
+      "meta_description": "Discover how a late autism, ADHD, or AuDHD realization reshapes dating, sensory boundaries, rejection sensitivity (RSD), and authentic intimacy.",
+      "desc_len": 144,
+      "h1": [
+        "How Late-Diagnosed Neurodivergence Impacts Boundaries, Dating & Romantic Relationships"
+      ],
+      "h1_count": 1,
+      "word_count": 1274,
+      "canonical": "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships",
+      "inlinks": 2,
+      "outlinks": 21,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/navigating-partner-conflict-around-a-major-release-when-one-partner-is-hyped",
+      "final_url": "https://www.therapywithlaury.com/blog/navigating-partner-conflict-around-a-major-release-when-one-partner-is-hyped",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Navigating Partner Conflict Around a Major Release: When One Partner Is Hyped for GTA VI and the Other Feels Left Behind | Therapy with Laury",
+      "title_len": 141,
+      "meta_description": "A relatable, seasonal relationship piece for couples navigating sudden shifts in shared time and attention when a partner dives into a massive new game like Grand Theft Auto VI, exploring neurodivergent gaming, executive dysfunction, the neurological benefits of play, and practical, non-judgmental pathways to reconnect.",
+      "desc_len": 321,
+      "h1": [
+        "Navigating Partner Conflict Around a Major Release: When One Partner Is Hyped for GTA VI and the Other Feels Left Behind"
+      ],
+      "h1_count": 1,
+      "word_count": 3908,
+      "canonical": "https://www.therapywithlaury.com/blog/navigating-partner-conflict-around-a-major-release-when-one-partner-is-hyped",
+      "inlinks": 4,
+      "outlinks": 21,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/neurodivergent-burnout-vs-depression",
+      "final_url": "https://www.therapywithlaury.com/blog/neurodivergent-burnout-vs-depression",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Neurodivergent Burnout vs. Depression: 5 Key Differences | Laury Monk",
+      "title_len": 69,
+      "meta_description": "How to tell neurodivergent or AuDHD burnout apart from clinical depression: 5 key differences, why \"pushing through\" backfires, and what actually helps.",
+      "desc_len": 152,
+      "h1": [
+        "How to Tell the Difference Between Neurodivergent Burnout and Clinical Depression"
+      ],
+      "h1_count": 1,
+      "word_count": 2688,
+      "canonical": "https://www.therapywithlaury.com/blog/neurodivergent-burnout-vs-depression",
+      "inlinks": 7,
+      "outlinks": 18,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "FAQPage",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/permission-to-leave-the-table-a-neurodivergent-and-queer-affirming-guide",
+      "final_url": "https://www.therapywithlaury.com/blog/permission-to-leave-the-table-a-neurodivergent-and-queer-affirming-guide",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Permission to Leave the Table: A Neurodivergent & Queer-Affirming Guide to Thanksgiving Without Family | Therapy with Laury",
+      "title_len": 123,
+      "meta_description": "Choosing Thanksgiving without family after a late autism or ADHD diagnosis? Explore grief, freedom, and neurodivergent and queer-friendly holiday resources.",
+      "desc_len": 156,
+      "h1": [
+        "Permission to Leave the Table: A Neurodivergent & Queer-Affirming Guide to Thanksgiving Without Family"
+      ],
+      "h1_count": 1,
+      "word_count": 3253,
+      "canonical": "https://www.therapywithlaury.com/blog/permission-to-leave-the-table-a-neurodivergent-and-queer-affirming-guide",
+      "inlinks": 13,
+      "outlinks": 21,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+      "final_url": "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "10 Questions to Vet a Neurodivergent-Affirming Therapist | Laury Monk",
+      "title_len": 69,
+      "meta_description": "Use these 10 practical consultation questions (plus green and red flags) to tell if a therapist is truly neurodivergent-affirming and AuDHD-informed.",
+      "desc_len": 149,
+      "h1": [
+        "Questions to Ask a Therapist to See If They Are Truly Neuro-Affirming"
+      ],
+      "h1_count": 1,
+      "word_count": 2105,
+      "canonical": "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+      "inlinks": 4,
+      "outlinks": 21,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "FAQPage",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/topic/burnout",
+      "final_url": "https://www.therapywithlaury.com/blog/topic/burnout",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Burnout: Journal | Therapy with Laury",
+      "title_len": 37,
+      "meta_description": "When your nervous system pulls the emergency brake, and what helps you recover. Articles by Laury Monk, AMFT.",
+      "desc_len": 109,
+      "h1": [
+        "Burnout"
+      ],
+      "h1_count": 1,
+      "word_count": 87,
+      "canonical": "https://www.therapywithlaury.com/blog/topic/burnout",
+      "inlinks": 10,
+      "outlinks": 21,
+      "images_total": 6,
+      "images_missing_alt": 2,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/topic/depression",
+      "final_url": "https://www.therapywithlaury.com/blog/topic/depression",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Depression: Journal | Therapy with Laury",
+      "title_len": 40,
+      "meta_description": "When low mood and neurodivergence overlap, and what support can look like. Articles by Laury Monk, AMFT.",
+      "desc_len": 104,
+      "h1": [
+        "Depression"
+      ],
+      "h1_count": 1,
+      "word_count": 74,
+      "canonical": "https://www.therapywithlaury.com/blog/topic/depression",
+      "inlinks": 9,
+      "outlinks": 20,
+      "images_total": 5,
+      "images_missing_alt": 1,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/topic/diagnosis",
+      "final_url": "https://www.therapywithlaury.com/blog/topic/diagnosis",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Diagnosis: Journal | Therapy with Laury",
+      "title_len": 39,
+      "meta_description": "Late diagnosis, self-identification, and why so many of us were missed. Articles by Laury Monk, AMFT.",
+      "desc_len": 101,
+      "h1": [
+        "Diagnosis"
+      ],
+      "h1_count": 1,
+      "word_count": 95,
+      "canonical": "https://www.therapywithlaury.com/blog/topic/diagnosis",
+      "inlinks": 10,
+      "outlinks": 21,
+      "images_total": 6,
+      "images_missing_alt": 2,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/topic/finding-a-therapist",
+      "final_url": "https://www.therapywithlaury.com/blog/topic/finding-a-therapist",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Finding a therapist: Journal | Therapy with Laury",
+      "title_len": 49,
+      "meta_description": "What neuro-affirming care looks like, and how to tell if a therapist offers it. Articles by Laury Monk, AMFT.",
+      "desc_len": 109,
+      "h1": [
+        "Finding a therapist"
+      ],
+      "h1_count": 1,
+      "word_count": 143,
+      "canonical": "https://www.therapywithlaury.com/blog/topic/finding-a-therapist",
+      "inlinks": 11,
+      "outlinks": 22,
+      "images_total": 9,
+      "images_missing_alt": 5,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/topic/masking",
+      "final_url": "https://www.therapywithlaury.com/blog/topic/masking",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Masking: Journal | Therapy with Laury",
+      "title_len": 37,
+      "meta_description": "Why masking kept us safe, and how to unmask at a pace your nervous system can trust. Articles by Laury Monk, AMFT.",
+      "desc_len": 114,
+      "h1": [
+        "Masking"
+      ],
+      "h1_count": 1,
+      "word_count": 80,
+      "canonical": "https://www.therapywithlaury.com/blog/topic/masking",
+      "inlinks": 9,
+      "outlinks": 20,
+      "images_total": 5,
+      "images_missing_alt": 1,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+      "final_url": "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Neuro-Affirming Therapy: Journal | Therapy with Laury",
+      "title_len": 53,
+      "meta_description": "Articles about neuro-affirming therapy and neurodivergence. Articles by Laury Monk, AMFT.",
+      "desc_len": 89,
+      "h1": [
+        "Neuro-Affirming Therapy"
+      ],
+      "h1_count": 1,
+      "word_count": 73,
+      "canonical": "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+      "inlinks": 9,
+      "outlinks": 20,
+      "images_total": 5,
+      "images_missing_alt": 1,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/topic/relationships",
+      "final_url": "https://www.therapywithlaury.com/blog/topic/relationships",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Relationships: Journal | Therapy with Laury",
+      "title_len": 43,
+      "meta_description": "Boundaries, dating and connection after a late diagnosis. Articles by Laury Monk, AMFT.",
+      "desc_len": 87,
+      "h1": [
+        "Relationships"
+      ],
+      "h1_count": 1,
+      "word_count": 136,
+      "canonical": "https://www.therapywithlaury.com/blog/topic/relationships",
+      "inlinks": 12,
+      "outlinks": 23,
+      "images_total": 8,
+      "images_missing_alt": 4,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/topic/talk-therapy-cbt",
+      "final_url": "https://www.therapywithlaury.com/blog/topic/talk-therapy-cbt",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Talk therapy & CBT: Journal | Therapy with Laury",
+      "title_len": 48,
+      "meta_description": "Why standard approaches can miss the mark, and what works with how you\u2019re wired. Articles by Laury Monk, AMFT.",
+      "desc_len": 110,
+      "h1": [
+        "Talk therapy & CBT"
+      ],
+      "h1_count": 1,
+      "word_count": 82,
+      "canonical": "https://www.therapywithlaury.com/blog/topic/talk-therapy-cbt",
+      "inlinks": 9,
+      "outlinks": 20,
+      "images_total": 5,
+      "images_missing_alt": 1,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online",
+      "final_url": "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "What Happens in a First Session With a Neuro-Affirming Therapist (Online) | Therapy with Laury",
+      "title_len": 94,
+      "meta_description": "Wondering what happens in a first online session with a neuro-affirming therapist? Learn how intake works, sensory accommodations, and how to show up as you are.",
+      "desc_len": 161,
+      "h1": [
+        "What Happens in a First Session With a Neuro-Affirming Therapist (Online)"
+      ],
+      "h1_count": 1,
+      "word_count": 2492,
+      "canonical": "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online",
+      "inlinks": 2,
+      "outlinks": 21,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/what-is-liberation-oriented-anti-oppressive-therapy-neurodivergent",
+      "final_url": "https://www.therapywithlaury.com/blog/what-is-liberation-oriented-anti-oppressive-therapy-neurodivergent",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Liberation-Oriented & Anti-Oppressive Therapy | Therapy with Laury",
+      "title_len": 66,
+      "meta_description": "What is liberation-oriented, anti-oppressive therapy, and why does it matter for neurodivergent people healing from neuronormativity and compliance trauma?",
+      "desc_len": 155,
+      "h1": [
+        "What is Liberation-Oriented & Anti-Oppressive Therapy?"
+      ],
+      "h1_count": 1,
+      "word_count": 1675,
+      "canonical": "https://www.therapywithlaury.com/blog/what-is-liberation-oriented-anti-oppressive-therapy-neurodivergent",
+      "inlinks": 4,
+      "outlinks": 21,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy",
+      "final_url": "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "What Is Neurodivergent-Affirming Therapy? | Therapy with Laury",
+      "title_len": 62,
+      "meta_description": "What does neurodivergent-affirming therapy actually look like in practice? Learn the difference between affirming vs. informed care for ADHD, autism & AuDHD.",
+      "desc_len": 157,
+      "h1": [
+        "What Neurodivergent-Affirming Therapy Actually Looks Like"
+      ],
+      "h1_count": 1,
+      "word_count": 2050,
+      "canonical": "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy",
+      "inlinks": 6,
+      "outlinks": 21,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "FAQPage",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/blog/why-didnt-traditional-talk-therapy-or-cbt-work-for-my-adhd-or-autism-and-what-actually-helps",
+      "final_url": "https://www.therapywithlaury.com/blog/why-didnt-traditional-talk-therapy-or-cbt-work-for-my-adhd-or-autism-and-what-actually-helps",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Why CBT & Talk Therapy Backfire for ADHD & Autism | Laury Monk",
+      "title_len": 62,
+      "meta_description": "Why do traditional talk therapy and CBT often fail autistic, ADHD, and AuDHD brains? Explore 5 reasons top-down therapy stalls\u2014and how bottom-up care helps.",
+      "desc_len": 156,
+      "h1": [
+        "Why Didn't Traditional Talk Therapy or CBT Work for ADHD or ASD?"
+      ],
+      "h1_count": 1,
+      "word_count": 2144,
+      "canonical": "https://www.therapywithlaury.com/blog/why-didnt-traditional-talk-therapy-or-cbt-work-for-my-adhd-or-autism-and-what-actually-helps",
+      "inlinks": 6,
+      "outlinks": 17,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "BlogPosting",
+        "FAQPage",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/burnout-therapy",
+      "final_url": "https://www.therapywithlaury.com/burnout-therapy",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Neurodivergent Burnout Therapy, Online in California | Therapy with Laury",
+      "title_len": 73,
+      "meta_description": "Therapy for autistic and ADHD burnout, masking and over-worked nervous systems. Online anywhere in California, from a late-diagnosed AuDHD therapist.",
+      "desc_len": 149,
+      "h1": [
+        "Therapy for neurodivergent burnout, when you\u2019re running on empty."
+      ],
+      "h1_count": 1,
+      "word_count": 505,
+      "canonical": "https://www.therapywithlaury.com/burnout-therapy",
+      "inlinks": 18,
+      "outlinks": 20,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "FAQPage",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/cookies",
+      "final_url": "https://www.therapywithlaury.com/cookies",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Cookie Policy | Therapy with Laury",
+      "title_len": 34,
+      "meta_description": "How the Therapy with Laury website uses cookies and similar storage, and how its cookie-free analytics work.",
+      "desc_len": 108,
+      "h1": [
+        "Cookie Policy"
+      ],
+      "h1_count": 1,
+      "word_count": 671,
+      "canonical": "https://www.therapywithlaury.com/cookies",
+      "inlinks": 40,
+      "outlinks": 11,
+      "images_total": 4,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/expressive-arts-therapy",
+      "final_url": "https://www.therapywithlaury.com/expressive-arts-therapy",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Therapy for Neurodivergent Creatives and Artists, Online in California | Therapy with Laury",
+      "title_len": 91,
+      "meta_description": "Relational, creative, neuro-affirming therapy for artists, Autistic and ADHD adults and teens, online across California.",
+      "desc_len": 120,
+      "h1": [
+        "Creative therapy that meets the limitations of language."
+      ],
+      "h1_count": 1,
+      "word_count": 594,
+      "canonical": "https://www.therapywithlaury.com/expressive-arts-therapy",
+      "inlinks": 17,
+      "outlinks": 20,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "FAQPage",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/faq",
+      "final_url": "https://www.therapywithlaury.com/faq",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "FAQ: Neurodivergent-Affirming Therapy | Therapy with Laury",
+      "title_len": 58,
+      "meta_description": "Common questions about online neurodivergent therapy in California: no formal ASD/ADHD diagnosis required, expressive arts, free consultation calls & superbills.",
+      "desc_len": 161,
+      "h1": [
+        "Questions people often ask."
+      ],
+      "h1_count": 1,
+      "word_count": 495,
+      "canonical": "https://www.therapywithlaury.com/faq",
+      "inlinks": 40,
+      "outlinks": 12,
+      "images_total": 4,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "FAQPage",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/for-referrers",
+      "final_url": "https://www.therapywithlaury.com/for-referrers",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "For Referral Partners & Clinicians | Therapy with Laury",
+      "title_len": 55,
+      "meta_description": "Information for California neuropsychologists, autism/ADHD assessment clinics, coaches, and clinicians referring adults and teens (13\u201317) for neurodivergent-affirming therapy.",
+      "desc_len": 175,
+      "h1": [
+        "A warm, steady landing place for newly diagnosed & burned-out clients."
+      ],
+      "h1_count": 1,
+      "word_count": 460,
+      "canonical": "https://www.therapywithlaury.com/for-referrers",
+      "inlinks": 40,
+      "outlinks": 11,
+      "images_total": 6,
+      "images_missing_alt": 1,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/good-faith-estimate",
+      "final_url": "https://www.therapywithlaury.com/good-faith-estimate",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Notice of Your Right to a Good Faith Estimate | Therapy with Laury",
+      "title_len": 66,
+      "meta_description": "Your right under the federal No Surprises Act to a written Good Faith Estimate of what therapy will cost, and how to request one.",
+      "desc_len": 129,
+      "h1": [
+        "Notice of Your Right to a Good Faith Estimate"
+      ],
+      "h1_count": 1,
+      "word_count": 240,
+      "canonical": "https://www.therapywithlaury.com/good-faith-estimate",
+      "inlinks": 40,
+      "outlinks": 11,
+      "images_total": 4,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/lets-talk",
+      "final_url": "https://www.therapywithlaury.com/lets-talk",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Let\u2019s Talk: Book a Free Consultation Call | Therapy with Laury",
+      "title_len": 62,
+      "meta_description": "Book a free, low-pressure consultation call with Laury Monk, AMFT. Online neurodivergent-affirming therapy for adults and teens in California.",
+      "desc_len": 142,
+      "h1": [
+        "Let\u2019s talk \u00b7 free consultation call"
+      ],
+      "h1_count": 1,
+      "word_count": 143,
+      "canonical": "https://www.therapywithlaury.com/lets-talk",
+      "inlinks": 40,
+      "outlinks": 11,
+      "images_total": 4,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/privacy",
+      "final_url": "https://www.therapywithlaury.com/privacy",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Privacy Policy | Therapy with Laury",
+      "title_len": 35,
+      "meta_description": "How Laury Monk, AMFT collects, uses and protects information from visitors to this website.",
+      "desc_len": 91,
+      "h1": [
+        "Privacy Policy"
+      ],
+      "h1_count": 1,
+      "word_count": 1414,
+      "canonical": "https://www.therapywithlaury.com/privacy",
+      "inlinks": 40,
+      "outlinks": 11,
+      "images_total": 4,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/sketchbook",
+      "final_url": "https://www.therapywithlaury.com/sketchbook",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "The Unmasking Sketchbook: 7 Creative Prompts | Therapy with Laury",
+      "title_len": 65,
+      "meta_description": "Download The Unmasking Sketchbook (free 12-page PDF): 7 low-demand creative prompts for neurodivergent adults running on empty. No email required.",
+      "desc_len": 146,
+      "h1": [
+        "The Unmasking Sketchbook."
+      ],
+      "h1_count": 1,
+      "word_count": 789,
+      "canonical": "https://www.therapywithlaury.com/sketchbook",
+      "inlinks": 40,
+      "outlinks": 11,
+      "images_total": 7,
+      "images_missing_alt": 1,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/teen-therapy",
+      "final_url": "https://www.therapywithlaury.com/teen-therapy",
+      "status": 200,
+      "depth": 2,
+      "redirect_hops": 0,
+      "title": "Therapy for Neurodivergent Teens, Online in California | Therapy with Laury",
+      "title_len": 75,
+      "meta_description": "Neurodivergent-affirming therapy for autistic, ADHD and AuDHD teens aged 13\u201317, online anywhere in California. Creative, play-based and low-pressure.",
+      "desc_len": 149,
+      "h1": [
+        "Therapy for neurodivergent teens, where they don\u2019t have to perform."
+      ],
+      "h1_count": 1,
+      "word_count": 544,
+      "canonical": "https://www.therapywithlaury.com/teen-therapy",
+      "inlinks": 18,
+      "outlinks": 20,
+      "images_total": 8,
+      "images_missing_alt": 3,
+      "schema_types": [
+        "FAQPage",
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/terms",
+      "final_url": "https://www.therapywithlaury.com/terms",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Terms of Use | Therapy with Laury",
+      "title_len": 33,
+      "meta_description": "Terms of use for the Therapy with Laury website, including that the site is informational and not for emergencies.",
+      "desc_len": 114,
+      "h1": [
+        "Terms of Use"
+      ],
+      "h1_count": 1,
+      "word_count": 726,
+      "canonical": "https://www.therapywithlaury.com/terms",
+      "inlinks": 40,
+      "outlinks": 11,
+      "images_total": 4,
+      "images_missing_alt": 0,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/working-with-me",
+      "final_url": "https://www.therapywithlaury.com/working-with-me",
+      "status": 200,
+      "depth": 1,
+      "redirect_hops": 0,
+      "title": "Neurodivergent-Affirming Therapy in CA: Working with Me | Therapy with Laury",
+      "title_len": 76,
+      "meta_description": "Online neurodivergent-affirming & expressive arts therapy in California for AuDHD, autistic & ADHD adults and teens (13\u201317). Who it\u2019s for, how I work, and what sessions are like.",
+      "desc_len": 178,
+      "h1": [
+        "A life authentically worth living, for you."
+      ],
+      "h1_count": 1,
+      "word_count": 1053,
+      "canonical": "https://www.therapywithlaury.com/working-with-me",
+      "inlinks": 40,
+      "outlinks": 21,
+      "images_total": 13,
+      "images_missing_alt": 6,
+      "schema_types": [
+        "MedicalBusiness",
+        "Person",
+        "ProfessionalService",
+        "WebSite"
+      ],
+      "ai_directives_count": 0
+    }
+  ]
+}

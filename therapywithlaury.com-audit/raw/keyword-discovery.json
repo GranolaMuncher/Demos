@@ -1,0 +1,1364 @@
+{
+  "data_source": "unmeasured_discovery",
+  "note": "Free discovery (on-site n-grams + optional autocomplete). Search volume and difficulty are unmeasured; connect GSC, DataForSEO, or Ahrefs for measured metrics.",
+  "autocomplete_status": "disabled",
+  "keywords": [
+    {
+      "keyword": "laury monk",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 20,
+      "doc_frequency": 19,
+      "relevance_score": 241.5,
+      "cluster": "laury",
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/about",
+        "https://www.therapywithlaury.com/blog",
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults",
+        "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships",
+        "https://www.therapywithlaury.com/blog/neurodivergent-burnout-vs-depression",
+        "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+        "https://www.therapywithlaury.com/blog/topic/burnout",
+        "https://www.therapywithlaury.com/blog/topic/depression",
+        "https://www.therapywithlaury.com/blog/topic/diagnosis",
+        "https://www.therapywithlaury.com/blog/topic/finding-a-therapist",
+        "https://www.therapywithlaury.com/blog/topic/masking",
+        "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/topic/relationships",
+        "https://www.therapywithlaury.com/blog/topic/talk-therapy-cbt",
+        "https://www.therapywithlaury.com/blog/why-didnt-traditional-talk-therapy-or-cbt-work-for-my-adhd-or-autism-and-what-actually-helps",
+        "https://www.therapywithlaury.com/lets-talk",
+        "https://www.therapywithlaury.com/privacy"
+      ]
+    },
+    {
+      "keyword": "affirming therapy",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 19,
+      "doc_frequency": 11,
+      "relevance_score": 146.25,
+      "cluster": "therapy",
+      "urls": [
+        "https://www.therapywithlaury.com/audhd-therapy",
+        "https://www.therapywithlaury.com/autism-therapy",
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy",
+        "https://www.therapywithlaury.com/expressive-arts-therapy",
+        "https://www.therapywithlaury.com/faq",
+        "https://www.therapywithlaury.com/for-referrers",
+        "https://www.therapywithlaury.com/lets-talk",
+        "https://www.therapywithlaury.com/teen-therapy",
+        "https://www.therapywithlaury.com/working-with-me"
+      ]
+    },
+    {
+      "keyword": "neuro affirming",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 19,
+      "doc_frequency": 8,
+      "relevance_score": 120.0,
+      "cluster": "affirming",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/depression-and-neurodivergence-when-unmet-nervous-system-needs-are-mistaken",
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/healing-artistic-and-autistic-burnout-a-neuro-affirming-guide-to-reclaiming",
+        "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+        "https://www.therapywithlaury.com/blog/topic/finding-a-therapist",
+        "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online",
+        "https://www.therapywithlaury.com/expressive-arts-therapy"
+      ]
+    },
+    {
+      "keyword": "neurodivergent affirming",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 16,
+      "doc_frequency": 10,
+      "relevance_score": 112.0,
+      "cluster": "neurodivergent",
+      "urls": [
+        "https://www.therapywithlaury.com/adhd-therapy",
+        "https://www.therapywithlaury.com/audhd-therapy",
+        "https://www.therapywithlaury.com/autism-therapy",
+        "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+        "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy",
+        "https://www.therapywithlaury.com/faq",
+        "https://www.therapywithlaury.com/for-referrers",
+        "https://www.therapywithlaury.com/lets-talk",
+        "https://www.therapywithlaury.com/teen-therapy",
+        "https://www.therapywithlaury.com/working-with-me"
+      ]
+    },
+    {
+      "keyword": "late diagnosed",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 13,
+      "doc_frequency": 9,
+      "relevance_score": 86.12,
+      "cluster": "late",
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/about",
+        "https://www.therapywithlaury.com/adhd-therapy",
+        "https://www.therapywithlaury.com/audhd-therapy",
+        "https://www.therapywithlaury.com/autism-therapy",
+        "https://www.therapywithlaury.com/blog",
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults",
+        "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships",
+        "https://www.therapywithlaury.com/burnout-therapy"
+      ]
+    },
+    {
+      "keyword": "neurodivergent affirming therapy",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 11,
+      "doc_frequency": 8,
+      "relevance_score": 77.63,
+      "cluster": "therapy",
+      "urls": [
+        "https://www.therapywithlaury.com/audhd-therapy",
+        "https://www.therapywithlaury.com/autism-therapy",
+        "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy",
+        "https://www.therapywithlaury.com/faq",
+        "https://www.therapywithlaury.com/for-referrers",
+        "https://www.therapywithlaury.com/lets-talk",
+        "https://www.therapywithlaury.com/teen-therapy",
+        "https://www.therapywithlaury.com/working-with-me"
+      ]
+    },
+    {
+      "keyword": "late diagnosed audhd",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 10,
+      "doc_frequency": 9,
+      "relevance_score": 71.01,
+      "cluster": "audhd",
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/about",
+        "https://www.therapywithlaury.com/adhd-therapy",
+        "https://www.therapywithlaury.com/audhd-therapy",
+        "https://www.therapywithlaury.com/autism-therapy",
+        "https://www.therapywithlaury.com/blog",
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults",
+        "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships",
+        "https://www.therapywithlaury.com/burnout-therapy"
+      ]
+    },
+    {
+      "keyword": "diagnosed audhd",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 10,
+      "doc_frequency": 9,
+      "relevance_score": 61.75,
+      "cluster": "audhd",
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/about",
+        "https://www.therapywithlaury.com/adhd-therapy",
+        "https://www.therapywithlaury.com/audhd-therapy",
+        "https://www.therapywithlaury.com/autism-therapy",
+        "https://www.therapywithlaury.com/blog",
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults",
+        "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships",
+        "https://www.therapywithlaury.com/burnout-therapy"
+      ]
+    },
+    {
+      "keyword": "audhd therapist",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 9,
+      "doc_frequency": 7,
+      "relevance_score": 45.38,
+      "cluster": "audhd",
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/about",
+        "https://www.therapywithlaury.com/adhd-therapy",
+        "https://www.therapywithlaury.com/audhd-therapy",
+        "https://www.therapywithlaury.com/autism-therapy",
+        "https://www.therapywithlaury.com/blog",
+        "https://www.therapywithlaury.com/burnout-therapy"
+      ]
+    },
+    {
+      "keyword": "therapy for neurodivergent",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 7,
+      "doc_frequency": 5,
+      "relevance_score": 42.69,
+      "cluster": "therapy",
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/about",
+        "https://www.therapywithlaury.com/burnout-therapy",
+        "https://www.therapywithlaury.com/expressive-arts-therapy",
+        "https://www.therapywithlaury.com/teen-therapy"
+      ]
+    },
+    {
+      "keyword": "articles by laury",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 8,
+      "doc_frequency": 8,
+      "relevance_score": 41.4,
+      "cluster": "laury",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/topic/burnout",
+        "https://www.therapywithlaury.com/blog/topic/depression",
+        "https://www.therapywithlaury.com/blog/topic/diagnosis",
+        "https://www.therapywithlaury.com/blog/topic/finding-a-therapist",
+        "https://www.therapywithlaury.com/blog/topic/masking",
+        "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/topic/relationships",
+        "https://www.therapywithlaury.com/blog/topic/talk-therapy-cbt"
+      ]
+    },
+    {
+      "keyword": "neuro affirming therapy",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 8,
+      "doc_frequency": 3,
+      "relevance_score": 33.21,
+      "cluster": "therapy",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/expressive-arts-therapy"
+      ]
+    },
+    {
+      "keyword": "diagnosed audhd therapist",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 7,
+      "doc_frequency": 7,
+      "relevance_score": 33.21,
+      "cluster": "audhd",
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/about",
+        "https://www.therapywithlaury.com/adhd-therapy",
+        "https://www.therapywithlaury.com/audhd-therapy",
+        "https://www.therapywithlaury.com/autism-therapy",
+        "https://www.therapywithlaury.com/blog",
+        "https://www.therapywithlaury.com/burnout-therapy"
+      ]
+    },
+    {
+      "keyword": "online in california",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 4,
+      "relevance_score": 27.6,
+      "cluster": "california",
+      "urls": [
+        "https://www.therapywithlaury.com/adhd-therapy",
+        "https://www.therapywithlaury.com/burnout-therapy",
+        "https://www.therapywithlaury.com/expressive-arts-therapy",
+        "https://www.therapywithlaury.com/teen-therapy"
+      ]
+    },
+    {
+      "keyword": "audhd adults",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 7,
+      "doc_frequency": 4,
+      "relevance_score": 26.0,
+      "cluster": "audhd",
+      "urls": [
+        "https://www.therapywithlaury.com/audhd-therapy",
+        "https://www.therapywithlaury.com/blog/depression-and-neurodivergence-when-unmet-nervous-system-needs-are-mistaken",
+        "https://www.therapywithlaury.com/blog/healing-artistic-and-autistic-burnout-a-neuro-affirming-guide-to-reclaiming",
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults"
+      ]
+    },
+    {
+      "keyword": "adults and teens",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 6,
+      "doc_frequency": 6,
+      "relevance_score": 25.88,
+      "cluster": "adults",
+      "urls": [
+        "https://www.therapywithlaury.com/about",
+        "https://www.therapywithlaury.com/blog/depression-and-neurodivergence-when-unmet-nervous-system-needs-are-mistaken",
+        "https://www.therapywithlaury.com/expressive-arts-therapy",
+        "https://www.therapywithlaury.com/for-referrers",
+        "https://www.therapywithlaury.com/lets-talk",
+        "https://www.therapywithlaury.com/working-with-me"
+      ]
+    },
+    {
+      "keyword": "anywhere in california",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 6,
+      "doc_frequency": 6,
+      "relevance_score": 25.88,
+      "cluster": "california",
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/adhd-therapy",
+        "https://www.therapywithlaury.com/audhd-therapy",
+        "https://www.therapywithlaury.com/autism-therapy",
+        "https://www.therapywithlaury.com/burnout-therapy",
+        "https://www.therapywithlaury.com/teen-therapy"
+      ]
+    },
+    {
+      "keyword": "talk therapy",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 7,
+      "doc_frequency": 2,
+      "relevance_score": 24.75,
+      "cluster": "therapy",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/topic/talk-therapy-cbt",
+        "https://www.therapywithlaury.com/blog/why-didnt-traditional-talk-therapy-or-cbt-work-for-my-adhd-or-autism-and-what-actually-helps"
+      ]
+    },
+    {
+      "keyword": "nervous system",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 6,
+      "doc_frequency": 4,
+      "relevance_score": 24.0,
+      "cluster": "nervous",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/depression-and-neurodivergence-when-unmet-nervous-system-needs-are-mistaken",
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults",
+        "https://www.therapywithlaury.com/blog/topic/burnout",
+        "https://www.therapywithlaury.com/blog/topic/masking"
+      ]
+    },
+    {
+      "keyword": "online anywhere",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 6,
+      "doc_frequency": 6,
+      "relevance_score": 22.5,
+      "cluster": "online",
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/adhd-therapy",
+        "https://www.therapywithlaury.com/audhd-therapy",
+        "https://www.therapywithlaury.com/autism-therapy",
+        "https://www.therapywithlaury.com/burnout-therapy",
+        "https://www.therapywithlaury.com/teen-therapy"
+      ]
+    },
+    {
+      "keyword": "affirming guide",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 6,
+      "doc_frequency": 2,
+      "relevance_score": 22.5,
+      "cluster": "affirming",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/healing-artistic-and-autistic-burnout-a-neuro-affirming-guide-to-reclaiming",
+        "https://www.therapywithlaury.com/blog/permission-to-leave-the-table-a-neurodivergent-and-queer-affirming-guide"
+      ]
+    },
+    {
+      "keyword": "affirming therapist",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 6,
+      "doc_frequency": 2,
+      "relevance_score": 21.0,
+      "cluster": "affirming",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+        "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online"
+      ]
+    },
+    {
+      "keyword": "neurodivergent burnout",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 5,
+      "doc_frequency": 2,
+      "relevance_score": 19.5,
+      "cluster": "neurodivergent",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/neurodivergent-burnout-vs-depression",
+        "https://www.therapywithlaury.com/burnout-therapy"
+      ]
+    },
+    {
+      "keyword": "adhd diagnosis",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 5,
+      "doc_frequency": 3,
+      "relevance_score": 17.5,
+      "cluster": "adhd",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/permission-to-leave-the-table-a-neurodivergent-and-queer-affirming-guide",
+        "https://www.therapywithlaury.com/faq"
+      ]
+    },
+    {
+      "keyword": "autistic burnout",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 5,
+      "doc_frequency": 2,
+      "relevance_score": 15.75,
+      "cluster": "autistic",
+      "urls": [
+        "https://www.therapywithlaury.com/blog",
+        "https://www.therapywithlaury.com/blog/healing-artistic-and-autistic-burnout-a-neuro-affirming-guide-to-reclaiming"
+      ]
+    },
+    {
+      "keyword": "free consultation",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 3,
+      "relevance_score": 14.88,
+      "cluster": "free",
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/faq",
+        "https://www.therapywithlaury.com/lets-talk"
+      ]
+    },
+    {
+      "keyword": "autism or adhd",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 2,
+      "relevance_score": 14.66,
+      "cluster": "adhd",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/permission-to-leave-the-table-a-neurodivergent-and-queer-affirming-guide"
+      ]
+    },
+    {
+      "keyword": "therapy for adults",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 2,
+      "relevance_score": 14.66,
+      "cluster": "therapy",
+      "urls": [
+        "https://www.therapywithlaury.com/adhd-therapy",
+        "https://www.therapywithlaury.com/lets-talk"
+      ]
+    },
+    {
+      "keyword": "therapy for autistic",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 3,
+      "relevance_score": 14.09,
+      "cluster": "therapy",
+      "urls": [
+        "https://www.therapywithlaury.com/autism-therapy",
+        "https://www.therapywithlaury.com/burnout-therapy",
+        "https://www.therapywithlaury.com/teen-therapy"
+      ]
+    },
+    {
+      "keyword": "expressive arts",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 4,
+      "relevance_score": 13.0,
+      "cluster": "expressive",
+      "urls": [
+        "https://www.therapywithlaury.com/about",
+        "https://www.therapywithlaury.com/expressive-arts-therapy",
+        "https://www.therapywithlaury.com/faq",
+        "https://www.therapywithlaury.com/working-with-me"
+      ]
+    },
+    {
+      "keyword": "anti oppressive therapy",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 12.94,
+      "cluster": "therapy",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/what-is-liberation-oriented-anti-oppressive-therapy-neurodivergent"
+      ]
+    },
+    {
+      "keyword": "artistic and autistic",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 12.94,
+      "cluster": "autistic",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/healing-artistic-and-autistic-burnout-a-neuro-affirming-guide-to-reclaiming"
+      ]
+    },
+    {
+      "keyword": "depression and neurodivergence",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 12.94,
+      "cluster": "neurodivergence",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/depression-and-neurodivergence-when-unmet-nervous-system-needs-are-mistaken"
+      ]
+    },
+    {
+      "keyword": "good faith estimate",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 12.94,
+      "cluster": "good",
+      "urls": [
+        "https://www.therapywithlaury.com/good-faith-estimate"
+      ]
+    },
+    {
+      "keyword": "happens in first",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 12.94,
+      "cluster": "happens",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online"
+      ]
+    },
+    {
+      "keyword": "high achieving women",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 12.94,
+      "cluster": "women",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/high-achieving-women-missed-adhd-autism-burnout"
+      ]
+    },
+    {
+      "keyword": "neuro affirming therapist",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 12.94,
+      "cluster": "affirming",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online"
+      ]
+    },
+    {
+      "keyword": "session with neuro",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 12.94,
+      "cluster": "neuro",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online"
+      ]
+    },
+    {
+      "keyword": "consultation call",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 2,
+      "relevance_score": 12.75,
+      "cluster": "consultation",
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/lets-talk"
+      ]
+    },
+    {
+      "keyword": "free consultation call",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 3,
+      "doc_frequency": 2,
+      "relevance_score": 12.08,
+      "cluster": "free",
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/lets-talk"
+      ]
+    },
+    {
+      "keyword": "achieving women",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 11.25,
+      "cluster": "women",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/high-achieving-women-missed-adhd-autism-burnout"
+      ]
+    },
+    {
+      "keyword": "adhd therapy",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 11.25,
+      "cluster": "therapy",
+      "urls": [
+        "https://www.therapywithlaury.com/adhd-therapy"
+      ]
+    },
+    {
+      "keyword": "anti oppressive",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 11.25,
+      "cluster": "oppressive",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/what-is-liberation-oriented-anti-oppressive-therapy-neurodivergent"
+      ]
+    },
+    {
+      "keyword": "faith estimate",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 11.25,
+      "cluster": "faith",
+      "urls": [
+        "https://www.therapywithlaury.com/good-faith-estimate"
+      ]
+    },
+    {
+      "keyword": "good faith",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 11.25,
+      "cluster": "good",
+      "urls": [
+        "https://www.therapywithlaury.com/good-faith-estimate"
+      ]
+    },
+    {
+      "keyword": "high achieving",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 11.25,
+      "cluster": "high",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/high-achieving-women-missed-adhd-autism-burnout"
+      ]
+    },
+    {
+      "keyword": "liberation oriented",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 11.25,
+      "cluster": "oriented",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/what-is-liberation-oriented-anti-oppressive-therapy-neurodivergent"
+      ]
+    },
+    {
+      "keyword": "oppressive therapy",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 4,
+      "doc_frequency": 1,
+      "relevance_score": 11.25,
+      "cluster": "therapy",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/what-is-liberation-oriented-anti-oppressive-therapy-neurodivergent"
+      ]
+    },
+    {
+      "keyword": "affirming therapist online",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 3,
+      "doc_frequency": 1,
+      "relevance_score": 10.78,
+      "cluster": "affirming",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online"
+      ]
+    },
+    {
+      "keyword": "around major release",
+      "data_source": "unmeasured_discovery",
+      "source_type": "onsite_ngram",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "frequency": 3,
+      "doc_frequency": 1,
+      "relevance_score": 10.78,
+      "cluster": "release",
+      "urls": [
+        "https://www.therapywithlaury.com/blog/navigating-partner-conflict-around-a-major-release-when-one-partner-is-hyped"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "How does laury monk work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/about",
+        "https://www.therapywithlaury.com/blog",
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults",
+        "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships",
+        "https://www.therapywithlaury.com/blog/neurodivergent-burnout-vs-depression",
+        "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+        "https://www.therapywithlaury.com/blog/topic/burnout",
+        "https://www.therapywithlaury.com/blog/topic/depression",
+        "https://www.therapywithlaury.com/blog/topic/diagnosis",
+        "https://www.therapywithlaury.com/blog/topic/finding-a-therapist",
+        "https://www.therapywithlaury.com/blog/topic/masking",
+        "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/topic/relationships",
+        "https://www.therapywithlaury.com/blog/topic/talk-therapy-cbt",
+        "https://www.therapywithlaury.com/blog/why-didnt-traditional-talk-therapy-or-cbt-work-for-my-adhd-or-autism-and-what-actually-helps",
+        "https://www.therapywithlaury.com/lets-talk",
+        "https://www.therapywithlaury.com/privacy"
+      ]
+    },
+    {
+      "question": "What is laury monk?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/about",
+        "https://www.therapywithlaury.com/blog",
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults",
+        "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships",
+        "https://www.therapywithlaury.com/blog/neurodivergent-burnout-vs-depression",
+        "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+        "https://www.therapywithlaury.com/blog/topic/burnout",
+        "https://www.therapywithlaury.com/blog/topic/depression",
+        "https://www.therapywithlaury.com/blog/topic/diagnosis",
+        "https://www.therapywithlaury.com/blog/topic/finding-a-therapist",
+        "https://www.therapywithlaury.com/blog/topic/masking",
+        "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/topic/relationships",
+        "https://www.therapywithlaury.com/blog/topic/talk-therapy-cbt",
+        "https://www.therapywithlaury.com/blog/why-didnt-traditional-talk-therapy-or-cbt-work-for-my-adhd-or-autism-and-what-actually-helps",
+        "https://www.therapywithlaury.com/lets-talk",
+        "https://www.therapywithlaury.com/privacy"
+      ]
+    },
+    {
+      "question": "How does affirming therapy work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/audhd-therapy",
+        "https://www.therapywithlaury.com/autism-therapy",
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy",
+        "https://www.therapywithlaury.com/expressive-arts-therapy",
+        "https://www.therapywithlaury.com/faq",
+        "https://www.therapywithlaury.com/for-referrers",
+        "https://www.therapywithlaury.com/lets-talk",
+        "https://www.therapywithlaury.com/teen-therapy",
+        "https://www.therapywithlaury.com/working-with-me"
+      ]
+    },
+    {
+      "question": "What is affirming therapy?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/audhd-therapy",
+        "https://www.therapywithlaury.com/autism-therapy",
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy",
+        "https://www.therapywithlaury.com/expressive-arts-therapy",
+        "https://www.therapywithlaury.com/faq",
+        "https://www.therapywithlaury.com/for-referrers",
+        "https://www.therapywithlaury.com/lets-talk",
+        "https://www.therapywithlaury.com/teen-therapy",
+        "https://www.therapywithlaury.com/working-with-me"
+      ]
+    },
+    {
+      "question": "How does neuro affirming work?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/depression-and-neurodivergence-when-unmet-nervous-system-needs-are-mistaken",
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/healing-artistic-and-autistic-burnout-a-neuro-affirming-guide-to-reclaiming",
+        "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+        "https://www.therapywithlaury.com/blog/topic/finding-a-therapist",
+        "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online",
+        "https://www.therapywithlaury.com/expressive-arts-therapy"
+      ]
+    },
+    {
+      "question": "What is neuro affirming?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/depression-and-neurodivergence-when-unmet-nervous-system-needs-are-mistaken",
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/healing-artistic-and-autistic-burnout-a-neuro-affirming-guide-to-reclaiming",
+        "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+        "https://www.therapywithlaury.com/blog/topic/finding-a-therapist",
+        "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online",
+        "https://www.therapywithlaury.com/expressive-arts-therapy"
+      ]
+    },
+    {
+      "question": "Do I Need an Official Autism or ADHD Diagnosis to Start Neuro-Affirming Therapy?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy"
+      ]
+    },
+    {
+      "question": "Do You Need an Autism or ADHD Diagnosis for Therapy? | Laury Monk?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy"
+      ]
+    },
+    {
+      "question": "How Do We Actually \"Unmask\" as Late-Diagnosed AuDHD Adults When Masking Kept Us Safe?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults"
+      ]
+    },
+    {
+      "question": "How Late-Diagnosed Neurodivergence Impacts Boundaries, Dating & Romantic Relationships?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships"
+      ]
+    },
+    {
+      "question": "How to Tell the Difference Between Neurodivergent Burnout and Clinical Depression?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/neurodivergent-burnout-vs-depression"
+      ]
+    },
+    {
+      "question": "How to Unmask Safely as a Late-Diagnosed AuDHD Adult | Laury Monk?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults"
+      ]
+    },
+    {
+      "question": "What Happens in a First Session With a Neuro-Affirming Therapist (Online) | Therapy with Laury?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online"
+      ]
+    },
+    {
+      "question": "What Happens in a First Session With a Neuro-Affirming Therapist (Online)?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online"
+      ]
+    },
+    {
+      "question": "What is Liberation-Oriented & Anti-Oppressive Therapy?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/what-is-liberation-oriented-anti-oppressive-therapy-neurodivergent"
+      ]
+    },
+    {
+      "question": "What Is Neurodivergent-Affirming Therapy? | Therapy with Laury?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy"
+      ]
+    },
+    {
+      "question": "What Neurodivergent-Affirming Therapy Actually Looks Like?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy"
+      ]
+    },
+    {
+      "question": "Why CBT & Talk Therapy Backfire for ADHD & Autism | Laury Monk?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/why-didnt-traditional-talk-therapy-or-cbt-work-for-my-adhd-or-autism-and-what-actually-helps"
+      ]
+    },
+    {
+      "question": "Why Didn't Traditional Talk Therapy or CBT Work for ADHD or ASD?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/why-didnt-traditional-talk-therapy-or-cbt-work-for-my-adhd-or-autism-and-what-actually-helps"
+      ]
+    },
+    {
+      "question": "Why High-Achieving Women Get Missed for ADHD and Autism Until They Hit Burnout?",
+      "data_source": "unmeasured_discovery",
+      "source_type": "inferred_question",
+      "related_urls": [
+        "https://www.therapywithlaury.com/blog/high-achieving-women-missed-adhd-autism-burnout"
+      ]
+    }
+  ],
+  "cannibalization_candidates": [
+    {
+      "phrase": "laury monk",
+      "page_count": 8,
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/about",
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults",
+        "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships",
+        "https://www.therapywithlaury.com/blog/neurodivergent-burnout-vs-depression",
+        "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+        "https://www.therapywithlaury.com/blog/why-didnt-traditional-talk-therapy-or-cbt-work-for-my-adhd-or-autism-and-what-actually-helps"
+      ],
+      "matched_in": [
+        "title"
+      ]
+    },
+    {
+      "phrase": "affirming therapy",
+      "page_count": 5,
+      "urls": [
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy",
+        "https://www.therapywithlaury.com/faq",
+        "https://www.therapywithlaury.com/working-with-me"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "neuro affirming",
+      "page_count": 5,
+      "urls": [
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/healing-artistic-and-autistic-burnout-a-neuro-affirming-guide-to-reclaiming",
+        "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+        "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "neurodivergent affirming",
+      "page_count": 4,
+      "urls": [
+        "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+        "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy",
+        "https://www.therapywithlaury.com/faq",
+        "https://www.therapywithlaury.com/working-with-me"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "online in california",
+      "page_count": 4,
+      "urls": [
+        "https://www.therapywithlaury.com/adhd-therapy",
+        "https://www.therapywithlaury.com/burnout-therapy",
+        "https://www.therapywithlaury.com/expressive-arts-therapy",
+        "https://www.therapywithlaury.com/teen-therapy"
+      ],
+      "matched_in": [
+        "title"
+      ]
+    },
+    {
+      "phrase": "therapy for neurodivergent",
+      "page_count": 4,
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/burnout-therapy",
+        "https://www.therapywithlaury.com/expressive-arts-therapy",
+        "https://www.therapywithlaury.com/teen-therapy"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "late diagnosed",
+      "page_count": 3,
+      "urls": [
+        "https://www.therapywithlaury.com/autism-therapy",
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults",
+        "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "neurodivergent affirming therapy",
+      "page_count": 3,
+      "urls": [
+        "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy",
+        "https://www.therapywithlaury.com/faq",
+        "https://www.therapywithlaury.com/working-with-me"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "affirming guide",
+      "page_count": 2,
+      "urls": [
+        "https://www.therapywithlaury.com/blog/healing-artistic-and-autistic-burnout-a-neuro-affirming-guide-to-reclaiming",
+        "https://www.therapywithlaury.com/blog/permission-to-leave-the-table-a-neurodivergent-and-queer-affirming-guide"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "affirming therapist",
+      "page_count": 2,
+      "urls": [
+        "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+        "https://www.therapywithlaury.com/blog/what-happens-in-a-first-session-with-a-neuro-affirming-therapist-online"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "audhd adults",
+      "page_count": 2,
+      "urls": [
+        "https://www.therapywithlaury.com/audhd-therapy",
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults"
+      ],
+      "matched_in": [
+        "h1"
+      ]
+    },
+    {
+      "phrase": "audhd therapist",
+      "page_count": 2,
+      "urls": [
+        "https://www.therapywithlaury.com/about",
+        "https://www.therapywithlaury.com/audhd-therapy"
+      ],
+      "matched_in": [
+        "title"
+      ]
+    },
+    {
+      "phrase": "diagnosed audhd",
+      "page_count": 2,
+      "urls": [
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults",
+        "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "late diagnosed audhd",
+      "page_count": 2,
+      "urls": [
+        "https://www.therapywithlaury.com/blog/how-to-unmask-safely-audhd-adults",
+        "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "neuro affirming therapy",
+      "page_count": 2,
+      "urls": [
+        "https://www.therapywithlaury.com/blog/do-i-need-an-official-diagnosis-for-neuro-affirming-therapy",
+        "https://www.therapywithlaury.com/blog/topic/neuro-affirming-therapy"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "neurodivergent burnout",
+      "page_count": 2,
+      "urls": [
+        "https://www.therapywithlaury.com/blog/neurodivergent-burnout-vs-depression",
+        "https://www.therapywithlaury.com/burnout-therapy"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    },
+    {
+      "phrase": "online in ca",
+      "page_count": 2,
+      "urls": [
+        "https://www.therapywithlaury.com/",
+        "https://www.therapywithlaury.com/autism-therapy"
+      ],
+      "matched_in": [
+        "title"
+      ]
+    },
+    {
+      "phrase": "talk therapy",
+      "page_count": 2,
+      "urls": [
+        "https://www.therapywithlaury.com/blog/topic/talk-therapy-cbt",
+        "https://www.therapywithlaury.com/blog/why-didnt-traditional-talk-therapy-or-cbt-work-for-my-adhd-or-autism-and-what-actually-helps"
+      ],
+      "matched_in": [
+        "h1",
+        "title"
+      ]
+    }
+  ]
+}

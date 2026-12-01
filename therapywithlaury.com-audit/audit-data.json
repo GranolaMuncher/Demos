@@ -1,0 +1,469 @@
+{
+ "meta": {
+  "domain": "therapywithlaury.com",
+  "url": "https://www.therapywithlaury.com/",
+  "audit_date": "2026-12-01",
+  "pages_crawled": 41,
+  "html_pages": 41,
+  "sitemap_urls": 30,
+  "data_sources": [
+   "crawl_site.py",
+   "render_page.py",
+   "page_checks.py",
+   "content_quality.py",
+   "transport_check.py",
+   "agentic_check.py",
+   "Playwright lab timing",
+   "WebSearch"
+  ],
+  "unavailable": [
+   "PageSpeed Insights / CrUX (keyless quota rate-limited)",
+   "Google Search Console / GA4 (no credentials)",
+   "Moz / Bing backlink data (no keys)",
+   "Keyword volumes (no measured source)"
+  ]
+ },
+ "summary": {
+  "health_score": 86,
+  "business_type": "Local service (online-only private therapy practice, California, service-area)",
+  "top_findings": [
+   "Technically excellent: 41/41 pages 200, clean canonicals, sub-1s lab LCP, strong schema and llms.txt",
+   "The bottleneck is authority, not on-site SEO: the name query does not surface the site in web search (new site, blog started 2026-10)",
+   "8 thin blog topic archives (73-143 words)",
+   "6 blog titles of 94-141 characters will be truncated",
+   "Home link points to the apex host and redirects on every page"
+  ],
+  "quick_wins": [
+   "Point the home/logo link at https://www.therapywithlaury.com/",
+   "Shorten 6 long blog titles and 4 long descriptions (CSV in fixes/)",
+   "Add intros or noindex to the topic archives",
+   "Add recognizedBy to the credential schema",
+   "Fix the TherapyDen city slug and unify the name format on directories"
+  ]
+ },
+ "categories": [
+  {
+   "name": "Technical SEO",
+   "score": 92,
+   "weight": 22,
+   "what_works": [
+    "41/41 crawled pages return 200; 0 broken internal links, 0 orphans, 0 redirect chains between pages",
+    "Every page self-canonicalizes to https://www. host; sitemap index valid with 30 URLs, all crawled",
+    "Server-rendered static HTML (Astro): 952 words visible without JS",
+    "HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy all present"
+   ],
+   "findings": [
+    {
+     "title": "Site-wide logo/home link points to the apex host and 301-redirects",
+     "severity": "Medium",
+     "description": "The crawl shows https://therapywithlaury.com/ receiving 40 inlinks (every page) and redirecting 301 to https://www.therapywithlaury.com/. Every internal home link costs a redirect hop.",
+     "recommendation": "Change the header/footer home link href to https://www.therapywithlaury.com/ (or a relative '/').",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Re-crawl: apex URL no longer appears in top_linked_pages."
+    },
+    {
+     "title": "http://apex takes two hops to reach the canonical URL",
+     "severity": "Low",
+     "description": "curl: http://therapywithlaury.com/ -> 301 https://therapywithlaury.com/ -> 301 https://www.therapywithlaury.com/.",
+     "recommendation": "At the host/DNS layer, redirect http://therapywithlaury.com/* straight to https://www.therapywithlaury.com/*.",
+     "effort": "Low",
+     "surface": "Hosting/DNS",
+     "verify_check": "curl -I http://therapywithlaury.com/ returns a Location of https://www.therapywithlaury.com/."
+    },
+    {
+     "title": "CSP has no script-src/default-src, object-src or base-uri",
+     "severity": "Low",
+     "description": "transport_check: CSP present but scripts are unrestricted. This is a security hardening item, not a ranking factor.",
+     "recommendation": "Add default-src 'self'; object-src 'none'; base-uri 'self' and test the booking/contact embeds.",
+     "effort": "Medium",
+     "surface": "Hosting/DNS",
+     "verify_check": "transport_check.py reports no CSP issues."
+    },
+    {
+     "title": "HSTS lacks includeSubDomains",
+     "severity": "Low",
+     "description": "Strict-Transport-Security: max-age=31536000 only.",
+     "recommendation": "Add includeSubDomains once every subdomain serves HTTPS.",
+     "effort": "Low",
+     "surface": "Hosting/DNS",
+     "verify_check": "Response header includes includeSubDomains."
+    }
+   ]
+  },
+  {
+   "name": "Content Quality",
+   "score": 82,
+   "weight": 23,
+   "what_works": [
+    "Distinct first-person voice with lived-experience E-E-A-T (late-diagnosed AuDHD clinician)",
+    "content_quality.py homepage: overall 86, filler 0, AI-pattern 0",
+    "16 long-form posts (1,274-3,908 words) with BlogPosting schema, Person author, and dates",
+    "Clear YMYL safety signals: license number, supervisor named, 988 crisis line in llms.txt"
+   ],
+   "findings": [
+    {
+     "title": "8 blog topic archive pages are thin (73-143 words)",
+     "severity": "Medium",
+     "description": "/blog/topic/{burnout,depression,diagnosis,finding-a-therapist,masking,neuro-affirming-therapy,relationships,talk-therapy-cbt} are under 150 words, essentially link lists.",
+     "recommendation": "Add a 100-200 word intro to each topic page that links to the matching service page, or set them to noindex until they hold 3+ posts.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "Re-crawl: thin_pages_under_300w excludes topic pages, or they carry noindex."
+    },
+    {
+     "title": "Some blog descriptions read as academic or machine-written",
+     "severity": "Medium",
+     "description": "Four descriptions run 201-321 characters and open with 'A comprehensive clinical and theoretical exploration...' or 'A relatable, seasonal relationship piece...', which differs from the warm voice on the rest of the site.",
+     "recommendation": "Rewrite them in the site's first-person voice, at 140-160 characters (see fixes/04-titles-and-descriptions.csv).",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "desc_len is at most 165 on all pages."
+    },
+    {
+     "title": "Off-topic post dilutes topical focus",
+     "severity": "Low",
+     "description": "'Navigating Partner Conflict ... GTA VI' is a seasonal post with a 141-character title. It fits the relationships cluster but is the weakest match to the practice's search intent.",
+     "recommendation": "Keep it, but link it to the relationships topic and service pages. Avoid more pop-culture tie-ins until the core clusters rank.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Post links to /blog/topic/relationships and a service page."
+    },
+    {
+     "title": "Several high-value posts have only 2 inlinks",
+     "severity": "Medium",
+     "description": "/blog/depression-and-neurodivergence..., /blog/late-diagnosed-neurodivergence-boundaries..., and /blog/what-happens-in-a-first-session... each have 2 inlinks.",
+     "recommendation": "Link 'What happens in a first session' from /lets-talk, /faq and /working-with-me. Link the depression post from /burnout-therapy and the burnout-vs-depression post.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Each post has 6 or more inlinks in a re-crawl."
+    }
+   ]
+  },
+  {
+   "name": "On-Page SEO",
+   "score": 85,
+   "weight": 20,
+   "what_works": [
+    "No missing or duplicate titles, descriptions or H1s across 41 pages",
+    "Exactly one H1 per page and no heading level skips (homepage)",
+    "Homepage title (57) and description (146) are on target and include 'Autistic', 'ADHD' and 'Online in CA'",
+    "Open Graph complete on the homepage"
+   ],
+   "findings": [
+    {
+     "title": "Six blog titles exceed 90 characters and will be truncated",
+     "severity": "Medium",
+     "description": "Titles of 94-141 characters (e.g. the Thanksgiving, depression, GTA VI and artistic-burnout posts) include the full H1 plus '| Therapy with Laury'.",
+     "recommendation": "Shorten the <title> to 55-65 characters with the primary query first. Keep the long version as the H1.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "title_len is at most 65 on all posts."
+    },
+    {
+     "title": "Inconsistent title suffix",
+     "severity": "Low",
+     "description": "Posts use either '| Therapy with Laury' or '| Laury Monk'.",
+     "recommendation": "Pick one brand suffix (recommended: '| Laury Monk, AMFT' on posts, so the name gets search exposure) and use it everywhere.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "grep shows one suffix pattern."
+    }
+   ]
+  },
+  {
+   "name": "Schema / Structured Data",
+   "score": 85,
+   "weight": 10,
+   "what_works": [
+    "Valid @graph with linked Person (#laury), ProfessionalService+MedicalBusiness (#practice) and WebSite",
+    "Person carries hasCredential (AMFT #158568), knowsAbout, worksFor and 5 sameAs profiles",
+    "BlogPosting with author @id, datePublished and dateModified; FAQPage on service pages"
+   ],
+   "findings": [
+    {
+     "title": "Credential lacks recognizedBy (California BBS)",
+     "severity": "Low",
+     "description": "hasCredential has no recognizedBy, so machines cannot tie the license to its issuing board.",
+     "recommendation": "Add recognizedBy: {\"@type\":\"GovernmentOrganization\",\"name\":\"California Board of Behavioral Sciences\",\"url\":\"https://www.bbs.ca.gov/\"}.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Schema validator shows recognizedBy."
+    },
+    {
+     "title": "Practice entity uses a PO Box in Carmel; the TherapyDen profile slug says San Francisco",
+     "severity": "Medium",
+     "description": "The schema address is PO Box 1134, Carmel-by-the-Sea, while the TherapyDen sameAs URL is /laury-monk-san-fransisco-ca (also misspelled). Mixed location signals weaken entity consolidation.",
+     "recommendation": "Keep areaServed California and drop the PO Box from the business address (Google disallows PO boxes for GBP), or make sure all directories use the same city. Fix the TherapyDen city.",
+     "effort": "Low",
+     "surface": "Off-Site Accounts",
+     "verify_check": "Off-site profiles list the same city and the schema address matches it."
+    },
+    {
+     "title": "FAQPage markup will not earn rich results",
+     "severity": "Info",
+     "description": "Google limits FAQ rich results to authoritative government and health sites. The markup is harmless and still useful to AI parsers.",
+     "recommendation": "No action needed; do not expect SERP FAQ dropdowns.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "n/a"
+    }
+   ]
+  },
+  {
+   "name": "Performance (CWV)",
+   "score": 95,
+   "weight": 10,
+   "what_works": [
+    "Lab (local Chromium, Pixel 7 emulation): homepage LCP 912 ms, FCP 456 ms, CLS 0, 15 requests, 488 KB",
+    "Blog post on mobile: LCP 620 ms, CLS 0, 7 requests, 204 KB",
+    "Responsive WebP srcsets with explicit dimensions; only 2 scripts"
+   ],
+   "findings": [
+    {
+     "title": "No field (CrUX) data collected",
+     "severity": "Info",
+     "description": "PSI keyless quota was rate-limited and no Google API key is configured. Lab-only numbers come from a fast datacenter connection.",
+     "recommendation": "Add a Google API key and re-run pagespeed_check.py for CrUX field data. Low-traffic sites may have none.",
+     "effort": "Low",
+     "surface": "Off-Site Accounts",
+     "verify_check": "pagespeed_check.py returns field_metrics."
+    }
+   ]
+  },
+  {
+   "name": "AI Search Readiness",
+   "score": 78,
+   "weight": 10,
+   "what_works": [
+    "llms.txt present and excellent: credentials, supervisor, audience, format, fees, crisis line, key pages",
+    "robots.txt allows all agents; content server-rendered",
+    "Concise Q&A answers in FAQPage blocks are easy to cite"
+   ],
+   "findings": [
+    {
+     "title": "Entity not yet grounded in web search",
+     "severity": "High",
+     "description": "A web search for 'Laury Monk AMFT therapist' (2026-12-01) returned no result for Laury or her site; results were other Monks and Lauras. Searches for 'AuDHD therapist online California' and the late-diagnosed autism query did not surface the site. The blog dates from 2026-10, so the site is very new and assistants will not recommend it yet.",
+     "recommendation": "Build off-site corroboration: complete the Psychology Today, TherapyDen and Neurodivergent Practitioners profiles with the same name format ('Laury Monk, AMFT') linking to the site; get listed on mindfulcenter.org with a link; claim a Google Business Profile (service-area, no address shown); seek 2-3 guest posts or podcast spots in neurodivergent communities.",
+     "effort": "High",
+     "surface": "Off-Site Accounts",
+     "verify_check": "Re-run the 3 queries in 30 days; site or profile appears for the name query."
+    },
+    {
+     "title": "Name variants are inconsistent",
+     "severity": "Low",
+     "description": "'Laury Monk', 'Lauren Monk' (schema alternateName) and 'Lauren (Laury) Monk, MA, AMFT' (llms.txt) all appear.",
+     "recommendation": "Keep alternateName, but use one display format on every directory.",
+     "effort": "Low",
+     "surface": "Off-Site Accounts",
+     "verify_check": "All profiles show 'Laury Monk, AMFT'."
+    }
+   ]
+  },
+  {
+   "name": "Images",
+   "score": 88,
+   "weight": 5,
+   "what_works": [
+    "Modern WebP with srcset/sizes and lazy loading below the fold",
+    "Meaningful photos carry descriptive alt text (e.g. headshot, painting detail)"
+   ],
+   "findings": [
+    {
+     "title": "11 of 20 homepage images use empty alt",
+     "severity": "Low",
+     "description": "page_checks: missing_alt 0, empty_alt 11. These are mostly decorative painting textures, where empty alt is correct. The 3 blog card thumbnails on post templates are also empty-alt.",
+     "recommendation": "Leave decorative alt empty. Give blog card thumbnails alt text equal to the post title, or mark them aria-hidden if the title is already the link text.",
+     "effort": "Low",
+     "surface": "Codebase/CMS",
+     "verify_check": "Only decorative images have alt=\"\"."
+    }
+   ]
+  }
+ ],
+ "keyword_opportunities": {
+  "data_source": "WebSearch",
+  "note": "On-site n-gram discovery plus manual SERP checks; volumes are unmeasured.",
+  "items": [
+   {
+    "keyword": "audhd therapist california",
+    "intent": "commercial",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "target_url": "/audhd-therapy",
+    "note": "SERP is dominated by Psychology Today and Grow Therapy profiles, so the directory profile is the fastest route"
+   },
+   {
+    "keyword": "late diagnosed autism therapist online california",
+    "intent": "commercial",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "target_url": "/autism-therapy",
+    "note": "Same directory-heavy SERP"
+   },
+   {
+    "keyword": "neurodivergent burnout vs depression",
+    "intent": "informational",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "target_url": "/blog/neurodivergent-burnout-vs-depression",
+    "note": "Informational queries are more winnable for a new domain"
+   },
+   {
+    "keyword": "questions to ask a neurodivergent affirming therapist",
+    "intent": "informational",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "target_url": "/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+    "note": ""
+   },
+   {
+    "keyword": "laury monk therapist",
+    "intent": "navigational",
+    "search_volume": null,
+    "difficulty_score": null,
+    "current_position": null,
+    "target_url": "/",
+    "note": "Not surfacing in the 2026-12-01 web search check"
+   }
+  ]
+ },
+ "competitor_comparison": {
+  "selection_method": "Recurring names in SERPs for 'AuDHD therapist online California'",
+  "competitors": [
+   "Psychology Today directory",
+   "Grow Therapy directory",
+   "Lauren Florio, LMFT (PT profile)",
+   "Nik Castle, AMFT"
+  ],
+  "dimensions": [
+   "Directory profiles outrank individual practice sites for commercial queries"
+  ]
+ },
+ "ai_readiness": {
+  "summary": "Strong on-site readiness; weak off-site grounding.",
+  "score": 78,
+  "citability_score": 80,
+  "agentic_fraction": "not measured (PSI unavailable)",
+  "llms_txt": "present, high quality",
+  "crawlers": {
+   "*": "allowed"
+  }
+ },
+ "assistant_visibility": {
+  "tested_date": "2026-12-01",
+  "recheck_date": "2026-12-31",
+  "method": "Search & Entity Grounding Check (WebSearch Proxy)",
+  "disclaimer": "Web search results proxy for what assistants can retrieve; they are not live assistant answers.",
+  "queries": [
+   {
+    "query": "Laury Monk AMFT therapist",
+    "result": "not found"
+   },
+   {
+    "query": "AuDHD therapist online California",
+    "result": "not found"
+   },
+   {
+    "query": "neurodivergent affirming therapist late diagnosed autism adults California online",
+    "result": "not found"
+   }
+  ]
+ },
+ "offsite_entity": {
+  "canonical_name": "Laury Monk, AMFT",
+  "alternate_names": [
+   "Lauren Monk",
+   "Lauren (Laury) Monk, MA, AMFT"
+  ],
+  "profiles": [
+   "psychologytoday.com/profile/1690519",
+   "therapyden.com (slug: san-fransisco-ca)",
+   "neurodivergentpractitioners.org",
+   "mindfulcenter.org",
+   "instagram.com/healingwithlaury"
+  ],
+  "fact_contradictions": [
+   "Location: PO Box Carmel-by-the-Sea (schema) vs San Francisco (TherapyDen slug, misspelled)"
+  ]
+ },
+ "fix_kit": {
+  "fixes_dir": "fixes/",
+  "unconfirmed_facts": [
+   "Whether the practice should show any city at all",
+   "Whether Laury wants a Google Business Profile"
+  ],
+  "files": [
+   "fixes/01-person-schema-patch.jsonld",
+   "fixes/04-titles-and-descriptions.csv",
+   "fixes/05-copy-and-offsite.md",
+   "fixes/README.md"
+  ]
+ },
+ "limitations": [
+  "No CrUX/PSI field data (rate-limited, no API key)",
+  "No GSC/GA4 data, so actual rankings and traffic are unknown",
+  "No backlink metrics beyond the tier-0 check",
+  "Keyword volumes unmeasured",
+  "Screenshots rendered without Chromium sandbox (container runs as root)",
+  "Ran inline (no parallel sub-agents)"
+ ],
+ "recheck": {
+  "target_date": "2026-12-31",
+  "checks": [
+   "Name query in web search",
+   "Re-crawl for thin pages, title lengths and apex inlinks",
+   "PSI/CrUX once an API key is configured"
+  ]
+ },
+ "action_plan": {
+  "phases": [
+   {
+    "name": "Phase 1: Critical Fixes",
+    "timeframe": "Week 1",
+    "items": [
+     "Home link to www (apex redirect)",
+     "Shorten 6 titles and 4 descriptions"
+    ]
+   },
+   {
+    "name": "Phase 2: High-Impact Improvements",
+    "timeframe": "Weeks 2-3",
+    "items": [
+     "Topic archive intros or noindex",
+     "Internal links to under-linked posts",
+     "Credential recognizedBy and address cleanup"
+    ]
+   },
+   {
+    "name": "Phase 3: Content & Authority",
+    "timeframe": "Month 2",
+    "items": [
+     "Directory profile consistency and links",
+     "Google Business Profile (service-area)",
+     "Guest posts and podcasts in ND communities",
+     "Verify the site in Google Search Console and submit the sitemap"
+    ]
+   },
+   {
+    "name": "Phase 4: Monitoring & Iteration",
+    "timeframe": "Ongoing",
+    "items": [
+     "30-day grounding recheck",
+     "Monthly GSC query review",
+     "drift baseline"
+    ]
+   }
+  ]
+ },
+ "artifacts": {
+  "findings_dir": "findings/",
+  "screenshots_dir": "screenshots/",
+  "fixes_dir": "fixes/"
+ }
+}

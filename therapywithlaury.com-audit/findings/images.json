@@ -1,0 +1,20 @@
+{
+ "name": "Images",
+ "score": 88,
+ "weight": 5,
+ "what_works": [
+  "Modern WebP with srcset/sizes and lazy loading below the fold",
+  "Meaningful photos carry descriptive alt text (e.g. headshot, painting detail)"
+ ],
+ "findings": [
+  {
+   "title": "11 of 20 homepage images use empty alt",
+   "severity": "Low",
+   "description": "page_checks: missing_alt 0, empty_alt 11. These are mostly decorative painting textures, where empty alt is correct. The 3 blog card thumbnails on post templates are also empty-alt.",
+   "recommendation": "Leave decorative alt empty. Give blog card thumbnails alt text equal to the post title, or mark them aria-hidden if the title is already the link text.",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Only decorative images have alt=\"\"."
+  }
+ ]
+}

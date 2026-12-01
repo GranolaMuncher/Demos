@@ -1,0 +1,13 @@
+{
+  "_note": "Merge into the existing Person (#laury) node's hasCredential. Verified: AMFT #158568 issued by the California BBS (stated in the site's llms.txt).",
+  "hasCredential": {
+    "@type": "EducationalOccupationalCredential",
+    "credentialCategory": "license",
+    "name": "Registered Associate Marriage and Family Therapist (AMFT #158568)",
+    "recognizedBy": {
+      "@type": "GovernmentOrganization",
+      "name": "California Board of Behavioral Sciences",
+      "url": "https://www.bbs.ca.gov/"
+    }
+  }
+}

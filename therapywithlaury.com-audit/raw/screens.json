@@ -1,0 +1,74 @@
+Capturing desktop screenshot...
+claude-seo warning: running as root, where Chromium's sandbox cannot start, so the page is rendered without it: a browser exploit would run as root.
+Run as a regular user to get the sandbox, or set CLAUDE_SEO_CHROMIUM_REQUIRE_SANDBOX=1 to fail instead of rendering unsandboxed.
+  [OK] Saved to /home/user/Demos/therapywithlaury.com-audit/screenshots/www_therapywithlaury_com_desktop.png
+  --hide-overlays: 0 floating element(s) hidden, this is not what a visitor sees
+Capturing laptop screenshot...
+  [OK] Saved to /home/user/Demos/therapywithlaury.com-audit/screenshots/www_therapywithlaury_com_laptop.png
+  --hide-overlays: 0 floating element(s) hidden, this is not what a visitor sees
+Capturing tablet screenshot...
+  [OK] Saved to /home/user/Demos/therapywithlaury.com-audit/screenshots/www_therapywithlaury_com_tablet.png
+  --hide-overlays: 0 floating element(s) hidden, this is not what a visitor sees
+Capturing mobile screenshot...
+  [OK] Saved to /home/user/Demos/therapywithlaury.com-audit/screenshots/www_therapywithlaury_com_mobile.png
+  --hide-overlays: 0 floating element(s) hidden, this is not what a visitor sees
+{
+  "captures": [
+    {
+      "url": "https://www.therapywithlaury.com/",
+      "output": "/home/user/Demos/therapywithlaury.com-audit/screenshots/www_therapywithlaury_com_desktop.png",
+      "viewport": "desktop",
+      "success": true,
+      "sandbox": false,
+      "error": null,
+      "full_page": false,
+      "scroll_through": null,
+      "scroll_timed_out": false,
+      "settle": null,
+      "hide_overlays": true,
+      "overlays_hidden": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/",
+      "output": "/home/user/Demos/therapywithlaury.com-audit/screenshots/www_therapywithlaury_com_laptop.png",
+      "viewport": "laptop",
+      "success": true,
+      "sandbox": false,
+      "error": null,
+      "full_page": false,
+      "scroll_through": null,
+      "scroll_timed_out": false,
+      "settle": null,
+      "hide_overlays": true,
+      "overlays_hidden": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/",
+      "output": "/home/user/Demos/therapywithlaury.com-audit/screenshots/www_therapywithlaury_com_tablet.png",
+      "viewport": "tablet",
+      "success": true,
+      "sandbox": false,
+      "error": null,
+      "full_page": false,
+      "scroll_through": null,
+      "scroll_timed_out": false,
+      "settle": null,
+      "hide_overlays": true,
+      "overlays_hidden": 0
+    },
+    {
+      "url": "https://www.therapywithlaury.com/",
+      "output": "/home/user/Demos/therapywithlaury.com-audit/screenshots/www_therapywithlaury_com_mobile.png",
+      "viewport": "mobile",
+      "success": true,
+      "sandbox": false,
+      "error": null,
+      "full_page": false,
+      "scroll_through": null,
+      "scroll_timed_out": false,
+      "settle": null,
+      "hide_overlays": true,
+      "overlays_hidden": 0
+    }
+  ]
+}

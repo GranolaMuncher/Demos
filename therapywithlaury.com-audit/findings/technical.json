@@ -1,0 +1,49 @@
+{
+ "name": "Technical SEO",
+ "score": 92,
+ "weight": 22,
+ "what_works": [
+  "41/41 crawled pages return 200; 0 broken internal links, 0 orphans, 0 redirect chains between pages",
+  "Every page self-canonicalizes to https://www. host; sitemap index valid with 30 URLs, all crawled",
+  "Server-rendered static HTML (Astro): 952 words visible without JS",
+  "HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy all present"
+ ],
+ "findings": [
+  {
+   "title": "Site-wide logo/home link points to the apex host and 301-redirects",
+   "severity": "Medium",
+   "description": "The crawl shows https://therapywithlaury.com/ receiving 40 inlinks (every page) and redirecting 301 to https://www.therapywithlaury.com/. Every internal home link costs a redirect hop.",
+   "recommendation": "Change the header/footer home link href to https://www.therapywithlaury.com/ (or a relative '/').",
+   "effort": "Low",
+   "surface": "Codebase/CMS",
+   "verify_check": "Re-crawl: apex URL no longer appears in top_linked_pages."
+  },
+  {
+   "title": "http://apex takes two hops to reach the canonical URL",
+   "severity": "Low",
+   "description": "curl: http://therapywithlaury.com/ -> 301 https://therapywithlaury.com/ -> 301 https://www.therapywithlaury.com/.",
+   "recommendation": "At the host/DNS layer, redirect http://therapywithlaury.com/* straight to https://www.therapywithlaury.com/*.",
+   "effort": "Low",
+   "surface": "Hosting/DNS",
+   "verify_check": "curl -I http://therapywithlaury.com/ returns a Location of https://www.therapywithlaury.com/."
+  },
+  {
+   "title": "CSP has no script-src/default-src, object-src or base-uri",
+   "severity": "Low",
+   "description": "transport_check: CSP present but scripts are unrestricted. This is a security hardening item, not a ranking factor.",
+   "recommendation": "Add default-src 'self'; object-src 'none'; base-uri 'self' and test the booking/contact embeds.",
+   "effort": "Medium",
+   "surface": "Hosting/DNS",
+   "verify_check": "transport_check.py reports no CSP issues."
+  },
+  {
+   "title": "HSTS lacks includeSubDomains",
+   "severity": "Low",
+   "description": "Strict-Transport-Security: max-age=31536000 only.",
+   "recommendation": "Add includeSubDomains once every subdomain serves HTTPS.",
+   "effort": "Low",
+   "surface": "Hosting/DNS",
+   "verify_check": "Response header includes includeSubDomains."
+  }
+ ]
+}
