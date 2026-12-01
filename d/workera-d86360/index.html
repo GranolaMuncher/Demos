@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>AI Fluency Program Readout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f8;--panel:#fff;--ink:#14142b;--mute:#5a5a72;--edge:#e0e0ea;--acc:#5b3fd6;--accbg:#eeeafd;--l1:#f3d4cf;--l2:#f8e7c3;--l3:#d6ecd9;--l4:#a9dbb4;--good:#177a45;--goodbg:#e2f3e9;--bad:#b42318;--badbg:#fbe5e2;--warn:#8a5a00;--warnbg:#fdf2d6;--grid:#ececf2}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0f17;--panel:#181824;--ink:#ececf4;--mute:#a2a2ba;--edge:#2a2a3a;--acc:#b1a2ff;--accbg:#262143;--l1:#4a2622;--l2:#4a3a18;--l3:#1f3d27;--l4:#2c5a37;--good:#6fd49a;--goodbg:#15301f;--bad:#ff8f84;--badbg:#3a1a18;--warn:#f2c060;--warnbg:#382b11;--grid:#22222f}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sora",system-ui,sans-serif;margin:0;line-height:1.1;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800;text-wrap:balance}
+h2{font-size:21px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.lede{color:var(--mute);margin-top:12px;max-width:72ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+.tabs button{font:600 14px "Inter",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+button{font:600 14px "Inter",sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button[aria-pressed=true]{background:var(--accbg);border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+.panel{display:none;margin-top:16px}.panel.on{display:block}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpis div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px}
+.kpis b{display:block;font:800 26px/1.05 "Sora",sans-serif;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--mute)}
+.kpis em{font-style:normal;font-size:13px;font-weight:600}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.brief div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--edge);font-size:15px}
+.brief b{color:var(--acc)}
+.cohorts div.c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--edge);font-size:14.5px}
+.cohorts small{grid-column:1/-1;color:var(--mute);font-size:13.5px}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.p-good{background:var(--goodbg);color:var(--good)}.p-bad{background:var(--badbg);color:var(--bad)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-acc{background:var(--accbg);color:var(--acc)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--edge);vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.heat td.h{text-align:center;font-weight:600;font-variant-numeric:tabular-nums;border-radius:4px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.funnel div.f{display:grid;grid-template-columns:120px minmax(0,1fr) 70px;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.funnel .bar{height:18px;border-radius:4px;background:var(--acc)}
+.rec{border:1px solid var(--edge);border-radius:10px;padding:12px;margin-bottom:10px}
+.rec .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.rec p{font-size:14.5px;margin-top:6px}
+.rec .ev{font-size:13px;color:var(--mute);margin-top:6px}
+.dec{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.memo{font-size:15px;line-height:1.6}
+.memo h3{margin:12px 0 4px}
+.memo ul{margin:4px 0;padding-left:20px}
+.flow div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--edge);font-size:14.5px}
+.flow i{font-style:normal;font-weight:800;color:var(--acc)}
+.log{font:12.5px/1.55 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--edge);border-radius:8px;padding:10px 12px;white-space:pre-wrap;margin-top:10px;min-height:120px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:960px){.grid2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.brief div{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<header class="band"><div class="wrap">
+  <h1>From "are our people AI-ready?" to a decision the sponsor can act on</h1>
+  <p class="lede">A working sketch of how I'd run an AI fluency program as a Skills Strategist at Workera, for a fictional Fortune 500 insurer: define success before launch, read what people can actually demonstrate by role, turn the gaps into recommendations the sponsor can approve, and build the renewal and expansion case from the evidence. Plus the AI-assisted workflow I'd build for the team.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-p="design">1. Program design</button>
+    <button role="tab" aria-selected="false" data-p="results">2. Skills &amp; adoption</button>
+    <button role="tab" aria-selected="false" data-p="readout">3. Executive readout</button>
+    <button role="tab" aria-selected="false" data-p="flow">4. AI-assisted workflow</button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="panel on" id="design" role="tabpanel">
+    <div class="grid2">
+      <div class="box brief">
+        <h2 style="margin-bottom:6px">Program brief: AI fluency, phase 1</h2>
+        <div><b>Sponsor</b><span>Chief Operating Officer; program owner is the VP of Talent Development</span></div>
+        <div><b>Decision it informs</b><span>Where to spend next year's $4M AI training budget, and which teams are ready to roll out AI tools in claims and underwriting</span></div>
+        <div><b>Start with</b><span>4 roles, 2,400 people: claims adjusters, underwriters, customer service leads, and people managers</span></div>
+        <div><b>What people must show</b><span>Using AI safely with customer data, writing and checking prompts, judging AI output for errors, and redesigning one task in their own workflow</span></div>
+        <div><b>Success at 90 days</b><span>75% of invited people assessed; a skills baseline by role; 3 training changes the sponsor approves; a go/no-go on the claims AI rollout</span></div>
+        <div><b>Fits how they work</b><span>Assessments launched from their learning system with single sign-on; results feed the HR system's skills profile; managers get a team view, not individual scores</span></div>
+        <div><b>Custom work</b><span>One scenario set for claims (fraud flags in AI summaries) because nothing off the shelf tests it; everything else uses existing assessments</span></div>
+      </div>
+      <div class="box cohorts">
+        <h2 style="margin-bottom:6px">Rollout plan</h2>
+        <div class="c"><b>Weeks 1–2 · Discovery</b><span class="pill p-good">Done</span><small>Sponsor interview, role selection, data and privacy review with HR and Legal, success measures signed off</small></div>
+        <div class="c"><b>Weeks 3–4 · Pilot cohort</b><span class="pill p-good">Done</span><small>150 claims adjusters in one region; checked completion time, scoring and manager reports</small></div>
+        <div class="c"><b>Weeks 5–10 · Full launch</b><span class="pill p-warn">In progress</span><small>All 4 roles; weekly adoption review with Customer Operations and the customer's program owner</small></div>
+        <div class="c"><b>Week 12 · Executive readout</b><span class="pill p-acc">Scheduled</span><small>Baseline, gaps, recommendations and the expansion proposal to the COO</small></div>
+        <p class="note">Tradeoff made early: the custom claims scenarios slipped two weeks, so the pilot ran on standard assessments first rather than delaying launch.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="results" role="tabpanel">
+    <div class="kpis" id="resK"></div>
+    <div class="grid2">
+      <div class="box tablewrap heat">
+        <div class="boxhead"><h2>Share of people at "proficient" or above</h2><div class="seg" id="view"></div></div>
+        <table style="min-width:520px"><thead id="hHead"></thead><tbody id="hBody"></tbody></table>
+        <div class="legend"><span style="--c:var(--l1)">Under 30%</span><span style="--c:var(--l2)">30–49%</span><span style="--c:var(--l3)">50–69%</span><span style="--c:var(--l4)">70%+</span></div>
+      </div>
+      <div class="box funnel">
+        <div class="boxhead"><h2>Adoption by role</h2><span class="note" style="margin:0">Invited → started → completed</span></div>
+        <div id="adopt"></div>
+        <p class="note" id="adoptNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="readout" role="tabpanel">
+    <div class="grid2">
+      <div>
+        <h2 style="margin-bottom:10px">Recommendations for the sponsor</h2>
+        <div id="recs"></div>
+      </div>
+      <div class="box memo" id="memo"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="flow" role="tabpanel">
+    <div class="grid2">
+      <div class="box flow">
+        <h2 style="margin-bottom:6px">Readout drafting workflow</h2>
+        <p class="note" style="margin:0 0 6px">The prep for every executive readout follows the same steps. This is the automation I'd build for the Skills Strategy team.</p>
+        <div><i>1</i><span><b>Pull the data:</b> skills results by role and skill, adoption by cohort, and the success measures from the program brief.</span></div>
+        <div><i>2</i><span><b>Check it first:</b> cohorts under 30 people are hidden, any result that moved more than 15 points since last month is flagged, and managers' team views never show individual scores.</span></div>
+        <div><i>3</i><span><b>Draft the readout:</b> an AI model writes the summary, gaps and recommendations, and must cite the number behind every claim.</span></div>
+        <div><i>4</i><span><b>Strategist review:</b> the strategist edits the draft, owns every recommendation and marks which ones go to the sponsor.</span></div>
+        <div><i>5</i><span><b>Share:</b> deck and one-page summary for the sponsor; a renewal and expansion note for the Account Manager.</span></div>
+        <p class="note">Cuts readout prep from about two days to a few hours, so strategists spend the time on the conversation with the sponsor instead of the slides.</p>
+      </div>
+      <div class="box">
+        <div class="boxhead"><h2>Run it on this program</h2><button class="pri" id="runFlow">Draft the readout</button></div>
+        <div class="log" id="log">Press "Draft the readout" to run the checks and draft on this program's data.</div>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">Sample data only: the customer, roles, skills, numbers and budget are made up to show the approach. None of it is Workera or customer data.</p>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Workera's Skills Strategy team. Not affiliated with Workera. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const SK=["Safe use of data","Prompting","Judging AI output","Workflow redesign"];
+const ROLES=[
+  {r:"Claims adjusters",n:900,inv:900,st:760,cp:690,s:[71,48,34,22],prev:[52,31,22,12]},
+  {r:"Underwriters",n:620,inv:620,st:540,cp:505,s:[78,62,51,30],prev:[60,44,38,18]},
+  {r:"Customer service leads",n:430,inv:430,st:300,cp:240,s:[64,57,41,26],prev:[50,40,30,15]},
+  {r:"People managers",n:450,inv:450,st:250,cp:180,s:[59,38,29,33],prev:[45,25,20,21]}
+];
+let view="now";
+const col=v=>v>=70?"var(--l4)":v>=50?"var(--l3)":v>=30?"var(--l2)":"var(--l1)";
+function results(){
+  $("view").innerHTML=[["now","After training"],["prev","Baseline"]].map(v=>'<button aria-pressed="'+(v[0]===view)+'" data-v="'+v[0]+'">'+v[1]+'</button>').join("");
+  $("hHead").innerHTML='<tr><th>Role</th>'+SK.map(s=>'<th class="n" style="text-align:center">'+s+'</th>').join("")+'</tr>';
+  $("hBody").innerHTML=ROLES.map(r=>{const d=view==="now"?r.s:r.prev;return '<tr><td><b>'+r.r+'</b><br><span class="note" style="margin:0">'+r.cp+' assessed</span></td>'+d.map(v=>'<td class="h" style="background:'+col(v)+'">'+v+'%</td>').join("")+'</tr>'}).join("");
+  const inv=ROLES.reduce((a,r)=>a+r.inv,0),cp=ROLES.reduce((a,r)=>a+r.cp,0);
+  const avg=(k)=>Math.round(ROLES.reduce((a,r)=>a+r[k].reduce((x,y)=>x+y,0)/4*r.cp,0)/cp);
+  $("resK").innerHTML=[["People assessed",cp.toLocaleString("en-US")+" of "+inv.toLocaleString("en-US"),'<em class="'+(cp/inv>=0.75?"pos":"neg")+'">'+Math.round(cp/inv*100)+'% (goal 75%)</em>'],["Proficient, average across skills",avg("s")+"%",'<em class="pos">+'+(avg("s")-avg("prev"))+' pts since baseline</em>'],["Weakest skill",'Workflow redesign','<em class="neg">26% proficient</em>'],["Lowest adoption",'People managers','<em class="neg">40% completed</em>']].map(k=>'<div><b>'+k[1]+'</b><span>'+k[0]+'</span><br>'+k[2]+'</div>').join("");
+  $("adopt").innerHTML=ROLES.map(r=>'<div class="f"><span><b>'+r.r.replace("Customer service leads","Service leads")+'</b></span><span><span class="bar" style="display:block;width:'+r.cp/r.inv*100+'%"></span></span><b style="text-align:right">'+Math.round(r.cp/r.inv*100)+'%</b></div>').join("");
+  $("adoptNote").innerHTML="People managers started late and finish least (40%). They also set the example for their teams, so this is the adoption gap to fix first: a 20-minute manager track and a nudge from the COO.";
+}
+$("view").addEventListener("click",e=>{const b=e.target.closest("button");if(b){view=b.dataset.v;results()}});
+results();
+
+const RECS=[
+  {t:"Shift training from prompting to judging AI output",k:"Change training",p:"Prompting improved by 17 points on average; judging AI output improved by 11 and is still under 50% for three of four roles. Claims adjusters, who will review AI claim summaries, sit at 34%.",ev:"Evidence: skills results by role, baseline vs now",val:"Moves about $600K of the $4M budget from generic prompting courses to output-review practice"},
+  {t:"Hold the claims AI rollout one quarter",k:"Decision",p:"The rollout assumes adjusters can catch errors in AI summaries. At 34% proficient in judging output, and 22% in workflow redesign, rolling out now risks missed fraud flags.",ev:"Evidence: custom claims scenarios, 690 adjusters",val:"Go/no-go set for next quarter against a 60% bar"},
+  {t:"Fix the manager adoption gap",k:"Adoption",p:"Only 40% of people managers have finished. Teams whose manager finished complete at 1.4x the rate of teams whose manager didn't.",ev:"Evidence: completion by manager status",val:"20-minute manager track plus a COO message; target 75% in 6 weeks"},
+  {t:"Expand to IT and finance (1,800 people)",k:"Expansion",p:"Underwriters, the most data-heavy role, improved fastest. IT and finance have similar work and are next on the COO's AI roadmap.",ev:"Evidence: underwriter results; sponsor's roadmap",val:"Phase 2 scope for the Account Manager's renewal proposal"}
+];
+const dec=RECS.map(()=>null);
+function readout(){
+  $("recs").innerHTML=RECS.map((r,i)=>'<div class="rec"><div class="top"><b>'+r.t+'</b><span class="pill p-acc">'+r.k+'</span></div><p>'+r.p+'</p><p class="ev">'+r.ev+' · '+r.val+'</p><div class="dec">'+["Approve","Revise","Decline"].map(d=>'<button data-i="'+i+'" data-d="'+d+'" aria-pressed="'+(dec[i]===d)+'">'+d+'</button>').join("")+'</div></div>').join("");
+  const ap=RECS.filter((r,i)=>dec[i]==="Approve"),exp=dec[3]==="Approve";
+  $("memo").innerHTML='<h2>Executive readout, week 12</h2><p class="note" style="margin:4px 0 0">For the COO and VP of Talent Development</p>'+
+    '<h3>What we learned</h3><ul><li>2,400 people across 4 roles; 67% assessed so far (goal 75%).</li><li>Safe data use is the strongest skill in every role. Judging AI output and redesigning work are the gaps.</li><li>Manager completion is the biggest predictor of team completion.</li></ul>'+
+    '<h3>Decisions</h3>'+(ap.length?'<ul>'+ap.map(r=>'<li>'+r.t+'</li>').join("")+'</ul>':'<p class="note" style="margin:0">Approve recommendations on the left to build the decision list.</p>')+
+    '<h3>For the renewal</h3><p>'+(exp?'Phase 2 adds IT and finance (1,800 people) with the same success measures. The Account Manager takes the scope and the evidence into the renewal conversation.':'The value case: a measured baseline, three training changes and a rollout decision made on evidence. Expansion to IT and finance is ready to propose once the sponsor approves it.')+'</p>';
+}
+$("recs").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b){dec[+b.dataset.i]=b.dataset.d;readout()}});
+readout();
+
+$("runFlow").addEventListener("click",()=>{
+  const lines=["pull: 4 roles, 1,615 completed assessments, 4 skills, baseline + current","check: 0 cohorts under 30 people (none hidden)","check: 'People managers · Workflow redesign' moved +12 pts (under the 15-pt flag)","check: 'Underwriters · Judging AI output' moved +13 pts (under the 15-pt flag)","check: manager views aggregated to teams of 8+; no individual scores exposed ✓","draft: summary, 3 gaps, 4 recommendations; every claim linked to a table cell","draft: 1 claim removed: 'adjusters are ready for rollout' had no supporting number","ready for strategist review: deck (9 slides) + one-page summary + AM renewal note"];
+  $("log").textContent="";let i=0;const step=()=>{if(i<lines.length){$("log").textContent+=lines[i++]+"\n";setTimeout(step,320)}};step();
+});
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}));
+}
+</script>
+</body>
+</html>
