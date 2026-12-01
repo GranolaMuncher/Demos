@@ -1,4 +1,4 @@
-# AI Search Readiness (78/100)
+# AI Search Readiness (82/100)
 
 ## What works
 - llms.txt present and excellent: credentials, supervisor, audience, format, fees, crisis line, key pages
@@ -6,5 +6,5 @@
 - Concise Q&A answers in FAQPage blocks are easy to cite
 
 ## Findings
-- **[High] Entity not yet grounded in web search**: A web search for 'Laury Monk AMFT therapist' (2026-12-01) returned no result for Laury or her site; results were other Monks and Lauras. Searches for 'AuDHD therapist online California' and the late-diagnosed autism query did not surface the site. The blog dates from 2026-10, so the site is very new and assistants will not recommend it yet. *Fix:* Build off-site corroboration: complete the Psychology Today, TherapyDen and Neurodivergent Practitioners profiles with the same name format ('Laury Monk, AMFT') linking to the site; get listed on mindfulcenter.org with a link; claim a Google Business Profile (service-area, no address shown); seek 2-3 guest posts or podcast spots in neurodivergent communities.
+- **[Medium] Entity grounding is still thin beyond Google**: GSC shows 'laury monk' at avg position 6.2 (11 impressions) and 'laurie monk' at 9, so Google ranks the name. A non-Google web search (2026-12-01) did not surface the site for the name or the niche queries, which suggests weak coverage in the indexes AI assistants retrieve from (e.g. Bing). *Fix:* Verify the site in Bing Webmaster Tools and submit the sitemap. Unify directory profiles as 'Laury Monk, AMFT' linking to the site. Earn 2-3 community mentions.
 - **[Low] Name variants are inconsistent**: 'Laury Monk', 'Lauren Monk' (schema alternateName) and 'Lauren (Laury) Monk, MA, AMFT' (llms.txt) all appear. *Fix:* Keep alternateName, but use one display format on every directory.

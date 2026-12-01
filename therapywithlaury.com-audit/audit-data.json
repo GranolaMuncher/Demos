@@ -14,31 +14,34 @@
    "transport_check.py",
    "agentic_check.py",
    "Playwright lab timing",
-   "WebSearch"
+   "WebSearch",
+   "Google Search Console export (Performance, web, 2026-11-02 to 2026-11-29)"
   ],
   "unavailable": [
    "PageSpeed Insights / CrUX (keyless quota rate-limited)",
-   "Google Search Console / GA4 (no credentials)",
    "Moz / Bing backlink data (no keys)",
-   "Keyword volumes (no measured source)"
+   "Keyword volumes (no measured source)",
+   "GA4 (no credentials)"
   ]
  },
  "summary": {
-  "health_score": 86,
+  "health_score": 87,
   "business_type": "Local service (online-only private therapy practice, California, service-area)",
   "top_findings": [
-   "Technically excellent: 41/41 pages 200, clean canonicals, sub-1s lab LCP, strong schema and llms.txt",
-   "The bottleneck is authority, not on-site SEO: the name query does not surface the site in web search (new site, blog started 2026-10)",
-   "8 thin blog topic archives (73-143 words)",
-   "6 blog titles of 94-141 characters will be truncated",
-   "Home link points to the apex host and redirects on every page"
+   "Search is just starting: 2 clicks and 430 impressions in 4 weeks, but impressions nearly tripled from the first half to the second (112 \u2192 318)",
+   "44% of impressions go to one post (/blog/what-is-neurodivergent-affirming-therapy) stuck at position 63",
+   "Service pages rank 60-95 for commercial queries; informational posts rank 2-10",
+   "Technically excellent site: 41/41 pages 200, sub-1s lab LCP, strong schema and llms.txt",
+   "Name query ranks ~6 in Google but doesn't surface in non-Google search"
   ],
   "quick_wins": [
-   "Point the home/logo link at https://www.therapywithlaury.com/",
-   "Shorten 6 long blog titles and 4 long descriptions (CSV in fixes/)",
+   "Re-optimize the 'what is neurodivergent-affirming therapy' post for both 'neurodivergent' and 'neurodiversity' affirming",
+   "Add contextual links from top-ranking posts to service pages",
+   "Verify the site in Bing Webmaster Tools",
+   "Shorten 6 long blog titles",
+   "Point the home link at www",
    "Add intros or noindex to the topic archives",
-   "Add recognizedBy to the credential schema",
-   "Fix the TherapyDen city slug and unify the name format on directories"
+   "Add recognizedBy to the credential schema"
   ]
  },
  "categories": [
@@ -102,6 +105,24 @@
     "Clear YMYL safety signals: license number, supervisor named, 988 crisis line in llms.txt"
    ],
    "findings": [
+    {
+     "title": "Biggest-impression post ranks on page 6-7",
+     "severity": "High",
+     "description": "/blog/what-is-neurodivergent-affirming-therapy has 191 of 430 impressions (44%) at avg position 63.4. Its queries: 'neurodivergent affirming therapy' (30 impr, pos 60), 'what is neurodiversity affirming therapy' (22, pos 93), 'neurodiversity affirming therapy' (18, pos 47). Searchers often say 'neurodiversity-affirming', but the page says 'neurodivergent-affirming'.",
+     "recommendation": "Make this the pillar page. Use both terms in the title, H1/intro and one H2 (e.g. 'Neurodivergent- vs neurodiversity-affirming: same thing?'). Add a 40-60 word definition at the top. Expand with a 'what it looks like in a session' section. Link it from every service page and topic page.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "GSC: avg position for 'neurodivergent affirming therapy' < 30 within 6 weeks."
+    },
+    {
+     "title": "Service pages are far from page 1 for commercial queries",
+     "severity": "High",
+     "description": "GSC: /adhd-therapy pos 71 (18 impr), /audhd-therapy pos 60 (9), /teen-therapy pos 94.5 (2); 'online adhd therapy california' pos 95.5, 'audhd therapist' pos 86. The informational posts rank far better (2-10).",
+     "recommendation": "Funnel authority from the posts that rank (healing-burnout pos 2.4, questions-to-ask pos 3.1, high-achieving-women pos 8.1) to the service pages with contextual links ('If this sounds like you, here's how I work with AuDHD adults \u2192'). Expand each service page to 900+ words with a California-specific FAQ.",
+     "effort": "Medium",
+     "surface": "Codebase/CMS",
+     "verify_check": "Service-page avg positions improve by 20+ in GSC within 8 weeks."
+    },
     {
      "title": "8 blog topic archive pages are thin (73-143 words)",
      "severity": "Medium",
@@ -233,7 +254,7 @@
   },
   {
    "name": "AI Search Readiness",
-   "score": 78,
+   "score": 82,
    "weight": 10,
    "what_works": [
     "llms.txt present and excellent: credentials, supervisor, audience, format, fees, crisis line, key pages",
@@ -242,13 +263,13 @@
    ],
    "findings": [
     {
-     "title": "Entity not yet grounded in web search",
-     "severity": "High",
-     "description": "A web search for 'Laury Monk AMFT therapist' (2026-12-01) returned no result for Laury or her site; results were other Monks and Lauras. Searches for 'AuDHD therapist online California' and the late-diagnosed autism query did not surface the site. The blog dates from 2026-10, so the site is very new and assistants will not recommend it yet.",
-     "recommendation": "Build off-site corroboration: complete the Psychology Today, TherapyDen and Neurodivergent Practitioners profiles with the same name format ('Laury Monk, AMFT') linking to the site; get listed on mindfulcenter.org with a link; claim a Google Business Profile (service-area, no address shown); seek 2-3 guest posts or podcast spots in neurodivergent communities.",
-     "effort": "High",
+     "title": "Entity grounding is still thin beyond Google",
+     "severity": "Medium",
+     "description": "GSC shows 'laury monk' at avg position 6.2 (11 impressions) and 'laurie monk' at 9, so Google ranks the name. A non-Google web search (2026-12-01) did not surface the site for the name or the niche queries, which suggests weak coverage in the indexes AI assistants retrieve from (e.g. Bing).",
+     "recommendation": "Verify the site in Bing Webmaster Tools and submit the sitemap. Unify directory profiles as 'Laury Monk, AMFT' linking to the site. Earn 2-3 community mentions.",
+     "effort": "Medium",
      "surface": "Off-Site Accounts",
-     "verify_check": "Re-run the 3 queries in 30 days; site or profile appears for the name query."
+     "verify_check": "Name query surfaces the site in Bing/WebSearch in 30 days."
     },
     {
      "title": "Name variants are inconsistent",
@@ -283,53 +304,128 @@
   }
  ],
  "keyword_opportunities": {
-  "data_source": "WebSearch",
-  "note": "On-site n-gram discovery plus manual SERP checks; volumes are unmeasured.",
+  "data_source": "Google Search Console",
+  "note": "GSC UI export, 2026-11-02 to 2026-11-29, top queries only.",
   "items": [
    {
-    "keyword": "audhd therapist california",
-    "intent": "commercial",
+    "keyword": "neurodivergent affirming therapy",
     "search_volume": null,
+    "impressions": 30,
+    "clicks": 0,
     "difficulty_score": null,
-    "current_position": null,
-    "target_url": "/audhd-therapy",
-    "note": "SERP is dominated by Psychology Today and Grow Therapy profiles, so the directory profile is the fastest route"
+    "current_position": 60.27
    },
    {
-    "keyword": "late diagnosed autism therapist online california",
-    "intent": "commercial",
+    "keyword": "what is neurodiversity affirming therapy",
     "search_volume": null,
+    "impressions": 22,
+    "clicks": 0,
     "difficulty_score": null,
-    "current_position": null,
-    "target_url": "/autism-therapy",
-    "note": "Same directory-heavy SERP"
+    "current_position": 93.05
    },
    {
-    "keyword": "neurodivergent burnout vs depression",
-    "intent": "informational",
+    "keyword": "neurodiversity affirming therapy",
     "search_volume": null,
+    "impressions": 18,
+    "clicks": 0,
     "difficulty_score": null,
-    "current_position": null,
-    "target_url": "/blog/neurodivergent-burnout-vs-depression",
-    "note": "Informational queries are more winnable for a new domain"
+    "current_position": 47.06
    },
    {
-    "keyword": "questions to ask a neurodivergent affirming therapist",
-    "intent": "informational",
+    "keyword": "neurodiversity affirming",
     "search_volume": null,
+    "impressions": 12,
+    "clicks": 0,
     "difficulty_score": null,
-    "current_position": null,
-    "target_url": "/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
-    "note": ""
+    "current_position": 37.58
    },
    {
-    "keyword": "laury monk therapist",
-    "intent": "navigational",
+    "keyword": "neuro affirming",
     "search_volume": null,
+    "impressions": 12,
+    "clicks": 0,
     "difficulty_score": null,
-    "current_position": null,
-    "target_url": "/",
-    "note": "Not surfacing in the 2026-12-01 web search check"
+    "current_position": 91.42
+   },
+   {
+    "keyword": "online adhd therapy california",
+    "search_volume": null,
+    "impressions": 12,
+    "clicks": 0,
+    "difficulty_score": null,
+    "current_position": 95.5
+   },
+   {
+    "keyword": "laury monk",
+    "search_volume": null,
+    "impressions": 11,
+    "clicks": 0,
+    "difficulty_score": null,
+    "current_position": 6.18
+   },
+   {
+    "keyword": "is depression neurodivergent",
+    "search_volume": null,
+    "impressions": 10,
+    "clicks": 0,
+    "difficulty_score": null,
+    "current_position": 68.7
+   },
+   {
+    "keyword": "neurodivergent-affirming therapy",
+    "search_volume": null,
+    "impressions": 7,
+    "clicks": 0,
+    "difficulty_score": null,
+    "current_position": 29.57
+   },
+   {
+    "keyword": "neurodivergent and depression",
+    "search_volume": null,
+    "impressions": 7,
+    "clicks": 0,
+    "difficulty_score": null,
+    "current_position": 56.57
+   },
+   {
+    "keyword": "neurodiversity-affirming therapy",
+    "search_volume": null,
+    "impressions": 7,
+    "clicks": 0,
+    "difficulty_score": null,
+    "current_position": 71.43
+   },
+   {
+    "keyword": "neurodiversity affirming therapy adhd",
+    "search_volume": null,
+    "impressions": 6,
+    "clicks": 0,
+    "difficulty_score": null,
+    "current_position": 97.17
+   },
+   {
+    "keyword": "neurodivergent depression",
+    "search_volume": null,
+    "impressions": 5,
+    "clicks": 0,
+    "difficulty_score": null,
+    "current_position": 56.2
+   },
+   {
+    "keyword": "audhd therapist",
+    "search_volume": null,
+    "impressions": 5,
+    "clicks": 0,
+    "difficulty_score": null,
+    "current_position": 86.2
+   },
+   {
+    "keyword": "neurodiversity affirming practices",
+    "search_volume": null,
+    "impressions": 4,
+    "clicks": 0,
+    "difficulty_score": null,
+    "current_position": 44.25
    }
   ]
  },
@@ -407,7 +503,7 @@
  },
  "limitations": [
   "No CrUX/PSI field data (rate-limited, no API key)",
-  "No GSC/GA4 data, so actual rankings and traffic are unknown",
+  "GSC data is a manual UI export (top rows only, about 4 weeks); no GA4",
   "No backlink metrics beyond the tier-0 check",
   "Keyword volumes unmeasured",
   "Screenshots rendered without Chromium sandbox (container runs as root)",
@@ -427,6 +523,8 @@
     "name": "Phase 1: Critical Fixes",
     "timeframe": "Week 1",
     "items": [
+     "Pillar re-optimization of /blog/what-is-neurodivergent-affirming-therapy",
+     "Post \u2192 service-page links",
      "Home link to www (apex redirect)",
      "Shorten 6 titles and 4 descriptions"
     ]
@@ -447,7 +545,7 @@
      "Directory profile consistency and links",
      "Google Business Profile (service-area)",
      "Guest posts and podcasts in ND communities",
-     "Verify the site in Google Search Console and submit the sitemap"
+     "Bing Webmaster Tools + sitemap"
     ]
    },
    {
@@ -465,5 +563,99 @@
   "findings_dir": "findings/",
   "screenshots_dir": "screenshots/",
   "fixes_dir": "fixes/"
+ },
+ "gsc": {
+  "period": "2026-11-02 to 2026-11-29",
+  "clicks": 2,
+  "impressions": 430,
+  "impressions_first_half": 112,
+  "impressions_second_half": 318,
+  "devices": {
+   "desktop": {
+    "clicks": 1,
+    "impressions": 297,
+    "position": 53.43
+   },
+   "mobile": {
+    "clicks": 1,
+    "impressions": 133,
+    "position": 13.23
+   }
+  },
+  "us_share_of_impressions": 0.75,
+  "top_pages": [
+   {
+    "url": "https://www.therapywithlaury.com/about",
+    "clicks": 1,
+    "impressions": 14,
+    "position": 21.36
+   },
+   {
+    "url": "https://www.therapywithlaury.com/blog/permission-to-leave-the-table-a-neurodivergent-and-queer-affirming-guide",
+    "clicks": 1,
+    "impressions": 4,
+    "position": 9.75
+   },
+   {
+    "url": "https://www.therapywithlaury.com/blog/what-is-neurodivergent-affirming-therapy",
+    "clicks": 0,
+    "impressions": 191,
+    "position": 63.4
+   },
+   {
+    "url": "https://www.therapywithlaury.com/blog/navigating-partner-conflict-around-a-major-release-when-one-partner-is-hyped",
+    "clicks": 0,
+    "impressions": 33,
+    "position": 8.82
+   },
+   {
+    "url": "https://www.therapywithlaury.com/blog/neurodivergent-burnout-vs-depression",
+    "clicks": 0,
+    "impressions": 32,
+    "position": 47.03
+   },
+   {
+    "url": "https://www.therapywithlaury.com/",
+    "clicks": 0,
+    "impressions": 19,
+    "position": 5.37
+   },
+   {
+    "url": "https://www.therapywithlaury.com/blog/questions-to-ask-a-neurodivergent-affirming-therapist",
+    "clicks": 0,
+    "impressions": 18,
+    "position": 3.06
+   },
+   {
+    "url": "https://www.therapywithlaury.com/adhd-therapy",
+    "clicks": 0,
+    "impressions": 18,
+    "position": 71.44
+   },
+   {
+    "url": "https://www.therapywithlaury.com/blog/healing-artistic-and-autistic-burnout-a-neuro-affirming-guide-to-reclaiming",
+    "clicks": 0,
+    "impressions": 17,
+    "position": 2.41
+   },
+   {
+    "url": "https://www.therapywithlaury.com/blog/late-diagnosed-neurodivergence-boundaries-dating-relationships-n7xdt",
+    "clicks": 0,
+    "impressions": 13,
+    "position": 6.92
+   },
+   {
+    "url": "https://www.therapywithlaury.com/blog/high-achieving-women-missed-adhd-autism-burnout",
+    "clicks": 0,
+    "impressions": 12,
+    "position": 8.08
+   },
+   {
+    "url": "https://www.therapywithlaury.com/blog/what-is-liberation-oriented-anti-oppressive-therapy-neurodivergent",
+    "clicks": 0,
+    "impressions": 12,
+    "position": 8.25
+   }
+  ]
  }
 }

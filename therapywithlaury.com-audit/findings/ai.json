@@ -1,6 +1,6 @@
 {
  "name": "AI Search Readiness",
- "score": 78,
+ "score": 82,
  "weight": 10,
  "what_works": [
   "llms.txt present and excellent: credentials, supervisor, audience, format, fees, crisis line, key pages",
@@ -9,13 +9,13 @@
  ],
  "findings": [
   {
-   "title": "Entity not yet grounded in web search",
-   "severity": "High",
-   "description": "A web search for 'Laury Monk AMFT therapist' (2026-12-01) returned no result for Laury or her site; results were other Monks and Lauras. Searches for 'AuDHD therapist online California' and the late-diagnosed autism query did not surface the site. The blog dates from 2026-10, so the site is very new and assistants will not recommend it yet.",
-   "recommendation": "Build off-site corroboration: complete the Psychology Today, TherapyDen and Neurodivergent Practitioners profiles with the same name format ('Laury Monk, AMFT') linking to the site; get listed on mindfulcenter.org with a link; claim a Google Business Profile (service-area, no address shown); seek 2-3 guest posts or podcast spots in neurodivergent communities.",
-   "effort": "High",
+   "title": "Entity grounding is still thin beyond Google",
+   "severity": "Medium",
+   "description": "GSC shows 'laury monk' at avg position 6.2 (11 impressions) and 'laurie monk' at 9, so Google ranks the name. A non-Google web search (2026-12-01) did not surface the site for the name or the niche queries, which suggests weak coverage in the indexes AI assistants retrieve from (e.g. Bing).",
+   "recommendation": "Verify the site in Bing Webmaster Tools and submit the sitemap. Unify directory profiles as 'Laury Monk, AMFT' linking to the site. Earn 2-3 community mentions.",
+   "effort": "Medium",
    "surface": "Off-Site Accounts",
-   "verify_check": "Re-run the 3 queries in 30 days; site or profile appears for the name query."
+   "verify_check": "Name query surfaces the site in Bing/WebSearch in 30 days."
   },
   {
    "title": "Name variants are inconsistent",

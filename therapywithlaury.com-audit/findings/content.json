@@ -10,6 +10,24 @@
  ],
  "findings": [
   {
+   "title": "Biggest-impression post ranks on page 6-7",
+   "severity": "High",
+   "description": "/blog/what-is-neurodivergent-affirming-therapy has 191 of 430 impressions (44%) at avg position 63.4. Its queries: 'neurodivergent affirming therapy' (30 impr, pos 60), 'what is neurodiversity affirming therapy' (22, pos 93), 'neurodiversity affirming therapy' (18, pos 47). Searchers often say 'neurodiversity-affirming', but the page says 'neurodivergent-affirming'.",
+   "recommendation": "Make this the pillar page. Use both terms in the title, H1/intro and one H2 (e.g. 'Neurodivergent- vs neurodiversity-affirming: same thing?'). Add a 40-60 word definition at the top. Expand with a 'what it looks like in a session' section. Link it from every service page and topic page.",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "GSC: avg position for 'neurodivergent affirming therapy' < 30 within 6 weeks."
+  },
+  {
+   "title": "Service pages are far from page 1 for commercial queries",
+   "severity": "High",
+   "description": "GSC: /adhd-therapy pos 71 (18 impr), /audhd-therapy pos 60 (9), /teen-therapy pos 94.5 (2); 'online adhd therapy california' pos 95.5, 'audhd therapist' pos 86. The informational posts rank far better (2-10).",
+   "recommendation": "Funnel authority from the posts that rank (healing-burnout pos 2.4, questions-to-ask pos 3.1, high-achieving-women pos 8.1) to the service pages with contextual links ('If this sounds like you, here's how I work with AuDHD adults \u2192'). Expand each service page to 900+ words with a California-specific FAQ.",
+   "effort": "Medium",
+   "surface": "Codebase/CMS",
+   "verify_check": "Service-page avg positions improve by 20+ in GSC within 8 weeks."
+  },
+  {
    "title": "8 blog topic archive pages are thin (73-143 words)",
    "severity": "Medium",
    "description": "/blog/topic/{burnout,depression,diagnosis,finding-a-therapist,masking,neuro-affirming-therapy,relationships,talk-therapy-cbt} are under 150 words, essentially link lists.",
