@@ -203,7 +203,7 @@ const player = avatar.object3d;
 scene.add(player);
 const spawnOf = (id) => center(cellById[id]).add(new THREE.Vector3(0, 0, id === 'lobby' ? 3 : 6.2));
 player.position.copy(spawnOf('lobby'));
-player.rotation.y = Math.PI; // face north, into the building
+player.rotation.y = Math.PI / 4; // face the camera (south-east) to say hi
 
 function blocked(x, z) {
   for (const b of colliders) {
