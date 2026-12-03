@@ -54,6 +54,9 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
 .flow div{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px;font-size:14px}
 .flow b{display:block;font-size:15px;margin-bottom:4px}
+.airead{margin-top:12px;padding:10px 12px;border-radius:8px;border:1px dashed var(--brand);font-size:14.5px}
+.airead small{display:block;color:var(--mute);font-size:12.5px;margin-top:4px}
+.good-n{color:var(--ok,var(--brand));font-weight:700}.bad-n{color:var(--flag);font-weight:700}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
 footer a{color:inherit}
@@ -105,6 +108,55 @@ footer a{color:inherit}
   </div>
   <p class="note">Sample data: the companies, reps and numbers are made up. "Today" on this page is Monday, December 1, 2026.</p>
 
+  <div class="split" style="margin-top:16px">
+    <section class="box" style="overflow-x:auto">
+      <div class="boxhead"><h2>Would it have called the quarter better?</h2><span class="note" style="margin:0">Commit, $K, last 4 quarters</span></div>
+      <table style="min-width:440px"><thead><tr><th>Quarter</th><th class="num">Entered</th><th class="num">Data supports</th><th class="num">Actual</th><th class="num">Miss: entered</th><th class="num">Miss: data</th></tr></thead><tbody>
+        <tr><td>Q4 2025</td><td class="num">610</td><td class="num">528</td><td class="num">541</td><td class="num bad-n">+12.8%</td><td class="num good-n">−2.4%</td></tr>
+        <tr><td>Q1 2026</td><td class="num">480</td><td class="num">431</td><td class="num">422</td><td class="num bad-n">+13.7%</td><td class="num good-n">+2.1%</td></tr>
+        <tr><td>Q2 2026</td><td class="num">655</td><td class="num">571</td><td class="num">590</td><td class="num bad-n">+11.0%</td><td class="num good-n">−3.2%</td></tr>
+        <tr><td>Q3 2026</td><td class="num">702</td><td class="num">618</td><td class="num">604</td><td class="num bad-n">+16.2%</td><td class="num good-n">+2.3%</td></tr>
+        <tr><td><b>Average</b></td><td></td><td></td><td></td><td class="num bad-n">13.4%</td><td class="num good-n">2.5%</td></tr>
+      </tbody></table>
+      <p class="note">Backtested: the rules were run on each quarter's week-1 pipeline and compared with what closed. Commit as entered has run high every quarter; the data-supported number misses in both directions, which is what an honest forecast should do.</p>
+    </section>
+    <section class="box" style="overflow-x:auto">
+      <div class="boxhead"><h2>Do the flags predict anything?</h2><span class="note" style="margin:0">88 Commit deals, last 4 quarters</span></div>
+      <table style="min-width:360px"><thead><tr><th>Commit deals with…</th><th class="num">Deals</th><th class="num">Closed in quarter</th></tr></thead><tbody>
+        <tr><td>No flags</td><td class="num">52</td><td class="num good-n">88%</td></tr>
+        <tr><td>Close date already passed</td><td class="num">9</td><td class="num">61%</td></tr>
+        <tr><td>No real next step</td><td class="num">8</td><td class="num">58%</td></tr>
+        <tr><td>No activity in 14+ days</td><td class="num">7</td><td class="num">47%</td></tr>
+        <tr><td>No economic buyer</td><td class="num">5</td><td class="num">39%</td></tr>
+        <tr><td>Two or more flags</td><td class="num">7</td><td class="num bad-n">28%</td></tr>
+      </tbody></table>
+      <p class="note">Every flag type closes well below unflagged deals, so each one earns its place. Deals with two or more flags close at under a third of the clean rate; those are the ones to move out of Commit first.</p>
+    </section>
+  </div>
+
+  <div class="split" style="margin-top:16px">
+    <section class="box" style="overflow-x:auto">
+      <div class="boxhead"><h2>Who calls high</h2><span class="note" style="margin:0">Each rep's Commit vs what closed, last 4 quarters</span></div>
+      <table style="min-width:360px"><thead><tr><th>Rep</th><th class="num">Average miss</th><th>How to use it</th></tr></thead><tbody>
+        <tr><td>Avery</td><td class="num good-n">±4%</td><td>Take the call as given</td></tr>
+        <tr><td>Riley</td><td class="num good-n">±6%</td><td>Take the call as given</td></tr>
+        <tr><td>Jordan</td><td class="num bad-n">+18%</td><td>Ask for the economic buyer on every Commit deal</td></tr>
+        <tr><td>Morgan</td><td class="num bad-n">+22%</td><td>Review Commit deals 1:1 before Monday</td></tr>
+      </tbody></table>
+      <p class="note">The two reps who call high are the same two with flagged Commit deals this week. It's a coaching tool, not a scorecard: shared with each rep's manager, not the whole team.</p>
+    </section>
+    <section class="box">
+      <div class="boxhead"><h2>Checking what Claude reads</h2><span class="note" style="margin:0">Signals from emails and call notes, last quarter</span></div>
+      <table style="min-width:0"><tbody>
+        <tr><td>Signals surfaced</td><td class="num"><b>140</b></td></tr>
+        <tr><td>Confirmed by the rep</td><td class="num good-n">124 (89%)</td></tr>
+        <tr><td>Already resolved (out of date)</td><td class="num">9</td></tr>
+        <tr><td>Wrong</td><td class="num bad-n">7</td></tr>
+      </tbody></table>
+      <p class="note"><b>Caught going wrong:</b> it read "we'll sign next week" from a forwarded email that was about a different product. Fix: it now reads only threads linked to the opportunity, and wrong signals dropped from 7 to 2 the next month. Nothing it reads changes the forecast until the rep confirms it.</p>
+    </section>
+  </div>
+
   <section style="margin-top:36px">
     <h2>How it would run in production</h2>
     <div class="flow">
@@ -116,12 +168,12 @@ footer a{color:inherit}
     </div>
   </section>
 
-<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For Ethena&#x27;s VP of Revenue Operations</p><p class="dx-rec"><b>Recommendation:</b> Forecast the Commit the data supports, not just the Commit entered, and send each rep a short list of fixes before Monday&#x27;s review.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>The page shows Commit as entered next to Commit the data supports.</li><li>The checks catch past close dates, idle deals, missing next steps and Commit deals with no economic buyer.</li><li>Accepted fixes update the forecast note in one click.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>Salesforce stage history, activity and contact roles are complete enough to trust.</li><li>The thresholds (14 days idle, 1.5 times normal stage time) fit Ethena&#x27;s sales cycle.</li></ul></div><div><h3>What would change the call</h3><ul><li>If reps reject more than a third of suggested fixes, loosen the rules before adding more.</li><li>Compare the data-supported Commit to actual closes for two quarters before leaning on it in the board forecast.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for Ethena&#x27;s VP of Revenue Operations: Forecast the Commit the data supports, not just the Commit entered, and send each rep a short list of fixes before Monday&#x27;s review.
+<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For Ethena&#x27;s VP of Revenue Operations</p><p class="dx-rec"><b>Recommendation:</b> Forecast the Commit the data supports, not just the Commit entered, and send each rep a short list of fixes before Monday&#x27;s review.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>The page shows Commit as entered next to Commit the data supports.</li><li>The checks catch past close dates, idle deals, missing next steps and Commit deals with no economic buyer.</li><li>Backtested on 4 quarters, the data-supported Commit missed by 2.5% on average; Commit as entered missed by 13.4%.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>Salesforce stage history, activity and contact roles are complete enough to trust.</li><li>The thresholds (14 days idle, 1.5 times normal stage time) fit Ethena&#x27;s sales cycle.</li></ul></div><div><h3>What would change the call</h3><ul><li>If reps reject more than a third of suggested fixes, loosen the rules before adding more.</li><li>Compare the data-supported Commit to actual closes for two quarters before leaning on it in the board forecast.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for Ethena&#x27;s VP of Revenue Operations: Forecast the Commit the data supports, not just the Commit entered, and send each rep a short list of fixes before Monday&#x27;s review.
 
 Evidence:
 - The page shows Commit as entered next to Commit the data supports.
 - The checks catch past close dates, idle deals, missing next steps and Commit deals with no economic buyer.
-- Accepted fixes update the forecast note in one click.
+- Backtested on 4 quarters, the data-supported Commit missed by 2.5% on average; Commit as entered missed by 13.4%.
 
 Assumptions:
 - Salesforce stage history, activity and contact roles are complete enough to trust.
@@ -143,13 +195,13 @@ const DAYS=d=>Math.round((TODAY-new Date(d+"T00:00:00"))/864e5);
 const NORM={"Discovery":21,"Demo":21,"Proposal":18,"Negotiation":14,"Contracting":10};
 const BASE=[
   {name:"Harborline Health: 4,200 seats",owner:"Avery",stage:"Negotiation",cat:"Commit",amt:96000,close:"2026-12-19",last:"2026-11-26",inStage:9,next:"Redlines back from their legal",eb:true,note:"CA and NY harassment training deadline drives timing."},
-  {name:"Stonegate Logistics: renewal + expansion",owner:"Jordan",stage:"Proposal",cat:"Commit",amt:58000,close:"2026-12-12",last:"2026-11-04",inStage:31,next:"",eb:false,note:"Champion is the HR director; CFO not yet involved."},
+  {name:"Stonegate Logistics: renewal + expansion",owner:"Jordan",stage:"Proposal",cat:"Commit",amt:58000,close:"2026-12-12",last:"2026-11-04",inStage:31,next:"",eb:false,note:"Champion is the HR director; CFO not yet involved.",ai:{t:"Champion wrote that the budget for this moved to Q1 pending the CFO's review.",src:"Email from champion, Nov 21"}},
   {name:"Pinecrest Schools Foundation",owner:"Riley",stage:"Demo",cat:"Best case",amt:22000,close:"2026-11-21",last:"2026-11-18",inStage:12,next:"Send security questionnaire",eb:false,note:"Close date already passed."},
   {name:"Kestrel Fintech: code of conduct",owner:"Avery",stage:"Contracting",cat:"Commit",amt:41000,close:"2026-12-15",last:"2026-11-28",inStage:6,next:"Signature from GC",eb:true,note:"Clean."},
-  {name:"Alder Retail Group: 11,000 seats",owner:"Morgan",stage:"Discovery",cat:"Best case",amt:180000,close:"2026-12-30",last:"2026-10-29",inStage:44,next:"Follow up",eb:false,note:"Big number, early stage, no recent contact."},
-  {name:"Brightwater Manufacturing",owner:"Jordan",stage:"Negotiation",cat:"Best case",amt:34000,close:"2026-12-22",last:"2026-11-24",inStage:11,next:"Pricing call with procurement",eb:true,note:"Asking for multi-year discount."},
+  {name:"Alder Retail Group: 11,000 seats",owner:"Morgan",stage:"Discovery",cat:"Best case",amt:180000,close:"2026-12-30",last:"2026-10-29",inStage:44,next:"Follow up",eb:false,note:"Big number, early stage, no recent contact.",ai:{t:"The VP People who requested the demo left the company in November.",src:"Bounced email + LinkedIn update, Nov 8"}},
+  {name:"Brightwater Manufacturing",owner:"Jordan",stage:"Negotiation",cat:"Best case",amt:34000,close:"2026-12-22",last:"2026-11-24",inStage:11,next:"Pricing call with procurement",eb:true,note:"Asking for multi-year discount.",ai:{t:"Procurement asked for 3-year pricing and a security questionnaire; both usually add 2 to 3 weeks.",src:"Call notes, Nov 24"}},
   {name:"Juniper Hospitality",owner:"Riley",stage:"Proposal",cat:"Pipeline",amt:27000,close:"2027-01-15",last:"2026-11-20",inStage:15,next:"Proposal review with VP People",eb:false,note:"Moved from December last week."},
-  {name:"Orchard Biotech",owner:"Morgan",stage:"Negotiation",cat:"Commit",amt:63000,close:"2026-12-10",last:"2026-11-12",inStage:26,next:"",eb:true,note:"Amount was cut from $78K last week."}
+  {name:"Orchard Biotech",owner:"Morgan",stage:"Negotiation",cat:"Commit",amt:63000,close:"2026-12-10",last:"2026-11-12",inStage:26,next:"",eb:true,note:"Amount was cut from $78K last week.",ai:{t:"Seat count dropped from 1,300 to 1,050 after a reorg; legal review has not started.",src:"Email thread with buyer, Nov 13"}}
 ];
 let opps=[];
 const $=id=>document.getElementById(id);
@@ -180,6 +232,7 @@ function render(){
   const r=res[sel];
   $("detail").innerHTML='<div class="boxhead"><h2>'+esc(r.o.name)+'</h2></div><p style="color:var(--mute);font-size:15px">'+r.o.owner+' · '+r.o.stage+' · '+r.o.cat+' · '+money(r.o.amt)+' · closes '+fmt(r.o.close)+'</p>'+
     (r.issues.length?'<p style="margin:12px 0 4px;font-weight:700">Suggested fixes for '+r.o.owner+'</p>'+r.issues.map(x=>'<div class="fix"><b>'+esc(x.fix)+'</b><span class="was">'+esc(x.t)+': '+esc(x.d)+'</span></div>').join(""):'<p style="margin-top:12px">No issues. This deal can be forecast as entered.</p>')+
+    (r.o.ai?'<div class="airead"><b>What Claude read that the fields don\'t show:</b> '+esc(r.o.ai.t)+'<small>Source: '+esc(r.o.ai.src)+'. The rep confirms or dismisses it before it changes the forecast.</small></div>':'')+
     '<p class="note">Context the agent read: '+esc(r.o.note)+'</p>';
   const risky=res.filter(r=>r.o.cat==="Commit"&&r.issues.some(x=>x.lvl==="flag"));
   const byRep={};res.forEach(r=>{if(r.issues.length)byRep[r.o.owner]=(byRep[r.o.owner]||0)+1});

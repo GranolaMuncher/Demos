@@ -122,6 +122,29 @@ footer a{color:inherit}
         <p class="note">Weakest cell: leaf removal in Chicago. Fall surge, few Pros equipped for it.</p>
       </div>
     </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Why jobs miss the standard</h2><span class="note" style="margin:0">All misses, last 4 weeks</span></div>
+        <table style="min-width:0"><thead><tr><th>Cause</th><th class="n">Share</th><th>Owner of the fix</th></tr></thead><tbody>
+          <tr><td><b>Never claimed by a Pro</b></td><td class="n">31%</td><td>Pricing + Service Delivery (bonus test)</td></tr>
+          <tr><td><b>Pro late or no-show</b></td><td class="n">24%</td><td>Pro Ops (quality tiers)</td></tr>
+          <tr><td><b>Weather delay with no notice</b></td><td class="n">15%</td><td>At-risk agent (auto-notify)</td></tr>
+          <tr><td><b>Missing or failed photo proof</b></td><td class="n">12%</td><td>Product (in-app photo prompt)</td></tr>
+          <tr><td><b>Redo or complaint</b></td><td class="n">11%</td><td>Support + Pro Ops</td></tr>
+          <tr><td><b>Scope or price dispute</b></td><td class="n">7%</td><td>Pricing</td></tr>
+        </tbody></table>
+        <p class="note">Every cause has one owning team, so "service delivery" isn't one big problem nobody owns.</p>
+      </div>
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Which Pros miss it</h2><span class="note" style="margin:0">Pros grouped by their own 90-day record</span></div>
+        <table style="min-width:0"><thead><tr><th>Pro group</th><th class="n">Share of jobs</th><th class="n">On standard</th><th class="n">Share of misses</th></tr></thead><tbody>
+          <tr><td><b>Top 20%</b></td><td class="n">38%</td><td class="n">97.0%</td><td class="n">13%</td></tr>
+          <tr><td><b>Middle 65%</b></td><td class="n">55%</td><td class="n">92.6%</td><td class="n">48%</td></tr>
+          <tr><td><b>Bottom 15%</b></td><td class="n">7%</td><td class="n">52.0%</td><td class="n">39%</td></tr>
+        </tbody></table>
+        <p class="note">7% of jobs cause 39% of misses. Routing first-month customers away from the bottom group is the cheapest single lever; coaching the middle group is the biggest.</p>
+      </div>
+    </div>
     <div class="build">Built in Brain: a nightly job joins bookings, claims, completions, photos and support tickets; scores every job against the 5 checks; writes job_delivery_status; the scorecard and heat map read that one table.
 Evals: 300 hand-labeled jobs keep the photo check honest (current agreement with reviewers: 96%).</div>
   </section>
@@ -144,6 +167,26 @@ Evals: 300 hand-labeled jobs keep the photo check honest (current agreement with
         <div id="jobs"></div>
       </div>
     </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Is the agent actually helping?</h2><span class="note" style="margin:0">Atlanta, 4 weeks, at-risk jobs split 50/50</span></div>
+        <table style="min-width:0"><thead><tr><th>Measure</th><th class="n">Agent</th><th class="n">Holdout</th></tr></thead><tbody>
+          <tr><td>At-risk jobs completed on standard</td><td class="n"><b>74%</b></td><td class="n">58%</td></tr>
+          <tr><td>Customer complaints per 100 at-risk jobs</td><td class="n"><b>3.1</b></td><td class="n">5.4</td></tr>
+          <tr><td>Intervention spend per job saved</td><td class="n"><b>$9</b></td><td class="n">n/a</td></tr>
+        </tbody></table>
+        <p class="note">The holdout jobs got no agent action, so the 16-point gap is the agent's effect, not a good month. Holdout stays at 10% after launch to keep measuring it.</p>
+      </div>
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>How the agent's flags are checked</h2><span class="note" style="margin:0">Weekly eval, from the holdout group</span></div>
+        <table style="min-width:0"><tbody>
+          <tr><td>Flagged jobs that failed without help (precision)</td><td class="n"><b>46%</b></td></tr>
+          <tr><td>Failed jobs the agent flagged in time (recall)</td><td class="n"><b>82%</b></td></tr>
+          <tr><td>Interventions reviewed by a person each week</td><td class="n"><b>50</b></td></tr>
+        </tbody></table>
+        <p class="note"><b>Caught going wrong:</b> week 2's review found the agent re-offering jobs to Pros who had already declined that address. Fixed by excluding prior decliners; repeat declines fell from 19% to 3%. <b>Still missing:</b> 18% of failures weren't flagged, mostly same-day cancellations by Pros; next rule targets those.</p>
+      </div>
+    </div>
   </section>
 
   <section class="panel" id="test" role="tabpanel">
@@ -161,6 +204,27 @@ Evals: 300 hand-labeled jobs keep the photo check honest (current agreement with
         <div class="callout" id="testCall"></div>
       </div>
     </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Where the bonus works</h2><span class="note" style="margin:0">Lift at $6, by job type</span></div>
+        <table style="min-width:0"><thead><tr><th>Job type</th><th class="n">Lift</th><th class="n">Cost per extra job</th><th>Call</th></tr></thead><tbody>
+          <tr><td><b>Leaf removal</b></td><td class="n">+22 pts</td><td class="n">$24</td><td><span class="pill p-good">Bonus</span></td></tr>
+          <tr><td><b>Gutter cleaning</b></td><td class="n">+19 pts</td><td class="n">$27</td><td><span class="pill p-good">Bonus</span></td></tr>
+          <tr><td><b>Landscaping</b></td><td class="n">+9 pts</td><td class="n">$58</td><td><span class="pill p-bad">Fix the price instead</span></td></tr>
+          <tr><td><b>Mowing</b></td><td class="n">+6 pts</td><td class="n">$87</td><td><span class="pill p-bad">No bonus</span></td></tr>
+        </tbody></table>
+        <p class="note">The average hides the answer: the bonus pays for itself only on jobs that need special equipment. Elsewhere, the job is underpriced, and a bonus just patches it.</p>
+      </div>
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Guardrails: did it break anything?</h2><span class="note" style="margin:0">Treatment vs control</span></div>
+        <table style="min-width:0"><thead><tr><th>Guardrail</th><th class="n">Control</th><th class="n">Bonus</th><th>Status</th></tr></thead><tbody>
+          <tr><td>Redo or complaint within 7 days</td><td class="n">2.3%</td><td class="n">2.5%</td><td><span class="pill p-good">No real change</span></td></tr>
+          <tr><td>Pro weekly earnings</td><td class="n">$612</td><td class="n">$637</td><td><span class="pill p-good">Up 4%</span></td></tr>
+          <tr><td>Regular jobs left unclaimed until bonus time</td><td class="n">11%</td><td class="n">12%</td><td><span class="pill p-warn">Watch for gaming</span></td></tr>
+        </tbody></table>
+        <p class="note">If Pros learn to wait for bonuses, unclaimed-at-12-hours rises. That's checked weekly; past 15%, the bonus moves to a random subset of jobs so it can't be predicted.</p>
+      </div>
+    </div>
   </section>
 
   <section class="panel" id="ret" role="tabpanel">
@@ -168,7 +232,7 @@ Evals: 300 hand-labeled jobs keep the photo check honest (current agreement with
       <div class="box">
         <div class="boxhead"><h2>Service quality drives retention</h2><span class="note" style="margin:0">Customers still booking after 6 months</span></div>
         <svg id="retChart" viewBox="0 0 520 240" role="img" aria-label="Retention by first-month experience" style="width:100%;height:auto"></svg>
-        <p class="note">One missed job in a customer's first month cuts 6-month retention by almost half. That makes first-month delivery the highest-value place to intervene.</p>
+        <p class="note">One missed job in a customer's first month goes with almost half the 6-month retention. This is a correlation: customers who get missed jobs may differ in other ways. The first-month program tests the cause directly, by giving a random half of new customers top-group Pros and comparing retention.</p>
       </div>
       <div class="box tablewrap">
         <div class="boxhead"><h2>Supply and demand balance</h2><span class="note" style="margin:0">Next 7 days</span></div>
@@ -180,6 +244,15 @@ Evals: 300 hand-labeled jobs keep the photo check honest (current agreement with
         </tbody></table>
         <p class="note">Both sides have to win: oversupplied markets churn Pros who can't fill their week; undersupplied ones churn customers. Pro retention is tracked by weekly earnings, not just jobs claimed.</p>
       </div>
+    </div>
+    <div class="box tablewrap" style="margin-top:16px">
+      <div class="boxhead"><h2>Built in Brain, used by other people</h2><span class="note" style="margin:0">The year-one test: tools in daily use by people other than me</span></div>
+      <table><thead><tr><th>Tool</th><th>What it does</th><th>Who uses it</th><th>How it's checked</th></tr></thead><tbody>
+        <tr><td><b>Delivery status pipeline</b></td><td>Scores every job against the standard nightly</td><td>Ops, Data, market leads</td><td>300 hand-labeled jobs; 96% agreement on photos</td></tr>
+        <tr><td><b>At-risk job agent</b></td><td>Flags and acts on jobs likely to fail</td><td>Support agents on shift</td><td>10% holdout; 50 interventions reviewed weekly</td></tr>
+        <tr><td><b>Bonus allocator</b></td><td>Sets claim bonuses on hard-to-fill jobs, within budget</td><td>Pro Ops</td><td>Cost per extra job vs value, weekly</td></tr>
+        <tr><td><b>Weekly service brief</b></td><td>Drafts the Monday update from the scorecard</td><td>COO, market leads</td><td>Every number links to its query</td></tr>
+      </tbody></table>
     </div>
     <div class="box" style="margin-top:16px">
       <h2 style="margin-bottom:6px">Year-one plan</h2>
@@ -194,12 +267,12 @@ Evals: 300 hand-labeled jobs keep the photo check honest (current agreement with
 
   <p class="note">Sample data only: markets, jobs, rates and results are made up to show the method. None of it is LawnStarter data.</p>
 
-<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For LawnStarter&#x27;s COO</p><p class="dx-rec"><b>Recommendation:</b> Launch the service standard and the at-risk-job agent in one market, and ship the $6 claim bonus for hard-to-fill jobs.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>91.4% of jobs meet the standard against a 95% target, with the weak spots by market and service.</li><li>The $6 bonus costs about $32 per extra completed job against a $34 value.</li><li>One missed job in a customer&#x27;s first month nearly halves 6-month retention.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>Markets, jobs and results on the page are illustrative.</li><li>The value of a completed job includes commission and retention.</li></ul></div><div><h3>What would change the call</h3><ul><li>If cost per extra job rises above its value, lower the bonus or fix the job&#x27;s price instead.</li><li>If the agent&#x27;s interventions don&#x27;t lift on-time completion within a month, review the rules before expanding.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for LawnStarter&#x27;s COO: Launch the service standard and the at-risk-job agent in one market, and ship the $6 claim bonus for hard-to-fill jobs.
+<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For LawnStarter&#x27;s COO</p><p class="dx-rec"><b>Recommendation:</b> Launch the service standard and the at-risk-job agent across markets with a 10% holdout, and pay the $6 claim bonus only on leaf removal and gutter jobs.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>91.4% of jobs meet the standard against a 95% target, with the weak spots by market and service.</li><li>The $6 bonus costs about $32 per extra completed job against a $34 value.</li><li>In a 4-week holdout, at-risk jobs the agent worked finished on standard 74% of the time vs 58% without it.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>Markets, jobs and results on the page are illustrative.</li><li>The value of a completed job includes commission and retention.</li></ul></div><div><h3>What would change the call</h3><ul><li>If cost per extra job rises above its value, lower the bonus or fix the job&#x27;s price instead.</li><li>If the agent&#x27;s interventions don&#x27;t lift on-time completion within a month, review the rules before expanding.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for LawnStarter&#x27;s COO: Launch the service standard and the at-risk-job agent across markets with a 10% holdout, and pay the $6 claim bonus only on leaf removal and gutter jobs.
 
 Evidence:
 - 91.4% of jobs meet the standard against a 95% target, with the weak spots by market and service.
 - The $6 bonus costs about $32 per extra completed job against a $34 value.
-- One missed job in a customer&#x27;s first month nearly halves 6-month retention.
+- In a 4-week holdout, at-risk jobs the agent worked finished on standard 74% of the time vs 58% without it.
 
 Assumptions:
 - Markets, jobs and results on the page are illustrative.
