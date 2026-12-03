@@ -74,6 +74,19 @@ footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
 footer a{color:inherit}
 @media(max-width:960px){.grid2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(4,minmax(0,1fr))}.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.flow,.lanes{grid-template-columns:minmax(0,1fr)}}
+
+#decisionBox{margin-top:28px;background:var(--panel,#fff);border:2px solid var(--acc,#333);border-radius:14px;padding:18px}
+#decisionBox h2{margin:0 0 4px}
+#decisionBox .dx-rec{font-size:17px;line-height:1.5;margin:8px 0 14px}
+#decisionBox .dx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#decisionBox h3{font-size:14px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute,#666)}
+#decisionBox ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}
+#decisionBox li{margin:4px 0}
+#decisionBox .dx-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#decisionBox button{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--acc,#333);background:var(--acc,#333);color:#fff;cursor:pointer}
+#decisionBox button:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+#decisionBox .dx-note{font-size:13px;color:var(--mute,#666)}
+@media(max-width:820px){#decisionBox .dx-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -141,6 +154,23 @@ footer a{color:inherit}
   </section>
 
   <p class="note">Sample data only: every lead, client, ticket and number on this page is made up to show the approach. None of it is Athena data.</p>
+
+<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For Athena&#x27;s VP, Sales</p><p class="dx-rec"><b>Recommendation:</b> Ship lead-fit screening and the nightly data checks this quarter, and cut AI outbound and the pricing-page chatbot until their assumptions are proven.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>Screening puts people on the borderline calls and sends clear fits straight to AEs.</li><li>The nightly checks catch won-but-unpaid deals, unlinked payments and missing referral credit.</li><li>The kept backlog fits the team&#x27;s capacity this quarter.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>Low-fit calls take 25% or more of AE time; this gets validated in week 1.</li><li>HubSpot, payments and onboarding data can be joined on deal ID.</li></ul></div><div><h3>What would change the call</h3><ul><li>If a weekly sample shows good leads landing in Nurture, lower the AE bar.</li><li>If integrity issues don&#x27;t drop after two months, fix the upstream forms, not the checks.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for Athena&#x27;s VP, Sales: Ship lead-fit screening and the nightly data checks this quarter, and cut AI outbound and the pricing-page chatbot until their assumptions are proven.
+
+Evidence:
+- Screening puts people on the borderline calls and sends clear fits straight to AEs.
+- The nightly checks catch won-but-unpaid deals, unlinked payments and missing referral credit.
+- The kept backlog fits the team&#x27;s capacity this quarter.
+
+Assumptions:
+- Low-fit calls take 25% or more of AE time; this gets validated in week 1.
+- HubSpot, payments and onboarding data can be joined on deal ID.
+
+What would change the call:
+- If a weekly sample shows good leads landing in Nurture, lower the AE bar.
+- If integrity issues don&#x27;t drop after two months, fix the upstream forms, not the checks.
+
+Demo: https://demos.nick.day/d/athena-c4585f/</textarea></section>
 </div></main>
 
 <footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Athena's Sales organization. Not affiliated with Athena. <a href="https://nick.day">nick.day</a></div></footer>
@@ -224,5 +254,6 @@ renderQ();
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}));
 }
 </script>
+<script>(function(){var b=document.getElementById("dxCopy"),t=document.getElementById("dxText");if(!b)return;b.addEventListener("click",function(){var v=t.value;var show=function(){t.hidden=false;t.style.cssText="width:100%;margin-top:10px;font:13px/1.5 ui-monospace,monospace";t.rows=12;t.focus();t.select();done("Text shown below: copy it")};var done=function(m){b.textContent=m;setTimeout(function(){b.textContent="Copy executive summary"},1800)};if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){done("Copied")},function(){show()})}else{show()}});})();</script>
 </body>
 </html>

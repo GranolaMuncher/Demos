@@ -65,6 +65,19 @@ footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
 footer a{color:inherit}
 @media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.flow{grid-template-columns:minmax(0,1fr)}}
+
+#decisionBox{margin-top:28px;background:var(--panel,#fff);border:2px solid var(--acc,#333);border-radius:14px;padding:18px}
+#decisionBox h2{margin:0 0 4px}
+#decisionBox .dx-rec{font-size:17px;line-height:1.5;margin:8px 0 14px}
+#decisionBox .dx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#decisionBox h3{font-size:14px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute,#666)}
+#decisionBox ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}
+#decisionBox li{margin:4px 0}
+#decisionBox .dx-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#decisionBox button{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--acc,#333);background:var(--acc,#333);color:#fff;cursor:pointer}
+#decisionBox button{color:#16100b}#decisionBox button:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+#decisionBox .dx-note{font-size:13px;color:var(--mute,#666)}
+@media(max-width:820px){#decisionBox .dx-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -104,6 +117,23 @@ footer a{color:inherit}
       <div><b>5. Improve</b>Each cohort's scores and ramp times show which modules to fix before the next class starts.</div>
     </div>
   </section>
+
+<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For Factory&#x27;s sales leadership</p><p class="dx-rec"><b>Recommendation:</b> Gate each new seller&#x27;s ramp on certifications, and coach anyone who falls behind by week 3 instead of week 8.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>The cohort view shows who is ahead or behind on all six certifications at a glance.</li><li>Ramp milestones (first meeting, first pipeline, first deal) are tracked per person.</li><li>The practice rubric spells out what a strong answer to the hardest objection contains.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>The keyword checklist on this page stands in for a model grader that managers review.</li><li>Six certifications over eight weeks fits Factory&#x27;s sales cycle.</li></ul></div><div><h3>What would change the call</h3><ul><li>If certification scores don&#x27;t predict time to first deal after two cohorts, change the certifications.</li><li>If managers often overrule the grader, rewrite the rubric before scaling it.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for Factory&#x27;s sales leadership: Gate each new seller&#x27;s ramp on certifications, and coach anyone who falls behind by week 3 instead of week 8.
+
+Evidence:
+- The cohort view shows who is ahead or behind on all six certifications at a glance.
+- Ramp milestones (first meeting, first pipeline, first deal) are tracked per person.
+- The practice rubric spells out what a strong answer to the hardest objection contains.
+
+Assumptions:
+- The keyword checklist on this page stands in for a model grader that managers review.
+- Six certifications over eight weeks fits Factory&#x27;s sales cycle.
+
+What would change the call:
+- If certification scores don&#x27;t predict time to first deal after two cohorts, change the certifications.
+- If managers often overrule the grader, rewrite the rubric before scaling it.
+
+Demo: https://demos.nick.day/d/factory-8ff989/</textarea></section>
 </div></main>
 
 <footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Factory. <a href="https://nick.day">nick.day</a></div></footer>
@@ -161,5 +191,6 @@ $("strong").addEventListener("click",()=>{$("answer").value=STRONG;grade()});
 render();
 }
 </script>
+<script>(function(){var b=document.getElementById("dxCopy"),t=document.getElementById("dxText");if(!b)return;b.addEventListener("click",function(){var v=t.value;var show=function(){t.hidden=false;t.style.cssText="width:100%;margin-top:10px;font:13px/1.5 ui-monospace,monospace";t.rows=12;t.focus();t.select();done("Text shown below: copy it")};var done=function(m){b.textContent=m;setTimeout(function(){b.textContent="Copy executive summary"},1800)};if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){done("Copied")},function(){show()})}else{show()}});})();</script>
 </body>
 </html>

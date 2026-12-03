@@ -64,6 +64,19 @@ footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
 footer a{color:inherit}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.flowmap{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.flowmap,.mets{grid-template-columns:minmax(0,1fr)}}
+
+#decisionBox{margin-top:28px;background:var(--panel,#fff);border:2px solid var(--acc,#333);border-radius:14px;padding:18px}
+#decisionBox h2{margin:0 0 4px}
+#decisionBox .dx-rec{font-size:17px;line-height:1.5;margin:8px 0 14px}
+#decisionBox .dx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#decisionBox h3{font-size:14px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute,#666)}
+#decisionBox ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}
+#decisionBox li{margin:4px 0}
+#decisionBox .dx-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#decisionBox button{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--acc,#333);background:var(--acc,#333);color:#fff;cursor:pointer}
+#decisionBox button:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+#decisionBox .dx-note{font-size:13px;color:var(--mute,#666)}
+@media(max-width:820px){#decisionBox .dx-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -132,6 +145,23 @@ footer a{color:inherit}
   </div>
 
   <p class="note">Sample data only: every case, payer, rate and number on this page is made up to show the method. No patient information is used, and none of it is Forus data.</p>
+
+<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For Forus&#x27;s AI Operations leadership</p><p class="dx-rec"><b>Recommendation:</b> Let the agent act alone only above the confidence level that clears the quality bar, and send everything else to the frontline team.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>The confidence curve shows automation rate against error rate on 2,000 labeled cases.</li><li>Lowering the threshold to 90% still clears a 0.5% error bar and lets the agent finish 41% of cases.</li><li>Every failure mode has a control and a way to detect it.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>The eval set on this page is synthetic.</li><li>Two weeks of shadow mode run before the agent acts alone.</li></ul></div><div><h3>What would change the call</h3><ul><li>If the live error rate goes above the bar for a week, raise the threshold automatically and review.</li><li>If exception queues miss their time limits, slow the rollout before adding payers.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for Forus&#x27;s AI Operations leadership: Let the agent act alone only above the confidence level that clears the quality bar, and send everything else to the frontline team.
+
+Evidence:
+- The confidence curve shows automation rate against error rate on 2,000 labeled cases.
+- Lowering the threshold to 90% still clears a 0.5% error bar and lets the agent finish 41% of cases.
+- Every failure mode has a control and a way to detect it.
+
+Assumptions:
+- The eval set on this page is synthetic.
+- Two weeks of shadow mode run before the agent acts alone.
+
+What would change the call:
+- If the live error rate goes above the bar for a week, raise the threshold automatically and review.
+- If exception queues miss their time limits, slow the rollout before adding payers.
+
+Demo: https://demos.nick.day/d/forus-e3c0d4/</textarea></section>
 </div></main>
 
 <footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Forus's AI Operations team. Not affiliated with Forus. <a href="https://nick.day">nick.day</a></div></footer>
@@ -188,5 +218,6 @@ $("cases").addEventListener("click",e=>{const b=e.target.closest("button[data-i]
 render();renderCases();
 }
 </script>
+<script>(function(){var b=document.getElementById("dxCopy"),t=document.getElementById("dxText");if(!b)return;b.addEventListener("click",function(){var v=t.value;var show=function(){t.hidden=false;t.style.cssText="width:100%;margin-top:10px;font:13px/1.5 ui-monospace,monospace";t.rows=12;t.focus();t.select();done("Text shown below: copy it")};var done=function(m){b.textContent=m;setTimeout(function(){b.textContent="Copy executive summary"},1800)};if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){done("Copied")},function(){show()})}else{show()}});})();</script>
 </body>
 </html>

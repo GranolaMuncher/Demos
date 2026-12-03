@@ -83,6 +83,19 @@ footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
 footer a{color:inherit}
 @media(max-width:900px){.split,.gamegrid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.flow{grid-template-columns:minmax(0,1fr)}.adopt div{grid-template-columns:110px minmax(0,1fr) 40px}.ms{grid-template-columns:repeat(3,minmax(0,1fr))}.pads button{font-size:12px;padding:0 6px}}
+
+#decisionBox{margin-top:28px;background:var(--panel,#fff);border:2px solid var(--acc,#333);border-radius:14px;padding:18px}
+#decisionBox h2{margin:0 0 4px}
+#decisionBox .dx-rec{font-size:17px;line-height:1.5;margin:8px 0 14px}
+#decisionBox .dx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#decisionBox h3{font-size:14px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute,#666)}
+#decisionBox ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}
+#decisionBox li{margin:4px 0}
+#decisionBox .dx-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#decisionBox button{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--acc,#333);background:var(--acc,#333);color:#fff;cursor:pointer}
+#decisionBox button:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+#decisionBox .dx-note{font-size:13px;color:var(--mute,#666)}
+@media(max-width:820px){#decisionBox .dx-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -157,6 +170,23 @@ footer a{color:inherit}
       <div><b>5. Improve</b>Each quarter, measure on-time launches and initiative adoption, and simplify the steps that cause delays.</div>
     </div>
   </section>
+
+<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For SIE&#x27;s Head of Global Account Operations</p><p class="dx-rec"><b>Recommendation:</b> Run every third-party launch from one tracker that flags slipping milestones and stale executive contact weeks before the review.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>2 of the 8 sample titles are at risk, and both combine a slipped certification with no recent executive contact.</li><li>The lowest-adopted initiative is identified so it can go on every joint business review agenda.</li><li>The weekly leadership brief is drafted from the same tracker.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>Milestone and engagement data can be pulled from account plans and release calendars.</li><li>The titles and partners on the page are fictional.</li></ul></div><div><h3>What would change the call</h3><ul><li>If flagged risks don&#x27;t predict actual launch slips over two quarters, change the risk rules.</li><li>If account managers keep a separate tracker anyway, simplify this one until they don&#x27;t.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for SIE&#x27;s Head of Global Account Operations: Run every third-party launch from one tracker that flags slipping milestones and stale executive contact weeks before the review.
+
+Evidence:
+- 2 of the 8 sample titles are at risk, and both combine a slipped certification with no recent executive contact.
+- The lowest-adopted initiative is identified so it can go on every joint business review agenda.
+- The weekly leadership brief is drafted from the same tracker.
+
+Assumptions:
+- Milestone and engagement data can be pulled from account plans and release calendars.
+- The titles and partners on the page are fictional.
+
+What would change the call:
+- If flagged risks don&#x27;t predict actual launch slips over two quarters, change the risk rules.
+- If account managers keep a separate tracker anyway, simplify this one until they don&#x27;t.
+
+Demo: https://demos.nick.day/d/sony-interactive-9a39d9/</textarea></section>
 </div></main>
 
 <footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Sony Interactive Entertainment's Global Account Operations team. Not affiliated with or endorsed by Sony. <a href="https://nick.day">nick.day</a></div></footer>
@@ -268,5 +298,6 @@ addEventListener("keydown",e=>{if(!g||g.over)return;const i=["1","2","3","4"].in
 draw();
 }
 </script>
+<script>(function(){var b=document.getElementById("dxCopy"),t=document.getElementById("dxText");if(!b)return;b.addEventListener("click",function(){var v=t.value;var show=function(){t.hidden=false;t.style.cssText="width:100%;margin-top:10px;font:13px/1.5 ui-monospace,monospace";t.rows=12;t.focus();t.select();done("Text shown below: copy it")};var done=function(m){b.textContent=m;setTimeout(function(){b.textContent="Copy executive summary"},1800)};if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){done("Copied")},function(){show()})}else{show()}});})();</script>
 </body>
 </html>

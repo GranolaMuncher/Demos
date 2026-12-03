@@ -61,6 +61,19 @@ footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
 footer a{color:inherit}
 @media(max-width:960px){.grid2,.grid2b{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.stage{grid-template-columns:100px minmax(0,1fr) 56px}}
+
+#decisionBox{margin-top:28px;background:var(--panel,#fff);border:2px solid var(--acc,#333);border-radius:14px;padding:18px}
+#decisionBox h2{margin:0 0 4px}
+#decisionBox .dx-rec{font-size:17px;line-height:1.5;margin:8px 0 14px}
+#decisionBox .dx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#decisionBox h3{font-size:14px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute,#666)}
+#decisionBox ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}
+#decisionBox li{margin:4px 0}
+#decisionBox .dx-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#decisionBox button{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--acc,#333);background:var(--acc,#333);color:#fff;cursor:pointer}
+#decisionBox button:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+#decisionBox .dx-note{font-size:13px;color:var(--mute,#666)}
+@media(max-width:820px){#decisionBox .dx-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -157,6 +170,23 @@ footer a{color:inherit}
   </section>
 
   <p class="note">Sample data only: segments, numbers, plans and pricing are made up to show the approach. None of it is Fin or Salesforce data.</p>
+
+<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For Fin&#x27;s sales leadership</p><p class="dx-rec"><b>Recommendation:</b> Call the quarter between the reps&#x27; number and the model&#x27;s, fix the security-review bottleneck, and keep usage growth in the comp plan.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>The gap between rep calls and the model sits mostly in Enterprise and Ecommerce, with reasons.</li><li>Security review takes 21 days against a 10-day benchmark.</li><li>Comp weighted only on new ARR gives reps no reason to help customers increase usage.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>Segments, quotas and pricing on the page are illustrative.</li><li>Usage revenue is forecast as its own line, separate from bookings.</li></ul></div><div><h3>What would change the call</h3><ul><li>If the model beats rep calls for two straight quarters, weight it more heavily in the call.</li><li>If the comp change doesn&#x27;t move usage ramp within two quarters, revisit the weighting.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for Fin&#x27;s sales leadership: Call the quarter between the reps&#x27; number and the model&#x27;s, fix the security-review bottleneck, and keep usage growth in the comp plan.
+
+Evidence:
+- The gap between rep calls and the model sits mostly in Enterprise and Ecommerce, with reasons.
+- Security review takes 21 days against a 10-day benchmark.
+- Comp weighted only on new ARR gives reps no reason to help customers increase usage.
+
+Assumptions:
+- Segments, quotas and pricing on the page are illustrative.
+- Usage revenue is forecast as its own line, separate from bookings.
+
+What would change the call:
+- If the model beats rep calls for two straight quarters, weight it more heavily in the call.
+- If the comp change doesn&#x27;t move usage ramp within two quarters, revisit the weighting.
+
+Demo: https://demos.nick.day/d/fin-e17cd9/</textarea></section>
 </div></main>
 
 <footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Fin's Sales Operations team. Not affiliated with Fin or Salesforce. <a href="https://nick.day">nick.day</a></div></footer>
@@ -224,5 +254,6 @@ $("flowCall").innerHTML="<b>Biggest bottleneck: security review</b>, 21 days aga
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}));
 }
 </script>
+<script>(function(){var b=document.getElementById("dxCopy"),t=document.getElementById("dxText");if(!b)return;b.addEventListener("click",function(){var v=t.value;var show=function(){t.hidden=false;t.style.cssText="width:100%;margin-top:10px;font:13px/1.5 ui-monospace,monospace";t.rows=12;t.focus();t.select();done("Text shown below: copy it")};var done=function(m){b.textContent=m;setTimeout(function(){b.textContent="Copy executive summary"},1800)};if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){done("Copied")},function(){show()})}else{show()}});})();</script>
 </body>
 </html>

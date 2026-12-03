@@ -71,6 +71,19 @@ footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
 footer a{color:inherit}
 @media(max-width:960px){.grid2,.grid2b,.team{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.funnel div.st{grid-template-columns:96px minmax(0,1fr) 70px}}
+
+#decisionBox{margin-top:28px;background:var(--panel,#fff);border:2px solid var(--acc,#333);border-radius:14px;padding:18px}
+#decisionBox h2{margin:0 0 4px}
+#decisionBox .dx-rec{font-size:17px;line-height:1.5;margin:8px 0 14px}
+#decisionBox .dx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#decisionBox h3{font-size:14px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute,#666)}
+#decisionBox ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}
+#decisionBox li{margin:4px 0}
+#decisionBox .dx-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#decisionBox button{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--acc,#333);background:var(--acc,#333);color:#fff;cursor:pointer}
+#decisionBox button:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+#decisionBox .dx-note{font-size:13px;color:var(--mute,#666)}
+@media(max-width:820px){#decisionBox .dx-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -165,6 +178,23 @@ footer a{color:inherit}
   </section>
 
   <p class="note">Sample data only: sellers, lots, prices, rates and plans are made up to show the approach. None of it is B-Stock data.</p>
+
+<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For B-Stock&#x27;s sales and marketing leadership</p><p class="dx-rec"><b>Recommendation:</b> Forecast GMV from seller supply, sell-through and buyer bid depth, and pay BDRs on accepted SALs and AEs on a new seller&#x27;s first 90 days of revenue.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>The forecast separates existing sellers, new-seller ramp and buyer demand, so each leader owns a driver.</li><li>The biggest funnel leak, MQL to SAL, comes with a specific fix.</li><li>Each commission plan pays for the behavior that moves GMV, not just activity.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>Sellers, lots, prices and rates on the page are illustrative.</li><li>New sellers ramp over two to three months.</li></ul></div><div><h3>What would change the call</h3><ul><li>If forecast error stays above 5% after two quarters, split the forecast by category.</li><li>If SAL acceptance rises but SQOs don&#x27;t, tighten the SAL definition.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for B-Stock&#x27;s sales and marketing leadership: Forecast GMV from seller supply, sell-through and buyer bid depth, and pay BDRs on accepted SALs and AEs on a new seller&#x27;s first 90 days of revenue.
+
+Evidence:
+- The forecast separates existing sellers, new-seller ramp and buyer demand, so each leader owns a driver.
+- The biggest funnel leak, MQL to SAL, comes with a specific fix.
+- Each commission plan pays for the behavior that moves GMV, not just activity.
+
+Assumptions:
+- Sellers, lots, prices and rates on the page are illustrative.
+- New sellers ramp over two to three months.
+
+What would change the call:
+- If forecast error stays above 5% after two quarters, split the forecast by category.
+- If SAL acceptance rises but SQOs don&#x27;t, tighten the SAL definition.
+
+Demo: https://demos.nick.day/d/b-stock-991946/</textarea></section>
 </div></main>
 
 <footer class="band"><div class="wrap">Built by Nicholas Day as a demo for B-Stock's Revenue Operations team. Not affiliated with B-Stock. <a href="https://nick.day">nick.day</a></div></footer>
@@ -228,5 +258,6 @@ $("roles").addEventListener("click",e=>{const b=e.target.closest("button");if(b)
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}));
 }
 </script>
+<script>(function(){var b=document.getElementById("dxCopy"),t=document.getElementById("dxText");if(!b)return;b.addEventListener("click",function(){var v=t.value;var show=function(){t.hidden=false;t.style.cssText="width:100%;margin-top:10px;font:13px/1.5 ui-monospace,monospace";t.rows=12;t.focus();t.select();done("Text shown below: copy it")};var done=function(m){b.textContent=m;setTimeout(function(){b.textContent="Copy executive summary"},1800)};if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){done("Copied")},function(){show()})}else{show()}});})();</script>
 </body>
 </html>

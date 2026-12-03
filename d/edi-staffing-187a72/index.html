@@ -72,6 +72,19 @@ footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
 footer a{color:inherit}
 @media(max-width:960px){.grid2,.plan{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.sec div.row{grid-template-columns:minmax(0,1fr) 80px 48px}}
+
+#decisionBox{margin-top:28px;background:var(--panel,#fff);border:2px solid var(--acc,#333);border-radius:14px;padding:18px}
+#decisionBox h2{margin:0 0 4px}
+#decisionBox .dx-rec{font-size:17px;line-height:1.5;margin:8px 0 14px}
+#decisionBox .dx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#decisionBox h3{font-size:14px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute,#666)}
+#decisionBox ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}
+#decisionBox li{margin:4px 0}
+#decisionBox .dx-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#decisionBox button{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--acc,#333);background:var(--acc,#333);color:#fff;cursor:pointer}
+#decisionBox button:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+#decisionBox .dx-note{font-size:13px;color:var(--mute,#666)}
+@media(max-width:820px){#decisionBox .dx-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -160,6 +173,23 @@ footer a{color:inherit}
   </section>
 
   <p class="note">Sample data only: job orders, candidates, companies, accounts and prices are made up to show the approach. None of it is EDI Staffing data.</p>
+
+<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For EDI Staffing&#x27;s CEO</p><p class="dx-rec"><b>Recommendation:</b> Ship the job-order-to-shortlist flow first, get MFA to 100%, and cut the $1,340 a month of unused tools.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>Shortlists go from about 2 hours to 8 minutes, with a recruiter approving every message.</li><li>Weekly hiring signals give salespeople a list of companies that need people now.</li><li>The security baseline and tool audit are what client security questionnaires ask about.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>JobDiva data is clean enough to search candidates by skill.</li><li>Prices and companies on the page are illustrative.</li></ul></div><div><h3>What would change the call</h3><ul><li>If recruiters edit most shortlists heavily, tune the matching before rolling it out to everyone.</li><li>If a hiring-signal sequence books no meetings in 4 weeks, change the signal, not the email.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for EDI Staffing&#x27;s CEO: Ship the job-order-to-shortlist flow first, get MFA to 100%, and cut the $1,340 a month of unused tools.
+
+Evidence:
+- Shortlists go from about 2 hours to 8 minutes, with a recruiter approving every message.
+- Weekly hiring signals give salespeople a list of companies that need people now.
+- The security baseline and tool audit are what client security questionnaires ask about.
+
+Assumptions:
+- JobDiva data is clean enough to search candidates by skill.
+- Prices and companies on the page are illustrative.
+
+What would change the call:
+- If recruiters edit most shortlists heavily, tune the matching before rolling it out to everyone.
+- If a hiring-signal sequence books no meetings in 4 weeks, change the signal, not the email.
+
+Demo: https://demos.nick.day/d/edi-staffing-187a72/</textarea></section>
 </div></main>
 
 <footer class="band"><div class="wrap">Built by Nicholas Day as a demo for EDI Staffing. Not affiliated with EDI Staffing. <a href="https://nick.day">nick.day</a></div></footer>
@@ -218,5 +248,6 @@ $("stackTot").textContent="$"+STACK.reduce((a,s)=>a+s[2],0).toLocaleString("en-U
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}));
 }
 </script>
+<script>(function(){var b=document.getElementById("dxCopy"),t=document.getElementById("dxText");if(!b)return;b.addEventListener("click",function(){var v=t.value;var show=function(){t.hidden=false;t.style.cssText="width:100%;margin-top:10px;font:13px/1.5 ui-monospace,monospace";t.rows=12;t.focus();t.select();done("Text shown below: copy it")};var done=function(m){b.textContent=m;setTimeout(function(){b.textContent="Copy executive summary"},1800)};if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){done("Copied")},function(){show()})}else{show()}});})();</script>
 </body>
 </html>

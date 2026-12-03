@@ -36,7 +36,7 @@ p{margin:0}
 .rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:16px;align-items:end;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px;margin-top:24px}
 .rules label{display:block;font-size:14px;color:var(--mute)}
 .rules output{color:var(--ink);font-weight:700;float:right;margin-left:8px}
-input[type=range]{width:100%;height:44px;accent-color:var(--warm);background:transparent}
+input[type=range]{width:100%;height:44px;accent-color:var(--warm);background:transparent;margin:0}
 button{font:700 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--edge);background:var(--warm);color:#0b1433;cursor:pointer;white-space:nowrap}
 button.ghost{background:transparent;color:var(--ink)}
 button:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--cool);outline-offset:2px}
@@ -77,6 +77,19 @@ footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
 footer a{color:var(--cool)}
 @media(max-width:900px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow div::after{display:none}}
 @media(max-width:600px){.head,.split{grid-template-columns:minmax(0,1fr)}.board,.rules,.flow{grid-template-columns:minmax(0,1fr)}.lane{min-height:0}.tally{grid-template-columns:repeat(2,minmax(0,1fr))}.tally b{font-size:24px}}
+
+#decisionBox{--acc:#3b4fd8;margin-top:28px;background:var(--panel,#fff);border:2px solid var(--acc,#333);border-radius:14px;padding:18px}
+#decisionBox h2{margin:0 0 4px}
+#decisionBox .dx-rec{font-size:17px;line-height:1.5;margin:8px 0 14px}
+#decisionBox .dx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#decisionBox h3{font-size:14px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute,#666)}
+#decisionBox ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}
+#decisionBox li{margin:4px 0}
+#decisionBox .dx-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#decisionBox button{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--acc,#333);background:var(--acc,#333);color:#fff;cursor:pointer}
+#decisionBox button:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+#decisionBox .dx-note{font-size:13px;color:var(--mute,#666)}
+@media(max-width:820px){#decisionBox .dx-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -119,6 +132,23 @@ footer a{color:var(--cool)}
       <div><b>5. Review</b>A morning digest in Slack, plus a weekly check of which lanes convert, so the thresholds get tuned on real results.</div>
     </div>
   </section>
+
+<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For Hyperbound&#x27;s sales leadership</p><p class="dx-rec"><b>Recommendation:</b> Route every inbound lead by a fit score and an intent score, weighting companies that are hiring SDRs and AEs highest.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>Hyperbound sells faster rep ramp, so open SDR and AE roles are the clearest buying signal on the board.</li><li>Fit (out of 60) and intent (out of 40) are scored separately, so every routing decision shows its reasons.</li><li>The thresholds are adjustable and the board re-routes live, so the rules can be tuned on real conversion data.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>Enrichment (sales headcount, open roles, CRM, funding) is available from Clay for most leads.</li><li>The lane response targets (1 hour, 4 hours, 24 hours) fit current AE and SDR capacity.</li></ul></div><div><h3>What would change the call</h3><ul><li>If enterprise-lane leads don&#x27;t convert better than mid-market after 30 days, merge the two lanes.</li><li>If high-scoring free-plan signups rarely buy, cut the points that source earns.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for Hyperbound&#x27;s sales leadership: Route every inbound lead by a fit score and an intent score, weighting companies that are hiring SDRs and AEs highest.
+
+Evidence:
+- Hyperbound sells faster rep ramp, so open SDR and AE roles are the clearest buying signal on the board.
+- Fit (out of 60) and intent (out of 40) are scored separately, so every routing decision shows its reasons.
+- The thresholds are adjustable and the board re-routes live, so the rules can be tuned on real conversion data.
+
+Assumptions:
+- Enrichment (sales headcount, open roles, CRM, funding) is available from Clay for most leads.
+- The lane response targets (1 hour, 4 hours, 24 hours) fit current AE and SDR capacity.
+
+What would change the call:
+- If enterprise-lane leads don&#x27;t convert better than mid-market after 30 days, merge the two lanes.
+- If high-scoring free-plan signups rarely buy, cut the points that source earns.
+
+Demo: https://demos.nick.day/d/hyperbound-2plluw/</textarea></section>
 </div></main>
 
 <footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Hyperbound. <a href="https://nick.day">nick.day</a> · <a href="https://github.com/GranolaMuncher">github.com/GranolaMuncher</a></div></footer>
@@ -206,5 +236,6 @@ $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.write
 reset();
 }
 </script>
+<script>(function(){var b=document.getElementById("dxCopy"),t=document.getElementById("dxText");if(!b)return;b.addEventListener("click",function(){var v=t.value;var show=function(){t.hidden=false;t.style.cssText="width:100%;margin-top:10px;font:13px/1.5 ui-monospace,monospace";t.rows=12;t.focus();t.select();done("Text shown below: copy it")};var done=function(m){b.textContent=m;setTimeout(function(){b.textContent="Copy executive summary"},1800)};if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){done("Copied")},function(){show()})}else{show()}});})();</script>
 </body>
 </html>
