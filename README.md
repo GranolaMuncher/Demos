@@ -7,10 +7,10 @@ Each demo lives at `d/<company>-<random>/index.html` and is shared only by direc
 ## Add a demo
 
 ```bash
-./new-demo.sh "Acme" path/to/demo.html
+./new-demo.sh "Acme" path/to/demo.html revops "Forecast cockpit" "A forecast the CFO trusts"
 ```
 
-The script makes the unlisted folder, adds the noindex tags and the "nick.day" bar at the top if they're missing and prints the link to send. Commit and push to the branch GitHub Pages deploys from (currently `claude/charming-heisenberg-72i0f5`); it goes live in about a minute.
+The script makes the unlisted folder, adds the noindex tags and the "nick.day" bar at the top if they're missing, and prints the link to send. It also adds a desk for the demo in the 3D demo office (`d/office-7c41e2/`). The third argument picks the wing: `revops`, `sales`, `fde`, `enable` or `ops`. The label and blurb appear on the desk, so they can't name the company, and the script refuses them if they do. Commit and push to the branch GitHub Pages deploys from (currently `claude/charming-heisenberg-72i0f5`); it goes live in about a minute.
 
 ## One-time setup
 
