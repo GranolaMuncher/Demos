@@ -25,7 +25,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(PALETTE.night);
 
-const VIEW = 19; // world units visible vertically
+const VIEW = 14.5; // world units visible vertically
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
 const CAM_OFFSET = new THREE.Vector3(16, 18, 16);
 
