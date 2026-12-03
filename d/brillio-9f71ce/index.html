@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Forward Deployed Engagement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f8;--panel:#fff;--ink:#101828;--mute:#566174;--edge:#dde2ea;--acc:#1d4ed8;--accbg:#e7edfd;--c2:#0f766e;--c2bg:#e0f2ef;--good:#177a45;--goodbg:#e2f3e9;--bad:#b42318;--badbg:#fbe5e2;--warn:#8a5a00;--warnbg:#fdf2d6;--grid:#e9edf2}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--panel:#161b24;--ink:#e8edf5;--mute:#9da7b8;--edge:#283141;--acc:#8fb0ff;--accbg:#1b2645;--c2:#5fd3c4;--c2bg:#143430;--good:#6fd49a;--goodbg:#15301f;--bad:#ff8f84;--badbg:#3a1a18;--warn:#f2c060;--warnbg:#382b11;--grid:#202836}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+h1{font:600 clamp(32px,4.6vw,50px)/1.06 "Newsreader",Georgia,serif;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:20px;font-weight:700;margin:0;letter-spacing:-.01em}
+h3{font-size:16px;font-weight:700;margin:0}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.lede{color:var(--mute);margin-top:12px;max-width:72ch}
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:22px}
+.stages button{font:600 14px "Inter",sans-serif;min-height:52px;padding:6px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer;text-align:left;line-height:1.25}
+.stages button small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.stages button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.stages button[aria-selected=true] small{color:#dfe6ff}
+button{font:600 14px "Inter",sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--accbg);border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+.panel{display:none;margin-top:16px}.panel.on{display:block}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpis div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px}
+.kpis b{display:block;font-size:26px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpis span{font-size:13px;color:var(--mute)}
+.kpis em{font-style:normal;font-size:13px;font-weight:600}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid3{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.st{border:1px solid var(--edge);border-radius:10px;padding:10px;background:var(--panel);font-size:13px;cursor:pointer;text-align:left;font-family:inherit;color:inherit;min-height:44px}
+.st b{display:block;font-size:13.5px}
+.st .t{display:block;font-weight:700;color:var(--acc);margin-top:4px}
+.st.hot{border-color:var(--bad);background:var(--badbg)}
+.st.sel{box-shadow:0 0 0 2px var(--ink)}
+.pain{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);font-size:15px}
+.ps{font:500 22px/1.35 "Newsreader",Georgia,serif;padding:6px 0 2px}
+.ctrl label{display:block;font-size:14px;color:var(--mute);margin-top:6px}
+.ctrl output{float:right;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:34px;accent-color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.p-good{background:var(--goodbg);color:var(--good)}.p-bad{background:var(--badbg);color:var(--bad)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-acc{background:var(--accbg);color:var(--acc)}
+.pod{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pod span{font-size:13px;border:1px solid var(--edge);border-radius:999px;padding:3px 10px;background:var(--bg)}
+.callout{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--accbg);font-size:15px}
+.gate div.g{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px 70px;gap:8px;padding:8px 0;border-top:1px solid var(--edge);font-size:14px;align-items:center}
+.gate .h{font-size:12px;color:var(--mute);font-weight:600;border-top:0}
+.gate b{text-align:right;font-variant-numeric:tabular-nums}
+.decide{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.memo{font-size:15px;line-height:1.6}
+.memo h3{margin:12px 0 4px}
+.memo ul{margin:4px 0;padding-left:20px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:960px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.gate div.g{grid-template-columns:minmax(0,1fr) 64px 64px 52px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<header class="band"><div class="wrap">
+  <h1>Embedded in a PBM's pharmacy help desk, from first shadow shift to a scale-or-stop decision</h1>
+  <p class="lede">A working sketch of one forward-deployed engagement as Brillio's Forward Deployed Strategist, for a fictional pharmacy benefit manager. The problem: pharmacists call the help desk when a prescription claim is rejected at the counter, and patients wait. Follow it through the four stages the role owns: understand the operation, define the problem and the business case, deliver with the pod, then measure and decide whether to scale, refine, pause or stop.</p>
+  <div class="stages" role="tablist">
+    <button role="tab" aria-selected="true" data-p="disc">1. Discover<small>Weeks 1–3 · shadow and map</small></button>
+    <button role="tab" aria-selected="false" data-p="def">2. Define<small>Weeks 3–4 · problem and case</small></button>
+    <button role="tab" aria-selected="false" data-p="del">3. Deliver<small>Weeks 5–12 · build with the pod</small></button>
+    <button role="tab" aria-selected="false" data-p="val">4. Decide<small>Weeks 13–16 · evidence</small></button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+  <section class="panel on" id="disc" role="tabpanel">
+    <div class="kpis">
+      <div><b>118K</b><span>Calls a month from pharmacies about rejected claims</span></div>
+      <div><b>9.4 min</b><span>Average handle time per call</span></div>
+      <div><b>71%</b><span>Resolved on the first call</span><br><em class="neg">29% call back or escalate</em></div>
+      <div><b>14 min</b><span>Patient waits at the counter, median</span></div>
+    </div>
+    <div class="box">
+      <div class="boxhead"><h2>How a call actually works today</h2><span class="note" style="margin:0">Mapped from 40 hours shadowing agents at two sites. Select a step.</span></div>
+      <div class="flow" id="flow"></div>
+      <div class="pain" id="pain"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="def" role="tabpanel">
+    <div class="grid3">
+      <div class="box ctrl">
+        <h2 style="margin-bottom:6px">Business case inputs</h2>
+        <label for="adopt">Agents using the assistant <output id="oAdopt"></output></label><input type="range" id="adopt" min="20" max="100" step="5" value="70">
+        <label for="aht">Handle-time saved per call <output id="oAht"></output></label><input type="range" id="aht" min="0.5" max="5" step="0.1" value="2.6">
+        <label for="fcr">First-call resolution gain <output id="oFcr"></output></label><input type="range" id="fcr" min="0" max="15" value="8">
+        <label for="cost">Loaded agent cost per minute <output id="oCost"></output></label><input type="range" id="cost" min="0.5" max="1.5" step="0.05" value="0.85">
+        <label for="build">Build + first-year run cost ($K) <output id="oBuild"></output></label><input type="range" id="build" min="300" max="2500" step="50" value="1100">
+      </div>
+      <div>
+        <div class="box">
+          <h2 style="margin-bottom:4px">Problem statement</h2>
+          <p class="ps">Help desk agents spend most of each rejected-claim call looking up the reason across four systems and choosing an override from memory. Calls run long, 29% need a second contact, and patients wait at the counter.</p>
+          <p class="note" style="margin-top:8px"><b>Not the problem:</b> rejection rates themselves (that's plan design, owned by Clinical); agent staffing levels.</p>
+        </div>
+        <div class="kpis" id="caseK" style="margin:16px 0 0"></div>
+        <div class="callout" id="caseCall"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="del" role="tabpanel">
+    <div class="grid2">
+      <div class="box">
+        <h2>The pod</h2>
+        <div class="pod"><span>Forward Deployed Strategist (me)</span><span>Product owner, help desk ops</span><span>2 engineers</span><span>Data engineer</span><span>Architect</span><span>Pharmacist SME</span><span>Compliance partner</span><span>2 frontline agent champions</span></div>
+        <h3 style="margin-top:16px">What we built</h3>
+        <p style="font-size:15px;margin-top:4px">An assistant inside the agent's existing desktop: it reads the reject code, the claim, the member's plan rules and the drug's formulary status, then shows the likely cause, the allowed fix, and the exact override steps with the policy it comes from. The agent decides and acts; the assistant never submits an override itself.</p>
+        <h3 style="margin-top:16px">Risks and dependencies</h3>
+        <table style="margin-top:6px"><thead><tr><th>Item</th><th>Owner</th><th>Status</th></tr></thead><tbody>
+          <tr><td>PHI in prompts: approved model, logging rules</td><td>Compliance + Architect</td><td><span class="pill p-good">Cleared</span></td></tr>
+          <tr><td>Read access to claims and plan-rules systems</td><td>Data engineer + IT</td><td><span class="pill p-good">Done</span></td></tr>
+          <tr><td>Formulary feed is weekly; some answers stale</td><td>Data engineer</td><td><span class="pill p-warn">Daily feed in sprint 5</span></td></tr>
+          <tr><td>Agent desktop change freeze in Q4</td><td>Product owner</td><td><span class="pill p-warn">Launch moved before freeze</span></td></tr>
+          <tr><td>Union notice for monitoring tools at site B</td><td>Help desk ops + HR</td><td><span class="pill p-bad">Open: blocks site B</span></td></tr>
+        </tbody></table>
+      </div>
+      <div class="box tablewrap">
+        <h2 style="margin-bottom:8px">Decision log</h2>
+        <table><thead><tr><th>Decision</th><th>Options weighed</th><th>Why</th></tr></thead><tbody>
+          <tr><td><b>Assist, don't automate</b></td><td>Auto-apply overrides vs suggest to agent</td><td>Overrides carry cost and clinical risk; a wrong auto-override is worse than a slow call. Revisit after 3 months of accuracy data.</td></tr>
+          <tr><td><b>Start with top 12 reject codes</b></td><td>All 140 codes vs top 12 (68% of volume)</td><td>Ships in 8 weeks instead of 6 months; the long tail stays manual.</td></tr>
+          <tr><td><b>Cite the policy on every answer</b></td><td>Answer only vs answer + source</td><td>Agents trust it, QA can audit it, and Compliance signed off faster.</td></tr>
+          <tr><td><b>Pilot at one site first</b></td><td>Both sites vs site A</td><td>Site B blocked by the union notice; site A gives a clean comparison group.</td></tr>
+          <tr><td><b>Build in the existing desktop</b></td><td>New app vs existing agent desktop</td><td>No new screen to learn; adoption risk was the bigger risk than build effort.</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="val" role="tabpanel">
+    <div class="grid2">
+      <div class="box gate">
+        <div class="boxhead"><h2>Pilot vs comparison group</h2><span class="note" style="margin:0">Site A, 6 weeks, 96 agents</span></div>
+        <div class="g h"><span>Measure</span><b>Baseline</b><b>Pilot</b><b>Gate</b></div>
+        <div id="gate"></div>
+        <div class="decide" id="decide"></div>
+      </div>
+      <div class="box memo" id="memo"></div>
+    </div>
+  </section>
+
+  <p class="note">Sample data only: the PBM, sites, volumes, costs and results are made up to show how the engagement would run. No patient or company data is used, and none of it is Brillio or client data.</p>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Brillio. Not affiliated with Brillio. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const STEPS=[
+  {n:"Pharmacy calls",t:"0.5 min",p:"IVR asks for the pharmacy ID twice; 12% of calls drop here.",hot:false},
+  {n:"Identify member and claim",t:"1.4 min",p:"Agents re-key the member ID because the IVR entry isn't passed through.",hot:false},
+  {n:"Find the reject reason",t:"3.6 min",p:"The biggest time sink. The reject code is in the claims system, plan rules are in a second system, formulary in a third, and past overrides in a fourth. Agents tab between all four while the pharmacist waits.",hot:true},
+  {n:"Choose a fix",t:"2.1 min",p:"Agents pick an override or tell the pharmacy what to change, mostly from memory and a 300-page job aid. New agents escalate 2x as often. This is where most second calls come from.",hot:true},
+  {n:"Apply and confirm",t:"1.2 min",p:"Override applied; pharmacy re-runs the claim while the agent waits on the line.",hot:false},
+  {n:"Wrap-up notes",t:"0.6 min",p:"Free-text notes; reasons aren't coded, so nobody can see which rejects drive the most calls.",hot:false}
+];
+let si=2;
+function disc(){
+  $("flow").innerHTML=STEPS.map((s,i)=>'<button class="st'+(s.hot?" hot":"")+(i===si?" sel":"")+'" data-i="'+i+'"><b>'+(i+1)+'. '+s.n+'</b><span class="t">'+s.t+'</span></button>').join("");
+  const s=STEPS[si];
+  $("pain").innerHTML='<b>'+s.n+' ('+s.t+'):</b> '+s.p+(s.hot?' <span class="pill p-bad">High-value problem</span>':'');
+}
+$("flow").addEventListener("click",e=>{const b=e.target.closest(".st");if(b){si=+b.dataset.i;disc()}});disc();
+
+function biz(){
+  const a=+$("adopt").value/100,h=+$("aht").value,f=+$("fcr").value/100,c=+$("cost").value,bc=+$("build").value;
+  $("oAdopt").textContent=Math.round(a*100)+"%";$("oAht").textContent=h.toFixed(1)+" min";$("oFcr").textContent="+"+Math.round(f*100)+" pts";$("oCost").textContent="$"+c.toFixed(2);$("oBuild").textContent="$"+bc.toLocaleString("en-US")+"K";
+  const calls=118000*12,timeSave=calls*a*h*c/1000,repeat=calls*a*f*9.4*c/1000,val=timeSave+repeat,pay=bc/(val/12);
+  $("caseK").innerHTML=[["Handle-time savings / yr","$"+Math.round(timeSave).toLocaleString("en-US")+"K"],["Fewer repeat calls / yr","$"+Math.round(repeat).toLocaleString("en-US")+"K"],["Total value / yr","$"+(val/1000).toFixed(1)+"M"],["Payback",pay.toFixed(1)+" months"]].map(k=>'<div><b>'+k[1]+'</b><span>'+k[0]+'</span></div>').join("");
+  $("caseCall").innerHTML="<b>Read this honestly:</b> the case works if agents actually use the assistant. At "+Math.round(a*100)+"% adoption it pays back in "+pay.toFixed(1)+" months; "+(pay>18?"that's too slow to justify a full build, so I'd shrink the scope to the top 5 reject codes first.":"the biggest risk isn't the model, it's adoption, so the pilot gate measures adoption as hard as handle time.")+" Patient wait time isn't in the dollars, but it's the measure the client's clinical leaders care about most.";
+}
+["adopt","aht","fcr","cost","build"].forEach(id=>$(id).addEventListener("input",biz));biz();
+
+const G=[["Handle time","9.4 min","7.1 min","≤ 7.8 min",true],["First-call resolution","71%","78%","≥ 76%",true],["Patient counter wait (median)","14 min","9 min","≤ 11 min",true],["Agents using it weekly","—","64%","≥ 70%",false],["Answers correct (QA sample of 400)","—","96.5%","≥ 97%",false],["Cost per call","$8.00","$6.30","≤ $6.80",true]];
+let choice=null;
+function val(){
+  $("gate").innerHTML=G.map(g=>'<div class="g"><span>'+g[0]+' <span class="note" style="margin:0">(gate '+g[3]+')</span></span><b>'+g[1]+'</b><b>'+g[2]+'</b><b><span class="pill '+(g[4]?"p-good":"p-warn")+'">'+(g[4]?"Pass":"Miss")+'</span></b></div>').join("");
+  $("decide").innerHTML=["Scale","Refine","Pause","Stop"].map(d=>'<button data-d="'+d+'" aria-pressed="'+(choice===d)+'">'+d+'</button>').join("");
+  const rec="Refine";
+  const c=choice||rec;
+  const txt={
+    Scale:"<p>Scaling now means rolling out to site B and all 140 reject codes. The evidence doesn't support that yet: two of six gates are missed, and accuracy below 97% across 140 codes would mean thousands of wrong suggestions a month.</p>",
+    Refine:"<p>Four of six gates pass, and the value is real: handle time down 2.3 minutes and patients waiting 5 fewer minutes at the counter. Two gates miss for reasons we can fix in 4 weeks:</p><ul><li><b>Adoption 64% vs 70%:</b> night-shift agents weren't trained; the 3 agent champions run sessions next week.</li><li><b>Accuracy 96.5% vs 97%:</b> 11 of the 14 wrong answers came from the weekly formulary feed; the daily feed lands in sprint 5.</li></ul><p>Then re-run the gate and decide on site B.</p>",
+    Pause:"<p>Pausing would protect the Q4 change freeze but lose the momentum with agents who now rely on it. Only worth it if the formulary feed slips past the freeze.</p>",
+    Stop:"<p>Stopping isn't supported by the evidence: the value case clears its bar at current adoption. I'd recommend stop only if accuracy fell below 95% after the feed fix.</p>"
+  };
+  $("memo").innerHTML='<h2>Recommendation to the sponsor: <span style="color:var(--acc)">'+rec+'</span></h2>'+(choice&&choice!==rec?'<p class="note" style="margin:4px 0 0">You selected <b>'+choice+'</b>. Here is what that would mean:</p>':'<p class="note" style="margin:4px 0 0">Pick a decision on the left to see the case for it.</p>')+
+    '<h3>'+c+'</h3>'+txt[c]+
+    '<h3>Ownership after hand-off</h3><ul><li>Help desk ops owns the tool and its weekly KPIs.</li><li>QA samples 400 answers a month against a 97% bar.</li><li>The data team owns the formulary and plan-rules feeds.</li><li>I stay through the site B rollout, then transfer.</li></ul>';
+}
+$("decide").addEventListener("click",e=>{const b=e.target.closest("button");if(b){choice=b.dataset.d;val()}});
+val();
+document.querySelectorAll(".stages button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".stages button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}));
+}
+</script>
+</body>
+</html>
