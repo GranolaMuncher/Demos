@@ -22,6 +22,9 @@ export const PALETTE = {
   night: 0x241d2b,
 };
 
+// Job-hunt scoreboard on the lobby whiteboard. Update these two numbers.
+export const TALLY = { rejections: 3, interviews: 0 };
+
 export const LOBBY = {
   id: 'lobby', name: 'Lobby', key: '0', col: 1, row: 0,
   floor: 0xc79f74, color: 0xe0a45a,

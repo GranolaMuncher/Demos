@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { CELL, PALETTE, LOBBY, WINGS, LINKS, DEMOS } from './data.js';
+import { CELL, PALETTE, LOBBY, WINGS, LINKS, DEMOS, TALLY } from './data.js';
+import { buildTallyBoard } from './tally.js';
 import { buildStation, decorateRoom, decorateLobby, makeLabel } from './props.js';
 import { createAvatar } from './avatar.js';
 import { createUI } from './ui.js';
@@ -174,6 +175,18 @@ const doorsOf = (c) => ({
 {
   const lobby = decorateLobby({ size: CELL, doors: doorsOf(LOBBY), wings: WINGS });
   placeLocal(lobby.group, lobby.colliders, center(LOBBY));
+
+  // Job-hunt scoreboard: a rolling whiteboard angled toward the camera.
+  const board = buildTallyBoard(TALLY);
+  const yaw = Math.PI / 4, c = Math.cos(yaw), s = Math.sin(yaw);
+  board.group.rotation.y = yaw;
+  const pts = board.colliders.flatMap((b) => [[b.minX, b.minZ], [b.maxX, b.minZ], [b.minX, b.maxZ], [b.maxX, b.maxZ]])
+    .map(([x, z]) => [x * c + z * s, -x * s + z * c]);
+  const rotated = [{
+    minX: Math.min(...pts.map((p) => p[0])), maxX: Math.max(...pts.map((p) => p[0])),
+    minZ: Math.min(...pts.map((p) => p[1])), maxZ: Math.max(...pts.map((p) => p[1])),
+  }];
+  placeLocal(board.group, rotated, center(LOBBY).add(new THREE.Vector3(-4.6, 0, -3.6)));
   const sign = makeLabel('Nick Day · Demo Office', { bg: '#2b2530', fg: '#ffe3b0', scale: 1.5 });
   sign.position.copy(center(LOBBY)).add(new THREE.Vector3(0, 3.4, -HALF + 1));
   scene.add(sign);
