@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Claims Coverage Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--ink:#141a24;--mute:#566072;--edge:#dde2ea;--acc:#0f6e74;--accbg:#e1f1f1;--c3:#b45309;--good:#17784a;--goodbg:#e2f3ea;--bad:#b42318;--badbg:#fce7e4;--warn:#8a5a00;--warnbg:#fdf1d6;--grey:#5b6476;--greybg:#eceff3;--grid:#e8ebf0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1118;--panel:#151b25;--ink:#e7ebf2;--mute:#9aa4b5;--edge:#263042;--acc:#6fd3cf;--accbg:#123234;--c3:#f5a53a;--good:#6fd49a;--goodbg:#14301f;--bad:#ff8f84;--badbg:#3a1a18;--warn:#f2c060;--warnbg:#382b11;--grey:#b4bccb;--greybg:#222a37;--grid:#1f2836}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15}
+h1{font:700 clamp(30px,4.4vw,48px)/1.08 "Fraunces",Georgia,serif;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:19px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:15.5px;font-weight:600}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,44px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+.lede{color:var(--mute);margin-top:12px;max-width:74ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--mute)}
+.facts b{color:var(--ink);font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px;border-bottom:1px solid var(--edge)}
+.tabs button{font:600 14.5px "Inter",sans-serif;min-height:46px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);cursor:pointer;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+button{font:600 14px "Inter",sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+button[aria-pressed=true]{background:var(--accbg);border-color:var(--acc)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+.panel{display:none;margin-top:20px}.panel.on{display:block}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:18px}
+.boxhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px 12px;margin-bottom:12px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid3{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px}
+.mt{margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.v-build{background:var(--goodbg);color:var(--good)}.v-pilot{background:var(--accbg);color:var(--acc)}.v-data{background:var(--warnbg);color:var(--warn)}.v-no{background:var(--badbg);color:var(--bad)}.v-grey{background:var(--greybg);color:var(--grey)}
+tr.uc{cursor:pointer}tr.uc:hover td{background:var(--bg)}
+tr.uc[aria-selected=true] td{background:var(--accbg)}
+tr.uc td:first-child{border-left:3px solid transparent}tr.uc[aria-selected=true] td:first-child{border-left-color:var(--acc)}
+.ctrl label{display:block;font-size:14px;color:var(--mute);margin-top:10px}
+.ctrl output{float:right;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:34px;accent-color:var(--acc)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:-4px}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14.5px}
+.redflag{border:1.5px solid var(--bad);background:var(--badbg);border-radius:12px;padding:18px}
+.redflag h2{color:var(--bad)}
+.redflag ul,.box ul{margin:8px 0 0;padding-left:20px;font-size:14.5px}
+.redflag li,.box li{margin:5px 0}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.callout{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--accbg);font-size:14.5px}
+/* stepper */
+.samples{display:flex;flex-direction:column;gap:8px}
+.samples button{text-align:left;padding:10px 12px;min-height:56px;line-height:1.35}
+.samples button small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 14px;padding:0;list-style:none}
+.steps li{border:1px solid var(--edge);border-radius:10px;padding:10px;font-size:13px;color:var(--mute);background:var(--bg);position:relative}
+.steps li b{display:block;color:var(--ink);font-size:13.5px}
+.steps li.on{border-color:var(--acc);background:var(--accbg);color:var(--ink)}
+.steps li.done{border-color:var(--good)}
+.steps li.done::after{content:"✓";position:absolute;top:8px;right:10px;color:var(--good);font-weight:800}
+.fields td{font-size:13.5px}
+.fields td q{color:var(--mute);font-style:italic}
+.conf{font-variant-numeric:tabular-nums;font-weight:600}
+.lo{color:var(--bad)}.hi{color:var(--good)}
+.route{margin-top:12px;padding:14px;border-radius:10px;font-size:15px}
+.route.ok{background:var(--goodbg)}.route.legal{background:var(--badbg)}.route.human{background:var(--warnbg)}
+td.run{white-space:nowrap}
+.log{font:12.5px/1.6 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--edge);border-radius:8px;padding:10px 12px;white-space:pre-wrap;margin-top:12px;min-height:44px}
+#spec{margin-top:16px}
+#spec[hidden]{display:none}
+.spec h3{margin:14px 0 4px}
+.spec ol{margin:6px 0 0;padding-left:22px;font-size:14.5px}
+.spec ol li{margin:5px 0}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--edge);border-radius:4px;padding:0 4px}
+/* KPIs */
+.kgroup{border-radius:12px;padding:14px;border:1px solid var(--edge);background:var(--panel)}
+.kgroup>h2{font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kgroup>p{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.kgroup.early{border-style:dashed}
+.kgroup.measured{border:2px solid var(--good)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpis div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.kpis b{display:block;font:700 25px/1.1 "Inter",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpis span{font-size:12.5px;color:var(--mute);display:block}
+.bar{height:8px;border-radius:99px;background:var(--grid);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.mods{display:flex;gap:4px;margin-top:6px}
+.mods span{flex:1;height:8px;border-radius:3px;background:var(--grid)}
+.mods span.d{background:var(--good)}
+.champ{padding:12px 0;border-top:1px solid var(--edge);font-size:14px}
+.champ:first-of-type{border-top:0;padding-top:0}
+.champ .tpl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.champ .tpl span{font-size:12.5px;border:1px solid var(--edge);border-radius:6px;padding:2px 8px;background:var(--bg)}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:960px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#decisionBox{margin-top:28px;background:var(--panel,#fff);border:2px solid var(--acc,#333);border-radius:14px;padding:18px}
+#decisionBox h2{margin:0 0 4px}
+#decisionBox .dx-rec{font-size:17px;line-height:1.5;margin:8px 0 14px}
+#decisionBox .dx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#decisionBox h3{font-size:14px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute,#666)}
+#decisionBox ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}
+#decisionBox li{margin:4px 0}
+#decisionBox .dx-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#decisionBox button{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--acc,#333);background:var(--acc,#333);color:var(--panel);cursor:pointer}
+#decisionBox button:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+#decisionBox .dx-note{font-size:13px;color:var(--mute,#666)}
+@media(max-width:820px){#decisionBox .dx-grid{grid-template-columns:minmax(0,1fr)}}
+.flow{display:flex;gap:6px;flex-wrap:wrap}
+.fstep{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:120px;min-height:76px;padding:10px 12px;text-align:left;border-radius:10px;line-height:1.3}
+.fstep b{font-size:20px;font-variant-numeric:tabular-nums}
+.fstep span{font-size:13px;font-weight:500}
+.fstep[aria-pressed=true]{background:var(--panel)}
+.fstep.f-yes{background:var(--accbg);border-color:var(--acc)}
+.fstep.f-later{background:var(--warnbg);border-color:var(--warn)}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--edge)}
+.fstep[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.stepinfo{margin-top:14px;padding-top:14px;border-top:1px solid var(--edge)}
+.fun,.wave{padding:8px 0;border-top:1px solid var(--edge);font-size:14px}
+.fun:first-child,.wave:first-child{border-top:0}
+.funtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.funtop b{font-variant-numeric:tabular-nums}
+.kv td:first-child{color:var(--mute);width:110px;font-size:13px}
+.kpis.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+svg text{font-family:"Inter",sans-serif}
+@media(max-width:960px){.kpis.four{grid-template-columns:repeat(2,minmax(0,1fr))}.fstep{min-width:calc(50% - 3px)}}
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<header class="band"><div class="wrap">
+  <p class="eyebrow">AI Strategist · sample customer engagement</p>
+  <h1>Larkfield Mutual: a coverage brief adjusters trust, from first shadow shift to rollout</h1>
+  <p class="lede">One engagement led start to finish with a technical lead: embed in the claims workflow, pick the problem worth solving, get reliable answers out of messy policy data, prove accuracy before anyone relies on it, then drive adoption and feed what users say back into the product.</p>
+  <div class="facts"><span>Customer: <b>Larkfield Mutual</b>, regional property &amp; casualty insurer (made up)</span><span>Sponsor: <b>VP of Claims</b></span><span>Team: <b>me + tech lead</b>, 3 engineers, 1 researcher</span><span>Week <b>14</b> of 16</span></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-wf" aria-controls="wf" aria-selected="true" data-p="wf">1. Workflow &amp; value<small>Which problem to solve</small></button>
+    <button role="tab" id="t-data" aria-controls="data" aria-selected="false" data-p="data" tabindex="-1">2. Data reality<small>Noisy enterprise data</small></button>
+    <button role="tab" id="t-acc" aria-controls="acc" aria-selected="false" data-p="acc" tabindex="-1">3. Accuracy &amp; guardrails<small>Evals before trust</small></button>
+    <button role="tab" id="t-adopt" aria-controls="adopt" aria-selected="false" data-p="adopt" tabindex="-1">4. Adoption &amp; feedback<small>Value for the user</small></button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+  <!-- TAB 1 -->
+  <section class="panel on" id="wf" role="tabpanel" aria-labelledby="t-wf">
+    <div class="box">
+      <div class="boxhead"><h2>A new claim, as adjusters actually work it</h2><span class="note" style="margin:0">Median minutes per claim, from 9 shadowed shifts · select a step</span></div>
+      <div class="flow" id="flow"></div>
+      <div class="legend"><span><i style="background:var(--accbg);border-color:var(--acc)"></i>AI opportunity now</span><span><i style="background:var(--warnbg);border-color:var(--warn)"></i>Later</span><span><i style="background:var(--panel)"></i>Leave as is</span></div>
+      <div class="stepinfo" id="stepInfo" aria-live="polite"></div>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Four problems, sized</h2><span class="note" style="margin:0">2,100 new claims a week, 140 adjusters</span></div>
+        <table style="min-width:560px"><thead><tr><th>Problem</th><th class="n">Value / yr</th><th>Risk</th><th>Call</th></tr></thead><tbody>
+          <tr><td><b>Coverage brief at first notice of loss</b><br><span class="note" style="margin:0">Find the right policy version, endorsements and exclusions; cite them</span></td><td class="n">$5.9M</td><td>Medium</td><td><span class="pill v-build">Build first</span></td></tr>
+          <tr><td><b>Initial reserve suggestion</b><br><span class="note" style="margin:0">Suggest the first reserve amount</span></td><td class="n">$2.4M</td><td>High</td><td><span class="pill v-data">Later: data is biased</span></td></tr>
+          <tr><td><b>Claim status chatbot for policyholders</b></td><td class="n">$0.8M</td><td>Low</td><td><span class="pill v-grey">Low value</span></td></tr>
+          <tr><td><b>Fraud flagging</b></td><td class="n">Small</td><td>Medium</td><td><span class="pill v-grey">Vendor covers it</span></td></tr>
+        </tbody></table>
+        <p class="note">Coverage brief value: about 18 minutes saved per claim (≈ $3.1M of adjuster time) plus less claims leakage, meaning money paid on claims that weren't covered. An audit found 2.1% of the $265M paid each year went to claims outside coverage; if a better check prevents half, that's ≈ $2.8M a year.</p>
+      </div>
+      <div class="box">
+        <h2>Why not reserves first</h2>
+        <p style="font-size:14.5px;margin-top:6px">The sponsor's first ask was reserve suggestions. I recommended starting with coverage instead, and the sponsor agreed:</p>
+        <ul>
+          <li><b>The history is biased.</b> Past first reserves were set low and raised later in 61% of injury claims. A model trained on them learns the habit, not the right number.</li>
+          <li><b>Coverage comes first in the workflow.</b> A reserve on the wrong policy version is wrong no matter how good the model is.</li>
+          <li><b>Coverage can be checked.</b> Every answer cites policy language that a senior adjuster can verify, so accuracy can be measured from day one.</li>
+        </ul>
+        <div class="callout"><b>Problem statement, signed by the VP of Claims:</b> adjusters spend 30 minutes per new claim finding and reading the right policy, and 2.1% of paid claims turn out to be outside coverage. Cut the time to a coverage decision in half without raising the error rate.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section class="panel" id="data" role="tabpanel" aria-labelledby="t-data">
+    <div class="box tablewrap">
+      <div class="boxhead"><h2>What the data really looks like</h2><span class="note" style="margin:0">Audit of 10,000 recent claims</span></div>
+      <table style="min-width:760px"><thead><tr><th>Source</th><th>The problem</th><th class="n">Affected</th><th>How the system copes</th></tr></thead><tbody>
+        <tr><td><b>Two policy systems</b></td><td>A book of business bought in 2023 still lives in the old system, with no API and a nightly export.</td><td class="n">38% of policies</td><td>Read from the nightly export; a claim reported the same day as a policy change goes to a person.</td></tr>
+        <tr><td><b>First notice of loss records</b></td><td>Caller didn't know the policy number, or gave a wrong one.</td><td class="n">14% of claims</td><td>Match on name, address and vehicle ID or property; 91% match. The rest go to a person.</td></tr>
+        <tr><td><b>Endorsements</b></td><td>Policy changes stored as PDFs; some are scans of faxes.</td><td class="n">17% scanned</td><td>Low OCR confidence means the brief says "can't read this endorsement", never guesses.</td></tr>
+        <tr><td><b>Policy versions</b></td><td>Mid-term changes create a new version; the system shows only the current one.</td><td class="n">8% of claims</td><td>Pick the version in force on the date of loss (added after a pilot bug, tab 3).</td></tr>
+        <tr><td><b>Past coverage decisions</b></td><td>Not reliable as labels: senior adjusters disagreed with 9% of sampled past decisions.</td><td class="n">9% disagreement</td><td>A new 1,200-claim test set, labeled by 3 senior adjusters, replaces history as the answer key.</td></tr>
+        <tr><td><b>Adjuster notes</b></td><td>Free text full of shorthand ("TL", "subro", "NOL").</td><td class="n">All claims</td><td>A shorthand glossary written with adjusters; notes are context, never a source for coverage.</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="box">
+        <div class="boxhead"><h2>One claim, before and after</h2><button id="rawBtn" aria-pressed="false">Show what the system sees</button></div>
+        <div id="rawView"></div>
+      </div>
+      <div class="box">
+        <h2>From 10,000 claims to a usable answer</h2>
+        <p class="note" style="margin:4px 0 10px">Where claims drop out of the automated path, and why that's fine.</p>
+        <div id="funnel"></div>
+        <p class="note">Claims that drop out still reach an adjuster the normal way. The goal is a reliable brief where the data allows one, not a brief for every claim.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section class="panel" id="acc" role="tabpanel" aria-labelledby="t-acc">
+    <div class="grid3">
+      <div class="box ctrl">
+        <h2>Where to set the bar</h2>
+        <p class="note" style="margin:4px 0 0">Above the confidence threshold, the brief is marked "ready to confirm". Below it, it's marked "needs review" and the adjuster checks it in full.</p>
+        <label for="thr">Confidence threshold <output id="oThr"></output></label>
+        <input type="range" id="thr" min="0" max="9" step="1" value="7">
+        <div class="scale"><span>0.50</span><span>0.95</span></div>
+        <div class="verdict" id="thrVerdict"></div>
+        <p class="note">Gate agreed with the VP of Claims: at least <b>98.5%</b> of "ready" briefs must be correct on the 1,200-claim test set.</p>
+      </div>
+      <div class="box">
+        <div class="boxhead"><h2>Accuracy vs claims covered</h2><span class="note" style="margin:0">1,200-claim test set, eval run 4</span></div>
+        <svg id="thrChart" viewBox="0 0 640 284" role="img" aria-label="Chart: as the threshold rises, accuracy on ready briefs rises and the share of claims marked ready falls"></svg>
+        <div class="kpis four" id="thrK" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Accuracy by claim type</h2><span class="note" style="margin:0">Ready briefs at 0.85</span></div>
+        <table style="min-width:0"><thead><tr><th>Claim type</th><th class="n">Test claims</th><th class="n">Correct</th><th>Call</th></tr></thead><tbody>
+          <tr><td><b>Auto physical damage</b></td><td class="n">420</td><td class="n hi">99.3%</td><td><span class="pill v-build">In scope</span></td></tr>
+          <tr><td><b>Auto liability</b></td><td class="n">310</td><td class="n hi">98.7%</td><td><span class="pill v-build">In scope</span></td></tr>
+          <tr><td><b>Homeowners: water damage</b></td><td class="n">280</td><td class="n hi">98.6%</td><td><span class="pill v-build">In scope after fix</span></td></tr>
+          <tr><td><b>Commercial general liability</b></td><td class="n">190</td><td class="n lo">95.1%</td><td><span class="pill v-no">Out of v1</span></td></tr>
+        </tbody></table>
+        <p class="note">Water damage was 96.2% until a check was added for the "sudden vs gradual leak" exclusion. Commercial liability policies are long and custom; they stay with adjusters until a separate test set clears the bar. All four types together: 98.9%.</p>
+      </div>
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Why it was wrong</h2><span class="note" style="margin:0">All 96 errors across eval runs 2 and 3</span></div>
+        <table style="min-width:0"><thead><tr><th>Cause</th><th class="n">Share</th><th>Fix</th></tr></thead><tbody>
+          <tr><td>Used the wrong policy version</td><td class="n">31%</td><td>Retrieve by date of loss</td></tr>
+          <tr><td>Missed an exclusion</td><td class="n">24%</td><td>Exclusion checklist per claim type</td></tr>
+          <tr><td>Unreadable scanned endorsement</td><td class="n">19%</td><td>OCR threshold, then "can't read"</td></tr>
+          <tr><td>Truly ambiguous wording</td><td class="n">15%</td><td>Always "needs review"</td></tr>
+          <tr><td>Other</td><td class="n">11%</td><td>Added to the test set</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="redflag">
+        <h2>Caught going wrong in the pilot</h2>
+        <p style="font-size:14.5px;margin-top:6px">In pilot week 2, an adjuster flagged a brief that cited a roof endorsement added <b>after</b> the storm. The system read the current policy, not the version in force on the date of loss. A query of all pilot briefs found the same mistake on 3% of claims, all with mid-term changes.</p>
+        <ul>
+          <li><b>Same day:</b> every claim with a mid-term change switched to "needs review".</li>
+          <li><b>Week 3:</b> the tech lead's team changed retrieval to pull the version by date of loss; 60 claims like it were added to the test set.</li>
+          <li><b>Result:</b> wrong-version errors went from 31% of all errors to none in eval run 4.</li>
+        </ul>
+        <p class="note" style="color:inherit">No wrong payment went out: every brief is confirmed by an adjuster before a decision.</p>
+      </div>
+      <div class="box">
+        <h2>Guardrails</h2>
+        <ul>
+          <li><b>The AI never denies coverage.</b> It says "appears covered" or "needs review". A denial is made by a licensed adjuster, as state claims rules require, and has to cite the policy language.</li>
+          <li><b>Every statement cites policy text</b> with document and page. No citation, no statement.</li>
+          <li><b>Out-of-scope claim types</b> (commercial liability) get no brief, only the policy documents gathered.</li>
+          <li><b>Weekly check:</b> 50 live briefs re-checked by a senior adjuster; accuracy below 98.5% for 2 weeks pauses "ready" labels.</li>
+          <li><b>Data stays put:</b> policy and claim data isn't used to train models, and access follows each adjuster's existing permissions.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section class="panel" id="adopt" role="tabpanel" aria-labelledby="t-adopt">
+    <div class="box tablewrap">
+      <div class="boxhead"><h2>Pilot results</h2><span class="note" style="margin:0">2 pilot teams (28 adjusters) vs 2 comparison teams, 6 weeks</span></div>
+      <table style="min-width:620px"><thead><tr><th>Measure</th><th class="n">Comparison</th><th class="n">Pilot</th><th>What it means</th></tr></thead><tbody>
+        <tr><td>Median minutes to a coverage decision</td><td class="n">30</td><td class="n hi"><b>12</b></td><td><span class="pill v-build">Measured</span> The goal was half; it's 60% less.</td></tr>
+        <tr><td>First contact with the policyholder within 24 hours</td><td class="n">71%</td><td class="n hi"><b>88%</b></td><td><span class="pill v-build">Measured</span> Time saved went to calling sooner.</td></tr>
+        <tr><td>Coverage errors found in weekly audit</td><td class="n">2.3%</td><td class="n"><b>1.1%</b></td><td><span class="pill v-build">Measured</span> Fewer errors, not more.</td></tr>
+        <tr><td>Claims leakage</td><td class="n">2.1%</td><td class="n">n/a</td><td><span class="pill v-grey">Too early</span> Needs claims to close; first read in 6 months.</td></tr>
+      </tbody></table>
+      <p class="note">Comparison teams handle the same claim types in the same region. Teams weren't assigned at random, so the gap is an estimate; the rollout below keeps 2 teams back for 4 more weeks to check it.</p>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="box">
+        <div class="boxhead"><h2>What adjusters do with the brief</h2><span class="note" style="margin:0">1,640 pilot briefs</span></div>
+        <div id="useBars"></div>
+        <div class="callout"><b>Adoption gap:</b> adjusters with 10+ years confirmed briefs as is only 41% of the time, vs 72% for everyone else. Ride-alongs showed why: they didn't trust a summary they couldn't see the basis for. Making every citation open the policy page in one click raised their rate to 63% in 2 weeks.</div>
+      </div>
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>The customer's voice, into the product</h2><span class="note" style="margin:0">From 212 pieces of feedback</span></div>
+        <table style="min-width:0"><thead><tr><th>What adjusters said</th><th class="n">Times</th><th>Became</th></tr></thead><tbody>
+          <tr><td>"Show me the page, not a quote"</td><td class="n">48</td><td><span class="pill v-build">Shipped</span> One-click citations</td></tr>
+          <tr><td>"Tell me the deductible first"</td><td class="n">37</td><td><span class="pill v-build">Shipped</span> Brief reordered</td></tr>
+          <tr><td>"It doesn't know the claim was reopened"</td><td class="n">22</td><td><span class="pill v-pilot">Building</span> Reopened-claim handling</td></tr>
+          <tr><td>"Do commercial liability too"</td><td class="n">19</td><td><span class="pill v-data">Not yet</span> Needs its own test set</td></tr>
+        </tbody></table>
+        <p class="note">Patterns that apply beyond Larkfield (date-of-loss retrieval, one-click citations) go to the platform team as product requests.</p>
+      </div>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="box">
+        <div class="boxhead"><h2>Rollout to all 140 adjusters</h2><span class="note" style="margin:0">Each wave starts only if the last one holds</span></div>
+        <div id="waves"></div>
+      </div>
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Decision log</h2><span class="note" style="margin:0">Led jointly with the tech lead</span></div>
+        <table style="min-width:0"><thead><tr><th>Decision</th><th>Owner</th></tr></thead><tbody>
+          <tr><td>Coverage before reserves</td><td>Me, agreed with the VP of Claims</td></tr>
+          <tr><td>New test set instead of past decisions as labels</td><td>Me and the researcher</td></tr>
+          <tr><td>Retrieval by date of loss; OCR service</td><td>Tech lead</td></tr>
+          <tr><td>Threshold 0.85; commercial liability out of v1</td><td>Joint, signed by the VP of Claims</td></tr>
+          <tr><td>Pause rule for weekly accuracy</td><td>Joint, with Claims Compliance</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For Larkfield&#x27;s VP of Claims</p><p class="dx-rec"><b>Recommendation:</b> Roll the coverage brief out to all 140 personal-lines adjusters in three waves at a 0.85 threshold, keep commercial liability out until it clears 98.5% on its own test set, and revisit reserve suggestions after the 6-month leakage read.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>Pilot teams reached a coverage decision in 12 minutes vs 30 for comparison teams, with fewer coverage errors (1.1% vs 2.3%).</li><li>At 0.85, 98.9% of ready briefs were correct on a 1,200-claim test set labeled by senior adjusters.</li><li>The one serious pilot bug, the wrong policy version, was caught, fixed and added to the test set.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>The customer, people and figures on this page are illustrative.</li><li>Other regions&#x27; claims look like the pilot region&#x27;s; each wave is checked against the weekly audit before the next starts.</li></ul></div><div><h3>What would change the call</h3><ul><li>Weekly audit accuracy below 98.5% for two weeks pauses &quot;ready&quot; labels and the next wave.</li><li>If time saved falls below 10 minutes per claim in a wave, find out why before going on.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for Larkfield&#x27;s VP of Claims: Roll the coverage brief out to all 140 personal-lines adjusters in three waves at a 0.85 threshold, keep commercial liability out until it clears 98.5% on its own test set, and revisit reserve suggestions after the 6-month leakage read.
+
+Evidence:
+- Pilot teams reached a coverage decision in 12 minutes vs 30 for comparison teams, with fewer coverage errors (1.1% vs 2.3%).
+- At 0.85, 98.9% of ready briefs were correct on a 1,200-claim test set labeled by senior adjusters.
+- The one serious pilot bug, the wrong policy version, was caught, fixed and added to the test set.
+
+Assumptions:
+- The customer, people and figures on this page are illustrative.
+- Other regions&#x27; claims look like the pilot region&#x27;s; each wave is checked against the weekly audit before the next starts.
+
+What would change the call:
+- Weekly audit accuracy below 98.5% for two weeks pauses &quot;ready&quot; labels and the next wave.
+- If time saved falls below 10 minutes per claim in a wave, find out why before going on.
+
+Demo: https://demos.nick.day/d/distyl-40dbdf/</textarea></section>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Distyl. Larkfield Mutual is a made-up customer; all people and numbers are illustrative. Not affiliated with Distyl. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* Tab 1: workflow map */
+const STEPS=[
+  {n:"Intake",m:4,pain:"Call or web form; the policy number is often missing.",data:"First notice of loss record",ai:"Low: already fast.",tag:"no"},
+  {n:"Find the policy & check coverage",m:19,pain:"Two policy systems; adjusters open 3 to 6 PDFs to find endorsements. The biggest block of time, and where coverage mistakes start.",data:"Policy systems A and B, endorsement PDFs",ai:"High: find the version in force, read endorsements, cite them.",tag:"yes"},
+  {n:"Check exclusions & deductible",m:11,pain:"Exclusions differ by policy form; water damage and wear-and-tear are the hard ones.",data:"Policy form library",ai:"High: an exclusion checklist per claim type, with citations.",tag:"yes"},
+  {n:"Set first reserve",m:8,pain:"Judgment call; first reserves are usually raised later.",data:"Reserve history (biased low)",ai:"Later: the history would teach the bias.",tag:"later"},
+  {n:"Assign & first contact",m:6,pain:"Target is contact within 24 hours; often missed on busy days.",data:"Claims system queue",ai:"Medium: helped indirectly by time saved upstream.",tag:"no"}
+];
+const TOT=STEPS.reduce((a,s)=>a+s.m,0);
+let sel=1;
+function renderFlow(){
+  $("flow").innerHTML=STEPS.map((s,i)=>'<button class="fstep f-'+s.tag+'" style="flex:'+s.m+' 1 0" aria-pressed="'+(i===sel)+'" data-i="'+i+'"><b>'+s.m+' min</b><span>'+esc(s.n)+'</span></button>').join("");
+  const s=STEPS[sel];
+  $("stepInfo").innerHTML='<div class="grid2" style="gap:8px 24px"><div><h3>'+esc(s.n)+' · '+s.m+' of '+TOT+' minutes</h3><p style="font-size:14.5px;margin-top:4px">'+esc(s.pain)+'</p></div><div style="font-size:14.5px"><p><b>Data:</b> '+esc(s.data)+'</p><p style="margin-top:4px"><b>AI opportunity:</b> '+esc(s.ai)+'</p></div></div>';
+}
+$("flow").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b){sel=+b.dataset.i;renderFlow();$("flow").querySelector('[data-i="'+sel+'"]').focus()}});
+renderFlow();
+
+/* Tab 2: raw vs resolved + funnel */
+const RAW='<table class="kv" style="min-width:0"><tbody><tr><td>Caller</td><td>"Dana R. Okafor"</td></tr><tr><td>Policy #</td><td class="lo">"HO-55102" (doesn\'t exist)</td></tr><tr><td>Loss</td><td>"water in basement after storm sat nite"</td></tr><tr><td>Date of loss</td><td>blank</td></tr><tr><td>Notes</td><td>"NOL rcvd, insd says sump pump failed, poss gradual?"</td></tr></tbody></table><p class="note">What the adjuster gets today: a wrong policy number and a vague description.</p>';
+const RES='<table class="kv" style="min-width:0"><tbody><tr><td>Policy</td><td class="hi">HO-55120, matched on name + address (policy system A, nightly export)</td></tr><tr><td>Version</td><td>In force on Nov 15 (endorsement added Nov 20 ignored)</td></tr><tr><td>Date of loss</td><td>Sat Nov 15, from "storm sat nite" and the weather record; adjuster confirms</td></tr><tr><td>Coverage</td><td><span class="pill v-pilot">Needs review</span> Sump pump endorsement covers up to $10,000 (Endorsement HO-SP, p.1); "gradual leak" exclusion may apply (Form HO-3, p.11)</td></tr><tr><td>Deductible</td><td>$1,000 (Declarations, p.1)</td></tr></tbody></table><p class="note">"Needs review" because the notes mention a possibly gradual leak, which only a person can judge.</p>';
+let raw=true;
+function renderRaw(){$("rawView").innerHTML=raw?RAW:RES;$("rawBtn").setAttribute("aria-pressed",!raw);$("rawBtn").textContent=raw?"Show what the system sees":"Show the raw record"}
+$("rawBtn").addEventListener("click",()=>{raw=!raw;renderRaw()});renderRaw();
+const FUN=[["Claims sampled",10000,""],["Policy matched",9620,"380 unmatched: no or wrong policy number and no match on name and address"],["Documents readable",9310,"310 rely on an unreadable scanned endorsement"],["In scope for v1",8410,"900 commercial liability claims"],["Brief ready to confirm (0.85)",5550,"2,860 get a brief marked \"needs review\""]];
+$("funnel").innerHTML=FUN.map(f=>'<div class="fun"><div class="funtop"><span>'+esc(f[0])+'</span><b>'+f[1].toLocaleString("en-US")+'</b></div><div class="bar"><i style="width:'+(f[1]/100)+'%"></i></div>'+(f[2]?'<span class="note" style="margin:2px 0 0;display:block">'+esc(f[2])+'</span>':'')+'</div>').join("");
+
+/* Tab 3: threshold */
+const T=[.50,.55,.60,.65,.70,.75,.80,.85,.90,.95];
+const COV=[97,95,92,88,84,79,73,66,55,41];
+const ACC=[93.1,94.0,95.0,96.1,97.0,97.8,98.4,98.9,99.3,99.6];
+const GATE=98.5,WEEK=2100;
+function thr(){
+  const i=+$("thr").value,c=COV[i]/100,a=ACC[i];
+  $("oThr").textContent=T[i].toFixed(2);
+  const ok=a>=GATE;
+  const hrs=WEEK*(c*22+(1-c)*9)/60, wrong=WEEK*c*(1-a/100);
+  $("thrVerdict").className="verdict "+(ok?"v-build":"v-no");
+  $("thrVerdict").innerHTML=ok?(i===7?"<b>Chosen setting.</b> Lowest threshold that clears the 98.5% gate, so the most claims get a ready brief.":"<b>Clears the gate,</b> but fewer claims get a ready brief than at 0.85, so less time saved."):"<b>Fails the gate.</b> More ready briefs, but too many are wrong for adjusters to trust a quick confirm.";
+  $("thrK").innerHTML=[["Claims marked ready",COV[i]+"%"],["Ready briefs correct",a.toFixed(1)+"%"],["Adjuster hours saved / week",Math.round(hrs)],["Wrong ready briefs / week",Math.round(wrong)]].map(k=>'<div><b>'+k[1]+'</b><span>'+k[0]+'</span></div>').join("");
+  const W=640,H=284,L=44,R=44,Tp=14,B=58,x=k=>L+k/9*(W-L-R),yA=v=>Tp+(1-(v-92)/8)*(H-Tp-B),yC=v=>Tp+(1-(v-40)/60)*(H-Tp-B);
+  let s="";
+  for(let v=92;v<=100;v+=2)s+=`<line x1="${L}" x2="${W-R}" y1="${yA(v)}" y2="${yA(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${yA(v)+4}" text-anchor="end" font-size="11" fill="var(--acc)">${v}%</text>`;
+  for(let v=40;v<=100;v+=20)s+=`<text x="${W-R+6}" y="${yC(v)+4}" font-size="11" fill="var(--c3)">${v}%</text>`;
+  s+=`<line x1="${L}" x2="${W-R}" y1="${yA(GATE)}" y2="${yA(GATE)}" stroke="var(--bad)" stroke-dasharray="5 4"/><text x="${L+6}" y="${yA(GATE)-6}" font-size="11.5" fill="var(--bad)">Gate 98.5%</text>`;
+  T.forEach((t,k)=>{s+=`<text x="${x(k)}" y="${H-B+18}" text-anchor="middle" font-size="11" fill="var(--mute)">${t.toFixed(2)}</text>`});
+  s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${Tp}" y2="${H-B}" stroke="var(--ink)" stroke-opacity=".25" stroke-width="2"/>`;
+  s+=`<path d="${ACC.map((v,k)=>(k?"L":"M")+x(k)+" "+yA(v)).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+  s+=`<path d="${COV.map((v,k)=>(k?"L":"M")+x(k)+" "+yC(v)).join(" ")}" fill="none" stroke="var(--c3)" stroke-width="2.5" stroke-dasharray="7 4"/>`;
+  s+=`<circle cx="${x(i)}" cy="${yA(a)}" r="5" fill="var(--acc)"/><circle cx="${x(i)}" cy="${yC(COV[i])}" r="5" fill="var(--c3)"/>`;
+  s+=`<text x="${L}" y="${H-6}" font-size="11.5" fill="var(--acc)" font-weight="600">— Ready briefs correct (left)</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="11.5" fill="var(--c3)" font-weight="600">- - Claims marked ready (right)</text>`;
+  $("thrChart").innerHTML=s;
+}
+$("thr").addEventListener("input",thr);thr();
+
+/* Tab 4 */
+const USE=[["Confirmed as is",64,"var(--good)"],["Edited, then confirmed",29,"var(--acc)"],["Rejected",7,"var(--bad)"]];
+$("useBars").innerHTML=USE.map(u=>'<div class="fun"><div class="funtop"><span>'+u[0]+'</span><b>'+u[1]+'%</b></div><div class="bar"><i style="width:'+u[1]+'%;background:'+u[2]+'"></i></div></div>').join("")+'<p class="note">Edits and rejections go back into the test set. Most edits were small: a deductible on a second vehicle, or a note on prior damage.</p>';
+const WAVES=[["Pilot",28,"Done","v-build","6 weeks; results above"],["Wave 1",40,"Week 15","v-pilot","Onboarding: 45-minute session, then a champion on each team for 2 weeks"],["Wave 2",44,"Week 17","v-grey","Starts if weekly audit holds ≥ 98.5% and time saved ≥ 10 min"],["Wave 3",28,"Week 19","v-grey","Includes the 2 comparison teams, after their 4 extra weeks"]];
+$("waves").innerHTML=WAVES.map(w=>'<div class="wave"><div class="funtop"><span><b>'+w[0]+'</b> · '+w[1]+' adjusters</span><span class="pill '+w[3]+'">'+w[2]+'</span></div><span class="note" style="margin:2px 0 0;display:block">'+esc(w[4])+'</span></div>').join("");
+
+/* tabs */
+const tabs=[...document.querySelectorAll(".tabs button")];
+function show(b){tabs.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1});document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}
+tabs.forEach((b,i)=>{b.addEventListener("click",()=>show(b));b.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];show(n);n.focus()}})});
+}
+</script>
+<script>(function(){var b=document.getElementById("dxCopy"),t=document.getElementById("dxText");if(!b)return;b.addEventListener("click",function(){var v=t.value;var show=function(){t.hidden=false;t.style.cssText="width:100%;margin-top:10px;font:13px/1.5 ui-monospace,monospace";t.rows=12;t.focus();t.select();done("Text shown below: copy it")};var done=function(m){b.textContent=m;setTimeout(function(){b.textContent="Copy executive summary"},1800)};if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){done("Copied")},function(){show()})}else{show()}});})();</script>
+</body>
+</html>

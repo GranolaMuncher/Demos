@@ -73,4 +73,5 @@ export const DEMOS = [
   d('lawnstarter-015c83', 'ops',    'Service delivery build',     'From no owner to a running function'),
   d('netapp-087a5a',      'ops',    'Product org resource plan',  "Where the product org's people and money go"),
   d('sony-interactive-9a39d9', 'ops', 'Partner launch hub',       'Every partner launch, every initiative, one view'),
+  d("distyl-40dbdf", "fde", "Embedded with claims adjusters", "From shadow shifts to a coverage brief adjusters trust"),
 ];
