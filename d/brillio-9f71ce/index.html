@@ -69,10 +69,21 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .memo{font-size:15px;line-height:1.6}
 .memo h3{margin:12px 0 4px}
 .memo ul{margin:4px 0;padding-left:20px}
+#pareto > div{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;gap:10px;align-items:center;padding:4px 0;font-size:13.5px}
+.pareto .bar{height:14px;border-radius:3px;background:var(--acc)}
+.pareto .bar.tail{background:var(--edge)}
+.quote{border-left:3px solid var(--c2);padding:6px 12px;margin:10px 0;font-size:15px;background:var(--c2bg);border-radius:0 8px 8px 0}
+.quote small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.timeline{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:8px}
+.timeline div{border-radius:6px;padding:6px;font-size:12px;line-height:1.3;background:var(--bg);border:1px solid var(--edge)}
+.timeline div b{display:block;font-size:12.5px}
+.timeline div.done{background:var(--goodbg);border-color:transparent}
+.timeline div.ms{background:var(--accbg);border-color:var(--acc)}
+.scen td.n b{font-size:15px}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
 footer a{color:inherit}
-@media(max-width:960px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:960px){.timeline{grid-template-columns:repeat(4,minmax(0,1fr))}.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.flow{grid-template-columns:repeat(3,minmax(0,1fr))}.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.gate div.g{grid-template-columns:minmax(0,1fr) 64px 64px 52px;font-size:13px}}
 </style>
 </head>
@@ -84,8 +95,8 @@ footer a{color:inherit}
   <div class="stages" role="tablist">
     <button role="tab" aria-selected="true" data-p="disc">1. Discover<small>Weeks 1–3 · shadow and map</small></button>
     <button role="tab" aria-selected="false" data-p="def">2. Define<small>Weeks 3–4 · problem and case</small></button>
-    <button role="tab" aria-selected="false" data-p="del">3. Deliver<small>Weeks 5–12 · build with the pod</small></button>
-    <button role="tab" aria-selected="false" data-p="val">4. Decide<small>Weeks 13–16 · evidence</small></button>
+    <button role="tab" aria-selected="false" data-p="del">3. Deliver<small>Weeks 5–11 · build with the pod</small></button>
+    <button role="tab" aria-selected="false" data-p="val">4. Decide<small>Weeks 11–19 · pilot and evidence</small></button>
   </div>
 </div></header>
 
@@ -101,6 +112,20 @@ footer a{color:inherit}
       <div class="boxhead"><h2>How a call actually works today</h2><span class="note" style="margin:0">Mapped from 40 hours shadowing agents at two sites. Select a step.</span></div>
       <div class="flow" id="flow"></div>
       <div class="pain" id="pain"></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="box pareto">
+        <div class="boxhead"><h2>Which rejections drive the calls</h2><span class="note" style="margin:0">Share of call volume by reject code, 90 days</span></div>
+        <div id="pareto"></div>
+        <p class="note">The top 12 codes are 68% of calls. That's what made "start with 12, not 140" an easy decision later.</p>
+      </div>
+      <div class="box">
+        <h2 style="margin-bottom:4px">What the frontline told us</h2>
+        <div class="quote">"I know the answer is in one of four screens. Finding which one is the job."<small>Agent, 6 years, site A</small></div>
+        <div class="quote">"New hires escalate anything with a prior auth flag because they're scared of getting it wrong."<small>Team lead, site B</small></div>
+        <div class="quote">"When the help desk takes 15 minutes, the patient often leaves without the medication."<small>Retail pharmacist, outbound survey</small></div>
+        <p class="note">From 40 hours of shadowing, 18 agent interviews and a 120-response pharmacist survey. These shaped the target: time-to-answer and confidence, not just handle time.</p>
+      </div>
     </div>
   </section>
 
@@ -121,12 +146,29 @@ footer a{color:inherit}
           <p class="note" style="margin-top:8px"><b>Not the problem:</b> rejection rates themselves (that's plan design, owned by Clinical); agent staffing levels.</p>
         </div>
         <div class="kpis" id="caseK" style="margin:16px 0 0"></div>
+        <div class="box tablewrap scen" style="margin-top:16px">
+          <div class="boxhead"><h2>Downside, base and upside</h2><span class="note" style="margin:0">Same inputs, stressed</span></div>
+          <table style="min-width:0"><thead><tr><th>Scenario</th><th>Assumption</th><th class="n">Value / yr</th><th class="n">Payback</th></tr></thead><tbody id="scen"></tbody></table>
+        </div>
         <div class="callout" id="caseCall"></div>
       </div>
     </div>
   </section>
 
   <section class="panel" id="del" role="tabpanel">
+    <div class="box" style="margin-bottom:16px">
+      <div class="boxhead"><h2>Delivery plan</h2><span class="note" style="margin:0">Two-week sprints; milestones outlined</span></div>
+      <div class="timeline">
+        <div class="done"><b>Wk 5–6</b>Data access, PHI review</div>
+        <div class="done"><b>Wk 7–8</b>Top 12 codes: rules + citations</div>
+        <div class="done ms"><b>Wk 8</b>Compliance sign-off</div>
+        <div class="done"><b>Wk 9–10</b>Desktop build, agent testing</div>
+        <div class="done ms"><b>Wk 11</b>Pilot launch, site A</div>
+        <div class="done"><b>Wk 11–16</b>Pilot + comparison group</div>
+        <div><b>Wk 17–18</b>Daily formulary feed</div>
+        <div class="ms"><b>Wk 19</b>Re-run gate; site B decision</div>
+      </div>
+    </div>
     <div class="grid2">
       <div class="box">
         <h2>The pod</h2>
@@ -137,7 +179,7 @@ footer a{color:inherit}
         <table style="margin-top:6px"><thead><tr><th>Item</th><th>Owner</th><th>Status</th></tr></thead><tbody>
           <tr><td>PHI in prompts: approved model, logging rules</td><td>Compliance + Architect</td><td><span class="pill p-good">Cleared</span></td></tr>
           <tr><td>Read access to claims and plan-rules systems</td><td>Data engineer + IT</td><td><span class="pill p-good">Done</span></td></tr>
-          <tr><td>Formulary feed is weekly; some answers stale</td><td>Data engineer</td><td><span class="pill p-warn">Daily feed in sprint 5</span></td></tr>
+          <tr><td>Formulary feed is weekly; some answers stale</td><td>Data engineer</td><td><span class="pill p-warn">Daily feed in weeks 17–18</span></td></tr>
           <tr><td>Agent desktop change freeze in Q4</td><td>Product owner</td><td><span class="pill p-warn">Launch moved before freeze</span></td></tr>
           <tr><td>Union notice for monitoring tools at site B</td><td>Help desk ops + HR</td><td><span class="pill p-bad">Open: blocks site B</span></td></tr>
         </tbody></table>
@@ -158,12 +200,33 @@ footer a{color:inherit}
   <section class="panel" id="val" role="tabpanel">
     <div class="grid2">
       <div class="box gate">
-        <div class="boxhead"><h2>Pilot vs comparison group</h2><span class="note" style="margin:0">Site A, 6 weeks, 96 agents</span></div>
-        <div class="g h"><span>Measure</span><b>Baseline</b><b>Pilot</b><b>Gate</b></div>
+        <div class="boxhead"><h2>Pilot vs comparison group</h2><span class="note" style="margin:0">Site A, same 6 weeks: 96 agents with the assistant, 90 without</span></div>
+        <div class="g h"><span>Measure</span><b>Comparison</b><b>Pilot</b><b>Gate</b></div>
         <div id="gate"></div>
+        <p class="note">Agents were assigned by team, not by choice, so early enthusiasts don't inflate the results. Gains are measured against agents working the same weeks and call mix.</p>
         <div class="decide" id="decide"></div>
       </div>
-      <div class="box memo" id="memo"></div>
+      <div class="box memo"><div id="memo"></div><button id="copyMemo" style="margin-top:12px">Copy executive summary</button></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="box tablewrap">
+        <h2 style="margin-bottom:8px">Why accuracy missed</h2>
+        <table style="min-width:0"><thead><tr><th>Cause of wrong answer</th><th class="n">Count</th><th>Fix</th></tr></thead><tbody>
+          <tr><td>Formulary changed mid-week; feed was weekly</td><td class="n">11</td><td>Daily feed (wk 17–18)</td></tr>
+          <tr><td>Plan rule with a state-specific exception</td><td class="n">2</td><td>Add 6 state rules to the rule set</td></tr>
+          <tr><td>Agent misread the suggestion</td><td class="n">1</td><td>Clearer layout for the override step</td></tr>
+          <tr><td><b>Total wrong, of 400 sampled</b></td><td class="n"><b>14</b></td><td>96.5% correct; ~99% once the feed is fixed</td></tr>
+        </tbody></table>
+      </div>
+      <div class="box tablewrap">
+        <h2 style="margin-bottom:8px">Why adoption missed</h2>
+        <table style="min-width:0"><thead><tr><th>Shift</th><th class="n">Agents</th><th class="n">Using weekly</th><th>Note</th></tr></thead><tbody>
+          <tr><td>Day</td><td class="n">52</td><td class="n">79%</td><td>Trained in person by champions</td></tr>
+          <tr><td>Evening</td><td class="n">28</td><td class="n">61%</td><td>Trained by video only</td></tr>
+          <tr><td>Night</td><td class="n">16</td><td class="n">19%</td><td>Missed training entirely</td></tr>
+          <tr><td><b>All</b></td><td class="n"><b>96</b></td><td class="n"><b>64%</b></td><td>Day-shift rate across all shifts ≈ 79%</td></tr>
+        </tbody></table>
+      </div>
     </div>
   </section>
 
@@ -190,17 +253,21 @@ function disc(){
   $("pain").innerHTML='<b>'+s.n+' ('+s.t+'):</b> '+s.p+(s.hot?' <span class="pill p-bad">High-value problem</span>':'');
 }
 $("flow").addEventListener("click",e=>{const b=e.target.closest(".st");if(b){si=+b.dataset.i;disc()}});disc();
+const PAR=[["75 · Prior auth required",14],["70 · Not covered",9],["79 · Refill too soon",8],["76 · Plan limits exceeded",7],["MR · Not on formulary",6],["88 · DUR reject",5],["41 · Bill other payer",4],["19 · Days supply",4],["Top 9–12 (4 codes)",11],["128 other codes",32]];
+$("pareto").innerHTML=PAR.map((r,i)=>'<div><span>'+r[0]+'</span><span class="bar'+(i===PAR.length-1?" tail":"")+'" style="width:'+(r[1]/32*100)+'%"></span><b style="text-align:right">'+r[1]+'%</b></div>').join("");
 
 function biz(){
   const a=+$("adopt").value/100,h=+$("aht").value,f=+$("fcr").value/100,c=+$("cost").value,bc=+$("build").value;
   $("oAdopt").textContent=Math.round(a*100)+"%";$("oAht").textContent=h.toFixed(1)+" min";$("oFcr").textContent="+"+Math.round(f*100)+" pts";$("oCost").textContent="$"+c.toFixed(2);$("oBuild").textContent="$"+bc.toLocaleString("en-US")+"K";
   const calls=118000*12,timeSave=calls*a*h*c/1000,repeat=calls*a*f*9.4*c/1000,val=timeSave+repeat,pay=bc/(val/12);
   $("caseK").innerHTML=[["Handle-time savings / yr","$"+Math.round(timeSave).toLocaleString("en-US")+"K"],["Fewer repeat calls / yr","$"+Math.round(repeat).toLocaleString("en-US")+"K"],["Total value / yr","$"+(val/1000).toFixed(1)+"M"],["Payback",pay.toFixed(1)+" months"]].map(k=>'<div><b>'+k[1]+'</b><span>'+k[0]+'</span></div>').join("");
+  const sc=[["Downside","40% adoption, 60% of time saved, no repeat-call gain",0.4,h*0.6,0],["Base","Inputs above",a,h,f],["Upside","90% adoption, 120% of time saved",0.9,h*1.2,f*1.2]].map(x=>{const v=(calls*x[2]*x[3]*c+calls*x[2]*x[4]*9.4*c)/1000;return [x[0],x[1],v,bc/(v/12)]});
+  $("scen").innerHTML=sc.map(x=>'<tr><td><b>'+x[0]+'</b></td><td>'+x[1]+'</td><td class="n"><b>$'+(x[2]/1000).toFixed(1)+'M</b></td><td class="n">'+(x[3]>36?'<span class="pill p-bad">'+x[3].toFixed(0)+' mo</span>':x[3].toFixed(1)+' mo')+'</td></tr>').join("")+'<tr><td colspan="4" class="note" style="border:0">Stop line: if the pilot lands at or below the downside case (about 40% adoption and only 60% of the time savings), payback stretches toward 18 months; any worse and I\'d recommend stopping.</td></tr>';
   $("caseCall").innerHTML="<b>Read this honestly:</b> the case works if agents actually use the assistant. At "+Math.round(a*100)+"% adoption it pays back in "+pay.toFixed(1)+" months; "+(pay>18?"that's too slow to justify a full build, so I'd shrink the scope to the top 5 reject codes first.":"the biggest risk isn't the model, it's adoption, so the pilot gate measures adoption as hard as handle time.")+" Patient wait time isn't in the dollars, but it's the measure the client's clinical leaders care about most.";
 }
 ["adopt","aht","fcr","cost","build"].forEach(id=>$(id).addEventListener("input",biz));biz();
 
-const G=[["Handle time","9.4 min","7.1 min","≤ 7.8 min",true],["First-call resolution","71%","78%","≥ 76%",true],["Patient counter wait (median)","14 min","9 min","≤ 11 min",true],["Agents using it weekly","—","64%","≥ 70%",false],["Answers correct (QA sample of 400)","—","96.5%","≥ 97%",false],["Cost per call","$8.00","$6.30","≤ $6.80",true]];
+const G=[["Handle time","9.2 min","7.1 min","≤ 7.8 min",true],["First-call resolution","72%","78%","≥ 76%",true],["Patient counter wait (median)","13 min","9 min","≤ 11 min",true],["Agents using it weekly","n/a","64%","≥ 70%",false],["Answers correct (QA sample of 400)","n/a","96.5%","≥ 97%",false],["Cost per call","$7.85","$6.30","≤ $6.80",true]];
 let choice=null;
 function val(){
   $("gate").innerHTML=G.map(g=>'<div class="g"><span>'+g[0]+' <span class="note" style="margin:0">(gate '+g[3]+')</span></span><b>'+g[1]+'</b><b>'+g[2]+'</b><b><span class="pill '+(g[4]?"p-good":"p-warn")+'">'+(g[4]?"Pass":"Miss")+'</span></b></div>').join("");
@@ -209,7 +276,7 @@ function val(){
   const c=choice||rec;
   const txt={
     Scale:"<p>Scaling now means rolling out to site B and all 140 reject codes. The evidence doesn't support that yet: two of six gates are missed, and accuracy below 97% across 140 codes would mean thousands of wrong suggestions a month.</p>",
-    Refine:"<p>Four of six gates pass, and the value is real: handle time down 2.3 minutes and patients waiting 5 fewer minutes at the counter. Two gates miss for reasons we can fix in 4 weeks:</p><ul><li><b>Adoption 64% vs 70%:</b> night-shift agents weren't trained; the 3 agent champions run sessions next week.</li><li><b>Accuracy 96.5% vs 97%:</b> 11 of the 14 wrong answers came from the weekly formulary feed; the daily feed lands in sprint 5.</li></ul><p>Then re-run the gate and decide on site B.</p>",
+    Refine:"<p>Four of six gates pass, and the value is real: handle time 2.1 minutes lower and patients waiting 4 fewer minutes than the comparison group in the same weeks. Two gates miss for reasons we can fix in 4 weeks:</p><ul><li><b>Adoption 64% vs 70%:</b> day shift is at 79%, but night shift (19%) missed training; the agent champions run in-person sessions for evening and night shifts next week.</li><li><b>Accuracy 96.5% vs 97%:</b> 11 of the 14 wrong answers came from the weekly formulary feed; the daily feed lands in weeks 17–18.</li></ul><p>Then re-run the gate and decide on site B.</p>",
     Pause:"<p>Pausing would protect the Q4 change freeze but lose the momentum with agents who now rely on it. Only worth it if the formulary feed slips past the freeze.</p>",
     Stop:"<p>Stopping isn't supported by the evidence: the value case clears its bar at current adoption. I'd recommend stop only if accuracy fell below 95% after the feed fix.</p>"
   };
@@ -217,6 +284,7 @@ function val(){
     '<h3>'+c+'</h3>'+txt[c]+
     '<h3>Ownership after hand-off</h3><ul><li>Help desk ops owns the tool and its weekly KPIs.</li><li>QA samples 400 answers a month against a 97% bar.</li><li>The data team owns the formulary and plan-rules feeds.</li><li>I stay through the site B rollout, then transfer.</li></ul>';
 }
+$("copyMemo").addEventListener("click",async()=>{const t="Executive summary: pharmacy help desk assistant pilot\n\nResult: 4 of 6 gates passed against a same-period comparison group. Handle time 7.1 vs 9.2 min, first-call resolution 78% vs 72%, patient counter wait 9 vs 13 min, cost per call $6.30 vs $7.85.\nMissed: adoption 64% (night shift untrained) and accuracy 96.5% (weekly formulary feed).\nRecommendation: Refine. Train evening and night shifts and switch to a daily formulary feed in weeks 17-18, then re-run the gate in week 19 and decide on site B.\nOwnership: help desk ops owns the tool and weekly KPIs; QA samples 400 answers a month against a 97% bar.";try{await navigator.clipboard.writeText(t);$("copyMemo").textContent="Copied"}catch(e){$("copyMemo").textContent="Select and copy"}setTimeout(()=>$("copyMemo").textContent="Copy executive summary",1800)});
 $("decide").addEventListener("click",e=>{const b=e.target.closest("button");if(b){choice=b.dataset.d;val()}});
 val();
 document.querySelectorAll(".stages button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".stages button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}));
