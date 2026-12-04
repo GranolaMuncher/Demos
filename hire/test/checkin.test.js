@@ -1,0 +1,151 @@
+import { env, SELF } from 'cloudflare:test';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { listOutbox } from '../worker/store.js';
+import { verifySession, signSession } from '../worker/session.js';
+import { sendEmail } from '../worker/email.js';
+import { escapeHtml } from '../worker/templates.js';
+
+let n = 0;
+const uniq = () => ++n;
+const base = (o = {}) => ({ first_name: 'Rita', last_name: 'Recruiter', email: `r${uniq()}@Example.com`, linkedin: 'https://linkedin.com/in/rita',
+  recruiter_type: 'in_house', turnstile: 'dev-pass', ...o });
+const post = (path, body, headers = {}) => SELF.fetch(`https://hire.test${path}`, {
+  method: 'POST', headers: { 'content-type': 'application/json', 'CF-Connecting-IP': `10.0.0.${uniq()}`, ...headers }, body: JSON.stringify(body) });
+const codeFor = async (email) => {
+  const rows = (await listOutbox(env.DB)).filter((r) => r.to_addr === email && r.kind === 'code');
+  return /\b\d{6}\b/.exec(rows[rows.length - 1].text)[0];
+};
+const lc = (e) => e.trim().toLowerCase();
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('checkin', () => {
+  it('start + verify returns a token mapping back to the (normalised) email', async () => {
+    const b = base();
+    const s = await post('/api/checkin/start', b);
+    expect(s.status).toBe(200);
+    expect(await s.json()).toEqual({ sent: true });
+    const code = await codeFor(lc(b.email));
+    const v = await post('/api/checkin/verify', { email: b.email.toUpperCase(), code });
+    expect(v.status).toBe(200);
+    const j = await v.json();
+    expect(j.recruiter.first_name).toBe('Rita');
+    expect(await verifySession(env, j.token)).toBe(lc(b.email));
+    // code is single use
+    expect((await post('/api/checkin/verify', { email: b.email, code })).status).toBe(410);
+  });
+
+  it('stores only a hash of the code', async () => {
+    const b = base();
+    await post('/api/checkin/start', b);
+    const code = await codeFor(lc(b.email));
+    const row = await env.DB.prepare('SELECT code_hash FROM codes WHERE email=?').bind(lc(b.email)).first();
+    expect(row.code_hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(row.code_hash).not.toContain(code);
+  });
+
+  it('wrong code is 401; five wrong burn the code (410 even with the right one)', async () => {
+    const b = base();
+    await post('/api/checkin/start', b);
+    const code = await codeFor(lc(b.email));
+    const wrong = code === '000000' ? '111111' : '000000';
+    for (let i = 0; i < 5; i++) {
+      const r = await post('/api/checkin/verify', { email: b.email, code: wrong });
+      expect(r.status).toBe(401);
+      expect((await r.json()).error.code).toBe('wrong_code');
+    }
+    const r = await post('/api/checkin/verify', { email: b.email, code });
+    expect(r.status).toBe(410);
+    expect((await r.json()).error.code).toBe('expired');
+  });
+
+  it('expires after 15 minutes (X-Test-Now)', async () => {
+    const b = base();
+    const t0 = Date.now();
+    await post('/api/checkin/start', b, { 'X-Test-Now': String(t0) });
+    const code = await codeFor(lc(b.email));
+    const r = await post('/api/checkin/verify', { email: b.email, code }, { 'X-Test-Now': String(t0 + 15 * 60 * 1000 + 1000) });
+    expect(r.status).toBe(410);
+  });
+
+  it('4th start for the same email within 15 minutes is 429', async () => {
+    const b = base();
+    for (let i = 0; i < 3; i++) expect((await post('/api/checkin/start', b)).status).toBe(200);
+    const r = await post('/api/checkin/start', b);
+    expect(r.status).toBe(429);
+    expect((await r.json()).error.code).toBe('slow_down');
+  });
+
+  it('validates fields', async () => {
+    for (const bad of [{ email: 'nope' }, { linkedin: 'https://example.com/x' }, { first_name: 'x'.repeat(61) },
+      { recruiter_type: 'wizard' }, { recruiter_type: 'agency', agency: 'x'.repeat(81) }]) {
+      const r = await post('/api/checkin/start', base(bad));
+      expect(r.status).toBe(400);
+      const j = await r.json();
+      expect(j.error.code).toBe('invalid');
+      expect(Object.keys(j.error.fields).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('bad Turnstile token is 403; Turnstile fetch throwing is 503', async () => {
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ success: false }), { status: 200 }));
+    let r = await post('/api/checkin/start', base({ turnstile: 'bad' }));
+    expect(r.status).toBe(403);
+    expect((await r.json()).error.code).toBe('turnstile');
+    vi.stubGlobal('fetch', async () => { throw new Error('boom'); });
+    r = await post('/api/checkin/start', base({ turnstile: 'bad' }));
+    expect(r.status).toBe(503);
+    expect((await r.json()).error.code).toBe('turnstile_unavailable');
+    vi.stubGlobal('fetch', async () => new Response('no', { status: 500 }));
+    r = await post('/api/checkin/start', base({ turnstile: 'bad' }));
+    expect(r.status).toBe(503);
+  });
+
+  it('hostile first name stored as typed, escaped in email html', async () => {
+    const b = base({ first_name: '<script>alert(1)</script>' });
+    expect((await post('/api/checkin/start', b)).status).toBe(200);
+    const rec = await env.DB.prepare('SELECT first_name FROM recruiters WHERE email=?').bind(lc(b.email)).first();
+    expect(rec.first_name).toBe('<script>alert(1)</script>');
+    const row = (await listOutbox(env.DB)).filter((r) => r.to_addr === lc(b.email))[0];
+    expect(row.html).toContain('&lt;script&gt;');
+    expect(row.html).not.toContain('<script>');
+    expect(escapeHtml(`a&"'<`)).toBe('a&amp;&quot;&#39;&lt;');
+  });
+
+  it('EMAIL_MODE=resend with Resend 500: outbox failed, route still 200', async () => {
+    const calls = [];
+    vi.stubGlobal('fetch', async (url, init) => { calls.push([String(url), JSON.parse(init.body)]); return new Response('err', { status: 500 }); });
+    const b = base();
+    const r = await sendEmail({ ...env, EMAIL_MODE: 'resend' }, { to: lc(b.email), subject: 's', html: 'h', text: 't', kind: 'code', ref: 'x' });
+    expect(r.ok).toBe(false);
+    expect(calls[0][0]).toBe('https://api.resend.com/emails');
+    expect(calls[0][1].from).toBe("Nick's Reception <reception@hire.nick.day>");
+    const row = (await listOutbox(env.DB, { status: 'failed' })).find((x) => x.id === r.outboxId);
+    expect(row.status).toBe('failed');
+    // also through the route
+    const res = await SELF.fetch('https://hire.test/api/checkin/start', { method: 'POST', headers: { 'content-type': 'application/json', 'CF-Connecting-IP': '9.9.9.9' }, body: JSON.stringify(base()) });
+    expect(res.status).toBe(200);
+  });
+
+  it('sendEmail marks sent on success and never throws', async () => {
+    vi.stubGlobal('fetch', async () => new Response('{}', { status: 200 }));
+    const r = await sendEmail({ ...env, EMAIL_MODE: 'resend' }, { to: 'a@b.com', subject: 's', text: 't' });
+    expect(r.ok).toBe(true);
+    expect((await listOutbox(env.DB, { status: 'sent' })).some((x) => x.id === r.outboxId)).toBe(true);
+    vi.stubGlobal('fetch', async () => { throw new Error('net'); });
+    expect((await sendEmail({ ...env, EMAIL_MODE: 'resend' }, { to: 'a@b.com', subject: 's' })).ok).toBe(false);
+  });
+});
+
+describe('session', () => {
+  it('tampered, malformed and expired tokens are rejected', async () => {
+    const t = await signSession(env, 'a@b.com');
+    expect(await verifySession(env, t)).toBe('a@b.com');
+    const flipped = t.slice(0, -1) + (t.endsWith('A') ? 'B' : 'A');
+    expect(await verifySession(env, flipped)).toBeNull();
+    const [e, x, s] = t.split('.');
+    expect(await verifySession(env, `${e}.${Number(x) + 1}.${s}`)).toBeNull();
+    expect(await verifySession(env, 'garbage')).toBeNull();
+    expect(await verifySession(env, t, Date.now() + 31 * 86400000)).toBeNull();
+  });
+});

@@ -40,6 +40,9 @@
         "NICK_EMAIL": "me@nick.day",
         "DIGEST_TZ": "America/Los_Angeles",
         "EMAIL_MODE": "log",
+        "SESSION_SECRET": "test-session-secret-not-for-production",
+        "RESEND_API_KEY": "re_test",
+        "TURNSTILE_SECRET": "1x0000000000000000000000000000000AA",
         "DEV": "1"
       }
     }

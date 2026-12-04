@@ -34,3 +34,14 @@ export function withNoindex(response) {
   r.headers.set('X-Robots-Tag', 'noindex');
   return r;
 }
+
+// "Now" for a request: X-Test-Now is honoured only when DEV=1, so tests can time-travel.
+export function requestNow(request, env) {
+  if (env.DEV === '1') {
+    const v = Number(request.headers.get('X-Test-Now'));
+    if (Number.isFinite(v) && v > 0) return v;
+  }
+  return Date.now();
+}
+
+export const clientIp = (request) => request.headers.get('CF-Connecting-IP') || '0.0.0.0';
