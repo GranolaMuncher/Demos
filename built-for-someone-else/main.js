@@ -1063,6 +1063,7 @@ async function startGame(calm) {
 function endGame(summary) {
   if (S.ended) return;
   S.ended = true;
+  ui.cancelDialogs();
   keys.clear();
   ui.showHUD(false);
   ui.clearBubbles();
@@ -1290,4 +1291,4 @@ ui.showTitle();
 tick();
 
 // test hooks
-window.__game = { S, sources, npcs, player, story, teleport: (x, z) => { player.position.set(x, 0, z); snapCamera(); }, setClock: (m) => { S.clock = m; }, shutdown, desks, sitAt };
+window.__game = { S, ui, sources, npcs, player, story, teleport: (x, z) => { player.position.set(x, 0, z); snapCamera(); }, setClock: (m) => { S.clock = m; }, shutdown, desks, sitAt };

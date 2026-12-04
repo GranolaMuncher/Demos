@@ -246,9 +246,25 @@ export function createUI(handlers = {}) {
 
   // ---------- dialogue ----------
   let dlgOpen = null;
+  // Only one choice is ever on screen. Others wait their turn, and a key press
+  // can only answer the one you're looking at.
+  let dlgChain = Promise.resolve();
+  let dlgCancelled = false;
   function dialogue(who, line, options) {
+    const p = dlgChain.then(() => (dlgCancelled ? new Promise(() => {}) : showDialogue(who, line, options)));
+    dlgChain = p.then(() => wait(350), () => {});
+    return p;
+  }
+  function cancelDialogs() {
+    dlgCancelled = true;
+    dlgOpen?.cancel();
+  }
+  function showDialogue(who, line, options) {
     return new Promise((resolve) => {
+      let armed = false;
+      setTimeout(() => { armed = true; }, 300); // ignore a key still held from before
       const close = (i) => {
+        if (!armed) return;
         window.removeEventListener('keydown', onKey, true);
         box.classList.add('out');
         box.remove();
@@ -266,7 +282,7 @@ export function createUI(handlers = {}) {
           el('button', { class: 'dlg-opt', onclick: () => close(i) }, [key(String(i + 1), 'ui-key-sm'), el('span', { text: o.text }), o.tag ? el('em', { text: o.tag }) : null]))),
       ]);
       hud.append(box);
-      dlgOpen = { close };
+      dlgOpen = { close, cancel() { window.removeEventListener('keydown', onKey, true); box.remove(); dlgOpen = null; } };
       window.addEventListener('keydown', onKey, true);
       setTimeout(() => box.querySelector('button')?.focus({ preventScroll: true }), 50);
     });
@@ -401,7 +417,7 @@ export function createUI(handlers = {}) {
     setClock, setObjective, setProgress, setSenses, setPrompt, setEating, setPointer, setThoughtAnchor,
     thought, toast, message, caption,
     bubble, updateBubbles, clearBubbles,
-    dialogue, isDialogOpen,
+    dialogue, isDialogOpen, cancelDialogs,
     setEffects, flash(o) { fx.flash.style.transition = 'opacity 120ms'; fx.flash.style.opacity = String(o); },
     shutdown, timecard,
     showTitle, showPause, showEnd, closeScreen,
