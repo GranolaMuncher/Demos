@@ -143,6 +143,37 @@ export function createStory(G) {
 
   // ------------------------------------------------------------ party
   const party = G.party;
+  // ------------------------------------------------------------ "quick call"
+  async function quickCall(n) {
+    if (S.ended || S.clock >= M(17)) return;
+    if (ui.isDialogOpen() || S.shutdown || S.frozen) { setTimeout(() => quickCall(n), 4000); return; }
+    msg('Priya (manager)', 'Can you hop on a quick call?');
+    const choice = await ui.dialogue('Priya (manager)', n === 1
+      ? 'Can you hop on a quick call? Just want to talk through the report.'
+      : 'Can you hop on a quick call before you go? Won\u2019t take long!', [
+      { text: '\u201cSure, joining now.\u201d', tag: 'MASK' },
+      { text: '\u201cCould you message me instead? Calls are hard for me to do on the spot.\u201d', tag: 'BE HONEST' },
+    ]);
+    if (choice === 0) {
+      S.energy -= 6;
+      S.frozen = true;
+      G.sfxAt('ping', 'myDesk');
+      ui.caption('video call');
+      const lines = ['Can you hear me?', 'You\u2019re on mute!', 'Sorry, go ahead', 'Can you turn your camera on?', 'So, quick one\u2026', 'Does that make sense?'];
+      for (const t of lines) {
+        G.sayAtPlayer(t, { ms: 1500 });
+        spike('people', 0.18); spike('sound', 0.12);
+        await wait(1400);
+      }
+      S.frozen = false;
+      thought(n === 1 ? 'A \u201cquick call\u201d about something that fit in two lines of text.' : 'Twenty minutes. Camera on. Smiling the whole time.');
+    } else {
+      spike('people', 0.25);
+      setTimeout(() => ui.message('Priya (manager)', n === 1 ? 'Oh, sure! Just thought it\u2019d be faster :)' : 'No worries, I\u2019ll write it up.'), 2500);
+      thought(n === 1 ? 'Typed out, it takes her a minute. A surprise call would have taken me the rest of the hour.' : 'I asked. She said yes. I still feel like I\u2019m being difficult.');
+    }
+  }
+
   async function partyInvite() {
     const choice = await ui.dialogue('Jo’s birthday', 'Come have cake!! It’s Jo’s birthday, everyone’s here!', [
       { text: 'Stand at the edge, smile, clap along.', tag: 'MASK' },
@@ -215,6 +246,8 @@ export function createStory(G) {
     { at: M(15, 45), fn: () => { flags.ac = false; } },
     { at: M(14, 28), until: M(14, 50), fn: () => fireAlarm() },
     { at: M(15, 12), until: M(16, 0), fn: () => samVisit(2) },
+    { at: M(11, 42), until: M(12, 0), fn: () => quickCall(1) },
+    { at: M(16, 18), until: M(16, 45), fn: () => quickCall(2) },
     { at: M(15, 50), until: M(16, 30), fn: () => msg('#general', 'Drinks after work, everyone welcome!! 🍻') },
     { at: M(16, 40), until: M(17, 0), fn: () => msg('Priya (manager)', 'Can you send the report before you head off?') },
     { at: M(17, 0), fn: async () => {
@@ -229,7 +262,7 @@ export function createStory(G) {
   const timers = { printer: rand(12, 30), grinder: rand(8, 20), ping: rand(10, 20), laugh: rand(12, 25), phone: rand(30, 60), robTalk: 0, smell: 0 };
   const PINGS = [
     ['Sam', 'quick q, got a sec?'], ['IT', 'Mandatory password reset in 3 days'], ['#general', 'Whose lunch has been in the fridge since Monday??'],
-    ['Priya (manager)', 'Can you hop on a quick call?'], ['Dana', 'hey is it ok if I sit here again tomorrow? :)'], ['#random', 'anyone else’s wifi dropping?'],
+    ['Dana', 'hey is it ok if I sit here again tomorrow? :)'], ['#random', 'anyone else’s wifi dropping?'],
     ['Calendar', 'Reminder: Team social, Thursday 6pm'], ['Sam', '?'], ['#general', 'Reply-all: thanks!'], ['Facilities', 'Reminder: clear desk policy. Please take everything home.'],
   ];
 
