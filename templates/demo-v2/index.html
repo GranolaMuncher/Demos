@@ -95,6 +95,15 @@ h1:focus,h2:focus{outline:none}
 .tile{display:grid;gap:2px}
 .tile b{font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1}
 @media (max-width:760px){.call-compare,.lever-grid{grid-template-columns:minmax(0,1fr)}}
+.runbox{display:grid;gap:12px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.log:empty{display:none}
+.log li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:8px;background:var(--soft);animation:logIn .25s ease-out}
+.log .at{color:var(--mute);font-size:13px;padding-top:2px}
+.checkpoint{margin-top:12px;border-color:var(--warn);background:var(--warnbg)}
+.checkpoint .kicker{color:var(--warn)}
+.checkpoint [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
+@keyframes logIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 /* BLOCK-CSS */
 </style>
 </head>
@@ -230,6 +239,70 @@ const BLOCKS = {
       out,
     ]));
     update();
+  },
+  /* Watch it run. data: { events: [{ at, text }], tickMs (default 700),
+     checkpoint: { afterEvent, question, options: [{ id, label, continueWith: [{ at, text }] }] } }
+     Plays events[0..afterEvent), pauses for the reader's sign-off, then plays the
+     chosen option's continueWith followed by any remaining events.
+     result: { option } */
+  run(root, data, done, prev) {
+    const cp = data.checkpoint || null;
+    const cut = cp ? (cp.afterEvent ?? data.events.length) : data.events.length;
+    const before = data.events.slice(0, cut), rest = data.events.slice(cut);
+    const tick = data.tickMs ?? 700;
+    let timer = null, queue = [], onEmpty = null;
+    const log = h('ol', { class: 'log', 'aria-live': 'polite' });
+    const play = h('button', { class: 'btn btn-primary', type: 'button', 'data-play': true, onclick: start }, '▶ Play');
+    const skip = h('button', { class: 'btn', type: 'button', 'data-skip': true, hidden: true, onclick: flush }, 'Skip ahead');
+    const optButtons = cp ? cp.options.map((o) => h('button', {
+      class: 'btn', type: 'button', 'data-option': o.id, 'aria-pressed': 'false', onclick: () => decide(o.id),
+    }, o.label)) : [];
+    const checkpoint = cp ? h('div', { class: 'panel checkpoint', 'data-checkpoint': true, hidden: true }, [
+      h('p', { class: 'kicker', text: 'Needs you' }),
+      h('h3', { style: 'margin-top:6px', text: cp.question }),
+      h('div', { class: 'row', style: 'margin-top:12px' }, optButtons),
+    ]) : null;
+
+    const line = (ev) => h('li', {}, [h('span', { class: 'mono at', text: ev.at }), h('span', { text: ev.text })]);
+    const stop = () => { clearTimeout(timer); timer = null; };
+    function stepQueue() {
+      if (!queue.length) { stop(); skip.hidden = true; const f = onEmpty; onEmpty = null; f?.(); return; }
+      log.append(line(queue.shift()));
+      timer = setTimeout(stepQueue, tick);
+    }
+    function playList(list, then) {
+      queue = list.slice(); onEmpty = then;
+      if (reducedMotion()) { flush(); return; }
+      skip.hidden = false;
+      stepQueue();
+    }
+    function flush() { stop(); for (const ev of queue) log.append(line(ev)); queue = []; stepQueue(); }
+    function atCheckpoint() { if (checkpoint) checkpoint.hidden = false; else done({ option: null }); }
+    function start() { play.hidden = true; playList(before, atCheckpoint); }
+    function decide(id) {
+      for (const b of optButtons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.option === id)); }
+      const opt = cp.options.find((o) => o.id === id);
+      playList([...(opt?.continueWith || []), ...rest], () => done({ option: id }));
+    }
+
+    root.append(
+      h('div', { class: 'panel runbox' }, [
+        h('div', { class: 'row' }, [play, skip]),
+        log,
+      ]),
+      checkpoint,
+    );
+    if (prev) {
+      play.hidden = true;
+      for (const ev of before) log.append(line(ev));
+      if (checkpoint) {
+        checkpoint.hidden = false;
+        const opt = cp.options.find((o) => o.id === prev.option);
+        for (const b of optButtons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.option === prev.option)); }
+        for (const ev of [...(opt?.continueWith || []), ...rest]) log.append(line(ev));
+      }
+    }
+    return stop;
   },
   /* BLOCK-JS */
 };
