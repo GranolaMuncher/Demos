@@ -1,6 +1,7 @@
 import { checkinStart, checkinVerify } from './checkin.js';
 import { draftGet, draftPut } from './drafts.js';
 import { submit } from './submit.js';
+import { notesGet, notesPut, notesDelete } from './notes.js';
 import { runScheduled } from './cron.js';
 import { json, error, withNoindex, HttpError } from './http.js';
 import { pickRoom, roomStub, ROOM_NAMES } from './rooms.js';
@@ -24,6 +25,9 @@ async function route(request, env, ctx) {
   if (pathname === '/api/draft' && request.method === 'GET') return draftGet(request, env);
   if (pathname === '/api/draft' && request.method === 'PUT') return draftPut(request, env);
   if (pathname === '/api/submit' && request.method === 'POST') return submit(request, env);
+  if (pathname === '/api/notes' && request.method === 'GET') return notesGet(request, env);
+  if (pathname === '/api/notes' && request.method === 'PUT') return notesPut(request, env);
+  if (pathname === '/api/notes' && request.method === 'DELETE') return notesDelete(request, env);
   if (pathname === '/api/room' && request.method === 'GET') return json({ room: await pickRoom(env) });
   const roomMatch = ROOM_WS.exec(pathname);
   if (roomMatch && request.method === 'GET') return roomSocket(request, env, roomMatch[1]);

@@ -1,4 +1,5 @@
 import { HttpError, json, readJson, requestNow, clientIp } from './http.js';
+import { str, line } from './text.js';
 import { hit } from './ratelimit.js';
 import { verifyTurnstile } from './turnstile.js';
 import { signSession } from './session.js';
@@ -21,10 +22,6 @@ function newCode() {
   const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
   return String(n).padStart(6, '0');
 }
-
-const str = (v) => (typeof v === 'string' ? v.trim() : '');
-// Single-line text: control chars and newlines become spaces, whitespace collapsed.
-const line = (v) => str(v).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim();
 
 export async function checkinStart(request, env) {
   const body = await readJson(request);

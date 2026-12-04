@@ -163,3 +163,6 @@ export async function playerIdentity(db, email) {
     hiring_company: latest ? latest.hiring_company : null, confidential: latest ? !!latest.confidential : false,
   };
 }
+
+export const latestSubmissionFor = (db, email) =>
+  db.prepare('SELECT * FROM submissions WHERE email=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1').bind(email).first();
