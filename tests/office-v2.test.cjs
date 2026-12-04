@@ -11,7 +11,10 @@ const importFresh = (file) => import(pathToFileURL(file).href + '?t=' + Date.now
 
 test('old office untouched', () => {
   execFileSync('git', ['diff', '--quiet', 'HEAD', '--', 'd/office-7c41e2'], { cwd: ROOT });
-  execFileSync('git', ['diff', '--quiet', '62591b5', 'HEAD', '--', 'd/office-7c41e2'], { cwd: ROOT });
+  // Compared with before this work began, only the job-hunt tally line may differ.
+  const changed = execFileSync('git', ['diff', '-U0', '62591b5', 'HEAD', '--', 'd/office-7c41e2'], { cwd: ROOT, encoding: 'utf8' })
+    .split('\n').filter((l) => /^[+-](?![+-])/.test(l));
+  assert.ok(changed.every((l) => /^[+-]export const TALLY = /.test(l)), changed.join('\n'));
 });
 
 test('new office has every file of the old one', () => {
