@@ -1,0 +1,52 @@
+// Shared data for the version 2 demo office: desks open interactive v2 demos
+// at d/<slug>/v2/. Add desks with ./new-demo-v2.sh. Labels are anonymised on purpose:
+// no company names appear anywhere in the office itself.
+
+// Grid: 3 columns x 2 rows of square cells. col 0..2 (west -> east), row 0..1 (south -> north).
+export const CELL = 18;
+
+export const PALETTE = {
+  wall: 0xf1e6d2,
+  wallTrim: 0xc9b393,
+  wood: 0xb98a5e,
+  woodDark: 0x8a6141,
+  woodLight: 0xd9b48a,
+  cream: 0xf6ecd9,
+  sage: 0x9fb48f,
+  leaf: 0x6f9a5b,
+  leafDark: 0x4f7a43,
+  terracotta: 0xc9714f,
+  ink: 0x2b2530,
+  metal: 0x8d8f98,
+  screenOff: 0x1d2230,
+  lampGlow: 0xffd9a0,
+  night: 0x241d2b,
+};
+
+// Job-hunt scoreboard: shared with the original office, update it there.
+export { TALLY } from '../d/office-7c41e2/data.js';
+
+export const LOBBY = {
+  id: 'lobby', name: 'Lobby', key: '0', col: 1, row: 0,
+  floor: 0xc79f74, color: 0xe0a45a,
+};
+
+export const WINGS = [
+  { id: 'revops', name: 'RevOps',            key: '1', col: 0, row: 1, floor: 0xa9b8cf, color: 0x5b8def },
+  { id: 'sales',  name: 'Sales & GTM',       key: '2', col: 1, row: 1, floor: 0xd6b48e, color: 0xe2803f },
+  { id: 'fde',    name: 'Forward Deployed',  key: '3', col: 2, row: 1, floor: 0xa7c29b, color: 0x4fa36b },
+  { id: 'enable', name: 'AI Enablement',     key: '4', col: 0, row: 0, floor: 0xc8b2d6, color: 0x9a6bd1 },
+  { id: 'ops',    name: 'Ops & Strategy',    key: '5', col: 2, row: 0, floor: 0xd9c08a, color: 0xd1a531 },
+];
+
+// Which cells connect with a doorway.
+export const LINKS = [
+  ['lobby', 'sales'], ['lobby', 'enable'], ['lobby', 'ops'],
+  ['enable', 'revops'], ['ops', 'fde'],
+  ['revops', 'sales'], ['sales', 'fde'],
+];
+
+const d = (slug, wing, label, blurb) => ({ slug, wing, label, blurb, url: `../d/${slug}/v2/` });
+
+export const DEMOS = [
+];
