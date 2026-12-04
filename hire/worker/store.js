@@ -12,11 +12,27 @@ export async function upsertRecruiter(db, r, now = Date.now()) {
 export const getRecruiter = (db, email) =>
   db.prepare('SELECT * FROM recruiters WHERE email=?').bind(email).first();
 
-export async function saveCode(db, email, codeHash, expiresAt) {
+export async function saveCode(db, email, codeHash, expiresAt, profileJson = null) {
   await db.prepare(
-    `INSERT INTO codes (email, code_hash, expires_at, attempts) VALUES (?,?,?,0)
-     ON CONFLICT(email) DO UPDATE SET code_hash=excluded.code_hash, expires_at=excluded.expires_at, attempts=0`
-  ).bind(email, codeHash, expiresAt).run();
+    `INSERT INTO codes (email, code_hash, expires_at, attempts, profile_json) VALUES (?,?,?,0,?)
+     ON CONFLICT(email) DO UPDATE SET code_hash=excluded.code_hash, expires_at=excluded.expires_at, attempts=0,
+       profile_json=excluded.profile_json`
+  ).bind(email, codeHash, expiresAt, profileJson).run();
+}
+
+// Atomically spends one of the attempts; null when no code exists or the attempts are used up.
+export async function claimCodeAttempt(db, email, maxAttempts = 5) {
+  return (await db.prepare(
+    `UPDATE codes SET attempts = attempts + 1 WHERE email=? AND attempts < ?
+     RETURNING code_hash, expires_at, profile_json`
+  ).bind(email, maxAttempts).first()) || null;
+}
+
+// Atomically consumes the code if the hash matches; returns the row (single use) or null.
+export async function consumeCode(db, email, codeHash) {
+  return (await db.prepare(
+    'DELETE FROM codes WHERE email=? AND code_hash=? RETURNING profile_json'
+  ).bind(email, codeHash).first()) || null;
 }
 
 export async function takeCode(db, email) {

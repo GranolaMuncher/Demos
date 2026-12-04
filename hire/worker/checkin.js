@@ -4,7 +4,7 @@ import { verifyTurnstile } from './turnstile.js';
 import { signSession } from './session.js';
 import { sendEmail } from './email.js';
 import { codeEmail } from './templates.js';
-import { upsertRecruiter, getRecruiter, saveCode, takeCode, bumpCodeAttempts, deleteCode } from './store.js';
+import { upsertRecruiter, getRecruiter, saveCode, claimCodeAttempt, consumeCode, deleteCode } from './store.js';
 
 const normEmail = (e) => String(e || '').trim().toLowerCase();
 const EMAIL_RE = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]{2,}$/;
@@ -23,14 +23,16 @@ function newCode() {
 }
 
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
+// Single-line text: control chars and newlines become spaces, whitespace collapsed.
+const line = (v) => str(v).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim();
 
 export async function checkinStart(request, env) {
   const body = await readJson(request);
   const now = requestNow(request, env);
   const ip = clientIp(request);
   const email = normEmail(body.email);
-  const first_name = str(body.first_name), last_name = str(body.last_name);
-  const linkedin = str(body.linkedin), agency = str(body.agency);
+  const first_name = line(body.first_name), last_name = line(body.last_name);
+  const linkedin = str(body.linkedin), agency = line(body.agency);
   const recruiter_type = body.recruiter_type;
 
   const fields = {};
@@ -54,9 +56,10 @@ export async function checkinStart(request, env) {
     return json({ error: { code: 'slow_down', message: 'Lots of codes lately, please wait a little' } }, 429, { 'retry-after': String(retryAfter) });
   }
 
-  await upsertRecruiter(env.DB, { email, first_name, last_name, linkedin, recruiter_type, agency: agency || null }, now);
+  // The profile is held with the code and only applied once the email is confirmed.
+  const profile = { first_name, last_name, linkedin, recruiter_type, agency: agency || null };
   const code = newCode();
-  await saveCode(env.DB, email, await sha256Hex(code), now + CODE_TTL);
+  await saveCode(env.DB, email, await sha256Hex(code), now + CODE_TTL, JSON.stringify(profile));
   await sendEmail(env, { to: email, ...codeEmail({ firstName: first_name, code }), kind: 'code', ref: email });
   return json({ sent: true });
 }
@@ -68,17 +71,19 @@ export async function checkinVerify(request, env) {
   const code = str(String(body.code ?? ''));
   const expired = () => new HttpError(410, 'expired', 'That code has expired, please ask for a new one');
 
-  const row = email ? await takeCode(env.DB, email) : null;
+  const row = email ? await claimCodeAttempt(env.DB, email, MAX_ATTEMPTS) : null;
   if (!row) throw expired();
-  if (row.expires_at < now || row.attempts >= MAX_ATTEMPTS) {
+  if (row.expires_at < now) {
     await deleteCode(env.DB, email);
     throw expired();
   }
-  if ((await sha256Hex(code)) !== row.code_hash) {
-    await bumpCodeAttempts(env.DB, email);
-    throw new HttpError(401, 'wrong_code', 'That code does not match');
+  const ok = await consumeCode(env.DB, email, await sha256Hex(code));
+  if (!ok || (await sha256Hex(code)) !== row.code_hash) throw new HttpError(401, 'wrong_code', 'That code does not match');
+  if (ok.profile_json) {
+    const p = JSON.parse(ok.profile_json);
+    await upsertRecruiter(env.DB, { email, first_name: p.first_name, last_name: p.last_name, linkedin: p.linkedin,
+      recruiter_type: p.recruiter_type, agency: p.agency ?? null }, now);
   }
-  await deleteCode(env.DB, email);
   const r = await getRecruiter(env.DB, email);
   const token = await signSession(env, email, 30, now);
   return json({

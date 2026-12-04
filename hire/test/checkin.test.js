@@ -104,8 +104,8 @@ describe('checkin', () => {
   it('hostile first name stored as typed, escaped in email html', async () => {
     const b = base({ first_name: '<script>alert(1)</script>' });
     expect((await post('/api/checkin/start', b)).status).toBe(200);
-    const rec = await env.DB.prepare('SELECT first_name FROM recruiters WHERE email=?').bind(lc(b.email)).first();
-    expect(rec.first_name).toBe('<script>alert(1)</script>');
+    const pend = await env.DB.prepare('SELECT profile_json FROM codes WHERE email=?').bind(lc(b.email)).first();
+    expect(JSON.parse(pend.profile_json).first_name).toBe('<script>alert(1)</script>');
     const row = (await listOutbox(env.DB)).filter((r) => r.to_addr === lc(b.email))[0];
     expect(row.html).toContain('&lt;script&gt;');
     expect(row.html).not.toContain('<script>');
@@ -134,6 +134,45 @@ describe('checkin', () => {
     expect((await listOutbox(env.DB, { status: 'sent' })).some((x) => x.id === r.outboxId)).toBe(true);
     vi.stubGlobal('fetch', async () => { throw new Error('net'); });
     expect((await sendEmail({ ...env, EMAIL_MODE: 'resend' }, { to: 'a@b.com', subject: 's' })).ok).toBe(false);
+  });
+});
+
+describe('checkin hardening', () => {
+  it('20 parallel wrong verifies evaluate at most 5 guesses', async () => {
+    const b = base();
+    await post('/api/checkin/start', b);
+    const code = await codeFor(lc(b.email));
+    const wrong = code === '000000' ? '111111' : '000000';
+    const rs = await Promise.all(Array.from({ length: 20 }, () => post('/api/checkin/verify', { email: b.email, code: wrong })));
+    const statuses = rs.map((r) => r.status);
+    expect(statuses.filter((x) => x === 401).length).toBeLessThanOrEqual(5);
+    expect(statuses.every((x) => x === 401 || x === 410)).toBe(true);
+    expect((await post('/api/checkin/verify', { email: b.email, code })).status).toBe(410);
+  });
+
+  it('an unverified /start does not overwrite a confirmed profile', async () => {
+    const b = base({ first_name: 'Alice' });
+    await post('/api/checkin/start', b);
+    const code = await codeFor(lc(b.email));
+    expect((await post('/api/checkin/verify', { email: b.email, code })).status).toBe(200);
+    expect((await post('/api/checkin/start', { ...b, first_name: 'Mallory', linkedin: 'https://linkedin.com/in/evil' })).status).toBe(200);
+    const rec = await env.DB.prepare('SELECT first_name, linkedin FROM recruiters WHERE email=?').bind(lc(b.email)).first();
+    expect(rec).toEqual({ first_name: 'Alice', linkedin: 'https://linkedin.com/in/rita' });
+    // verifying the second code applies the new profile
+    const code2 = await codeFor(lc(b.email));
+    const v = await post('/api/checkin/verify', { email: b.email, code: code2 });
+    expect((await v.json()).recruiter.first_name).toBe('Mallory');
+  });
+
+  it('strips control characters and newlines from names and agency', async () => {
+    const b = base({ first_name: 'Ri\r\nBcc: x@y.com\u0000ta', last_name: ' A\tB ', recruiter_type: 'agency', agency: 'Foo\n\nBar' });
+    expect((await post('/api/checkin/start', b)).status).toBe(200);
+    const row = await env.DB.prepare('SELECT profile_json FROM codes WHERE email=?').bind(lc(b.email)).first();
+    const p = JSON.parse(row.profile_json);
+    expect(p).toMatchObject({ first_name: 'Ri Bcc: x@y.com ta', last_name: 'A B', agency: 'Foo Bar' });
+    const mail = (await listOutbox(env.DB)).filter((r) => r.to_addr === lc(b.email))[0];
+    expect(mail.text).not.toMatch(/Bcc: x@y.com\n/);
+    expect(mail.text.split('\n')[0]).toBe('Hello Ri Bcc: x@y.com ta,');
   });
 });
 
