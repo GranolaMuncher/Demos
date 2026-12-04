@@ -175,6 +175,8 @@ wallZ(-14, -20.15, 20.15, TALL);
 wallX(-20, -14, 14, TALL);
 wallZ(14, -20, 14, LOW);
 wallZ(14, 17, 20.15, LOW);
+// entrance: closed glass doors (you leave with E at the door, not by walking out)
+glassWall(14, 17, 13.94, 14.06, 1.4);
 wallX(20, -14, 14, LOW);
 // refuge block along the west wall: three small rooms, solid between them
 wallX(-14, -14, -11, RW); wallX(-14, -9.2, -1, RW); wallX(-14, 0.8, 10.2, RW); wallX(-14, 12, 14, RW);
@@ -1053,6 +1055,9 @@ function tick() {
     const nx = player.position.x + move.x, nz = player.position.z + move.z;
     if (!blocked(nx, player.position.z)) player.position.x = nx;
     if (!blocked(player.position.x, nz)) player.position.z = nz;
+    // safety net: never leave the building's footprint
+    player.position.x = clamp(player.position.x, -19.6, 19.6);
+    player.position.z = clamp(player.position.z, -13.6, 13.6);
     const targetYaw = Math.atan2(move.x, move.z);
     let dy = targetYaw - player.rotation.y;
     dy = Math.atan2(Math.sin(dy), Math.cos(dy));

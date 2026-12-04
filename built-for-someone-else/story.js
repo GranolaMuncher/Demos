@@ -5,6 +5,7 @@
 // and the character's inner voice reacting to what you do.
 import * as THREE from 'three';
 import { CHANNELS } from './data.js';
+import { fmtClock } from './ui.js';
 
 const M = (h, m = 0) => h * 60 + m;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -473,8 +474,16 @@ export function createStory(G) {
 
   // ------------------------------------------------------------ end of day
   function canLeave() { return S.clock >= M(17); }
-  function tryLeave() {
-    if (!canLeave()) { thought('Not yet. Leaving early means explaining why.'); return; }
+  async function tryLeave() {
+    if (canLeave()) { finish(false); return; }
+    if (ui.isDialogOpen()) return;
+    const { t, ap } = fmtClock(S.clock);
+    const ch = await ui.dialogue('Leave early?', `It\u2019s ${t} ${ap}. Everyone will see you go.`, [
+      { text: 'Stay. Leaving early means explaining why.', tag: 'STAY' },
+      { text: 'Go home now. Say you weren\u2019t feeling well.', tag: 'LEAVE' },
+    ]);
+    if (ch === 0) { thought('Not yet. Just a few more hours.'); return; }
+    S.leftEarly = S.clock;
     finish(false);
   }
   function finish(late) {
@@ -499,8 +508,12 @@ export function createStory(G) {
         : e > 25 ? `You have ${e}% left. Enough for toast. The friend can wait.`
           : `You have ${e}% left. You sit in the car for twenty minutes before you can drive home. Dinner is cereal. Tomorrow you’ll do it all again.`],
     ];
+    if (S.leftEarly) {
+      const { t, ap } = fmtClock(S.leftEarly);
+      lines.unshift(['#e0a45a', `You left at ${t} ${ap}. You messaged Priya that you weren\u2019t feeling well. It\u2019s true, just not the way she\u2019ll think. Tomorrow someone will ask if you\u2019re feeling better.`]);
+    }
     G.end({
-      title: late ? 'You stayed late. The quiet was worth it.' : 'You made it home.',
+      title: S.leftEarly ? 'You went home early.' : late ? 'You stayed late. The quiet was worth it.' : 'You made it home.',
       lines,
       closing: [
         'This office isn’t unusual. Open plan, hot desks, bright lights, a kitchen that smells of someone else’s lunch, a birthday you’re expected to join. It was built for one kind of worker: someone who can tune all of it out.',
