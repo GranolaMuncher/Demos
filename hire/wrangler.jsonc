@@ -15,8 +15,8 @@
   "triggers": { "crons": ["0 * * * *"] },
   "vars": {
     "TURNSTILE_SITEKEY": "1x00000000000000000000AA",
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": "",
+    "ACCESS_TEAM_DOMAIN": "", // filled at deploy
+    "ACCESS_AUD": "", // filled at deploy
     "NICK_EMAIL": "me@nick.day",
     "DIGEST_TZ": "America/Los_Angeles",
     "EMAIL_MODE": "log"
@@ -35,8 +35,8 @@
       "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
       "vars": {
         "TURNSTILE_SITEKEY": "1x00000000000000000000AA",
-        "ACCESS_TEAM_DOMAIN": "",
-        "ACCESS_AUD": "",
+        "ACCESS_TEAM_DOMAIN": "test.cloudflareaccess.com",
+        "ACCESS_AUD": "test-aud",
         "NICK_EMAIL": "me@nick.day",
         "DIGEST_TZ": "America/Los_Angeles",
         "EMAIL_MODE": "log",

@@ -2,6 +2,7 @@ import { checkinStart, checkinVerify } from './checkin.js';
 import { draftGet, draftPut } from './drafts.js';
 import { submit } from './submit.js';
 import { notesGet, notesPut, notesDelete } from './notes.js';
+import { handleAdmin } from './admin.js';
 import { runScheduled } from './cron.js';
 import { json, error, withNoindex, HttpError } from './http.js';
 import { pickRoom, roomStub, ROOM_NAMES } from './rooms.js';
@@ -19,6 +20,7 @@ async function roomSocket(request, env, name) {
 async function route(request, env, ctx) {
   const url = new URL(request.url);
   const { pathname } = url;
+  if (pathname === '/admin' || pathname.startsWith('/admin/') || pathname.startsWith('/api/admin/')) return handleAdmin(request, env);
   if (pathname === '/api/health') return json({ ok: true });
   if (pathname === '/api/checkin/start' && request.method === 'POST') return checkinStart(request, env);
   if (pathname === '/api/checkin/verify' && request.method === 'POST') return checkinVerify(request, env);
