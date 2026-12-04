@@ -1,0 +1,17 @@
+{
+  "name": "hire-nick-day",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "dev": "wrangler dev",
+    "e2e": "playwright test --trace off"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
+    "@playwright/test": "1.63.0",
+    "jose": "^6.2.19",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.171.0"
+  }
+}
