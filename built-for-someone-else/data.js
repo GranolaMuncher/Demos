@@ -42,6 +42,7 @@ export const REFUGES = [
 ];
 
 export const RESOURCES = [
+  { name: 'Therapy with Laury', url: 'https://www.therapywithlaury.com/', blurb: 'Online therapy in California for autistic and ADHD teens and adults, with a late-diagnosed AuDHD therapist.' },
   { name: 'Job Accommodation Network', url: 'https://askjan.org/', blurb: 'Free, practical guidance on workplace accommodations, including sensory ones.' },
   { name: 'Acas: Neurodiversity at work', url: 'https://www.acas.org.uk/neurodiversity', blurb: 'What employers can change, written for managers.' },
   { name: 'National Autistic Society: employment', url: 'https://www.autism.org.uk/advice-and-guidance/topics/employment', blurb: 'Advice for autistic people at work and the people who employ them.' },
