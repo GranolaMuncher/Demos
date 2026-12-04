@@ -358,3 +358,7 @@
 .hud-thought > span:last-child { display: block; }
 .hud-thought:not(:last-child)::before, .hud-thought:not(:last-child)::after { display: none; }
 .cloud-ico { display: inline-grid; place-items: center; min-width: 32px; height: 22px; padding: 0 6px; font-weight: 700; color: var(--ui-ink); background: #fffaf0; border-radius: 11px; box-shadow: 0 0 0 2px var(--ui-ink); }
+/* title on its own line above the clock, so the clock's changing width never moves it */
+.hud-day-top { display: block; }
+.hud-title { white-space: nowrap; font-size: 10.5px; margin-bottom: 6px; }
+.hud-clock { white-space: nowrap; }

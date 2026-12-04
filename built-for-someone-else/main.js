@@ -179,11 +179,11 @@ wallZ(14, 17, 20.15, LOW);
 // You leave with E at the door, not by walking through it.
 {
   const g = Grp(scene, 15.5, 0, 14);
-  const frame = 0x3d4a6b, H = 2.1;
+  const frame = 0x3d4a6b, H = 1.5; // kept low (like the other camera-side walls) so it never hides you
   B(g, frame, 0.14, H, 0.24, -1.5, 0, 0);            // posts
   B(g, frame, 0.14, H, 0.24, 1.5, 0, 0);
   B(g, frame, 3.14, 0.18, 0.26, 0, H, 0);            // header
-  const tint = mat(0x9fd0e6, { opacity: 0.5, rough: 0.1 });
+  const tint = mat(0x9fd0e6, { opacity: 0.38, rough: 0.1 });
   for (const sx of [-1, 1]) {
     const cx = sx * 0.74;
     B(g, frame, 1.4, 0.1, 0.1, cx, 0, 0);            // bottom rail
@@ -191,7 +191,7 @@ wallZ(14, 17, 20.15, LOW);
     B(g, frame, 0.08, H, 0.1, cx + sx * 0.66, 0, 0); // outer stile
     B(g, frame, 0.08, H, 0.1, cx - sx * 0.66, 0, 0); // meeting stile
     B(g, tint, 1.26, H - 0.18, 0.03, cx, 0.1, 0, { cast: false });
-    B(g, 0xc9ccd2, 0.5, 0.06, 0.08, cx, 1.0, -0.09, { metal: 0.6, rough: 0.3 }); // push bar
+    B(g, 0xc9ccd2, 0.5, 0.06, 0.08, cx, 0.8, -0.09, { metal: 0.6, rough: 0.3 }); // push bar
   }
   // green EXIT sign over the doors, glowing
   B(g, 0x2f9e5a, 0.8, 0.3, 0.06, 0, H + 0.2, -0.05);
