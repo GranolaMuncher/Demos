@@ -104,6 +104,22 @@ h1:focus,h2:focus{outline:none}
 .checkpoint .kicker{color:var(--warn)}
 .checkpoint [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
 @keyframes logIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.tally{display:flex;gap:24px;flex-wrap:wrap;margin:0 0 12px}
+.tally b{font-size:20px;margin-left:4px}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.qitem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:6px 16px;align-items:center}
+.qitem[data-decision="accept"]{border-color:var(--ok)}
+.qitem[data-decision="override"]{border-color:var(--warn)}
+.qitem [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.qnote{grid-column:1/-1;color:var(--mute)}
+.qsuggest .kicker{font-size:11px}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.bgrid [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.bgrid [data-tried="true"]::after{content:"tried";font:500 11px "IBM Plex Mono",monospace;color:var(--mute);margin-left:6px}
+.binput{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--soft);white-space:pre-wrap;word-break:break-word;font-size:13px}
+.bresult.caught{border-color:var(--ok);background:var(--okbg)}
+.bresult.caught .kicker{color:var(--ok)}
+@media (max-width:760px){.qitem,.bgrid{grid-template-columns:minmax(0,1fr)}}
 /* BLOCK-CSS */
 </style>
 </head>
@@ -303,6 +319,99 @@ const BLOCKS = {
       }
     }
     return stop;
+  },
+  /* Clear the queue. data: { aiMinutes, items: [{ id, title, detail, suggestion,
+     manualMinutes, overrideNote? }] }. Accept takes the AI suggestion; Override
+     keeps it with a person. Minutes saved = manualMinutes - aiMinutes per accepted item.
+     result: { [id]: 'accept' | 'override' } */
+  queue(root, data, done, prev) {
+    const decisions = { ...(prev || {}) };
+    const ai = data.aiMinutes ?? 0;
+    const tally = h('p', { class: 'panel tally', 'data-tally': true, 'aria-live': 'polite' });
+    function updateTally() {
+      const ids = Object.keys(decisions);
+      const saved = data.items.filter((it) => decisions[it.id] === 'accept').reduce((n, it) => n + Math.max(0, (it.manualMinutes || 0) - ai), 0);
+      tally.replaceChildren(
+        h('span', {}, ['Cleared ', h('b', { text: `${ids.length} / ${data.items.length}` })]),
+        h('span', {}, ['Time saved ', h('b', { text: `${saved} min` })]),
+      );
+    }
+    const cards = data.items.map((it) => {
+      const note = h('p', { class: 'small qnote', hidden: true });
+      const card = h('li', { class: 'panel qitem', 'data-item': it.id });
+      const btn = (kind, text) => h('button', { class: 'btn', type: 'button', 'data-kind': kind, 'aria-pressed': 'false', onclick: () => decide(kind) }, text);
+      const accept = btn('accept', '✓ Accept'), override = btn('override', 'Override');
+      function decide(kind, silent) {
+        decisions[it.id] = kind;
+        card.dataset.decision = kind;
+        accept.setAttribute('aria-pressed', String(kind === 'accept'));
+        override.setAttribute('aria-pressed', String(kind === 'override'));
+        note.hidden = false;
+        note.textContent = kind === 'accept' ? `Done: ${it.suggestion}.` : (it.overrideNote || "You'd handle this one yourself.");
+        updateTally();
+        if (!silent && Object.keys(decisions).length === data.items.length) done({ ...decisions });
+      }
+      card.append(
+        h('div', { class: 'qmain' }, [h('h3', { text: it.title }), h('p', { class: 'muted small', text: it.detail })]),
+        h('p', { class: 'qsuggest small' }, [h('span', { class: 'kicker', text: 'AI suggests ' }), it.suggestion]),
+        h('div', { class: 'row' }, [accept, override]),
+        note,
+      );
+      if (decisions[it.id]) decide(decisions[it.id], true);
+      return card;
+    });
+    root.append(tally, h('ul', { class: 'qlist' }, cards));
+    updateTally();
+  },
+
+  /* Break it. data: { cleanRun, inputs: [{ id, label, input, caughtBy, whatTheySee }] }
+     result: ids tried, in order */
+  break(root, data, done, prev) {
+    const tried = [...(prev || [])];
+    let selected = null;
+    const result = h('div', { class: 'panel bresult', 'data-result': true, 'aria-live': 'polite' }, [
+      h('p', { class: 'kicker', text: 'Normal run' }), h('p', { style: 'margin-top:6px', text: data.cleanRun || '' }),
+    ]);
+    const preview = h('pre', { class: 'mono binput', hidden: true });
+    const run = h('button', { class: 'btn btn-primary', type: 'button', 'data-run': true, disabled: true, onclick: () => fire(selected) }, '▶ Run it');
+    const buttons = data.inputs.map((inp) => h('button', {
+      class: 'btn', type: 'button', 'data-input': inp.id, 'aria-pressed': 'false', 'data-tried': tried.includes(inp.id) ? 'true' : null,
+      onclick: () => select(inp.id),
+    }, inp.label));
+    function select(id) {
+      selected = id;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.input === id));
+      preview.hidden = false;
+      preview.textContent = data.inputs.find((i) => i.id === id).input;
+      run.disabled = false;
+    }
+    function show(id) {
+      const inp = data.inputs.find((i) => i.id === id);
+      result.replaceChildren(
+        h('p', { class: 'kicker', text: 'Caught by' }),
+        h('h3', { style: 'margin-top:6px', text: inp.caughtBy }),
+        h('p', { class: 'muted', style: 'margin-top:8px', text: 'What the person sees' }),
+        h('p', { text: inp.whatTheySee }),
+      );
+      result.classList.add('caught');
+    }
+    function fire(id) {
+      if (!id) return;
+      if (!tried.includes(id)) tried.push(id);
+      buttons.find((b) => b.dataset.input === id).dataset.tried = 'true';
+      show(id);
+      done([...tried]);
+    }
+    root.append(h('div', { class: 'bgrid' }, [
+      h('div', { class: 'panel' }, [
+        h('p', { class: 'kicker', text: 'Pick something messy' }),
+        h('div', { class: 'row', style: 'margin-top:10px' }, buttons),
+        preview,
+        h('div', { class: 'row', style: 'margin-top:12px' }, run),
+      ]),
+      result,
+    ]));
+    if (tried.length) { select(tried[tried.length - 1]); show(tried[tried.length - 1]); }
   },
   /* BLOCK-JS */
 };
