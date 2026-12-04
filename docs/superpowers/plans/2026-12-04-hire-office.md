@@ -617,6 +617,7 @@ Each field also gets a `label`, a playful `prompt` line from the host, and optio
     - Walking to any station shows the line "Pop by reception first! 👋". The receptionist opens the check-in dialog.
     - The dialog has the recruiter fields, the hiring company, the confidential checkbox, the role title, the optional posting URL and the Turnstile widget.
     - Then comes the code entry step.
+    - The dialog also previews the avatar from `randomLook()`, with a "🎲 New outfit" reroll button. The chosen look is kept in `localStorage['hire.look']` and sent in `hello`.
   - **After check-in:**
     - The HUD checklist shows the 5 stations plus the optional Mailroom.
     - Each station dialog is rendered from `STATIONS[i].fields`. Invalid inputs show inline messages from `validateAnswers`.
