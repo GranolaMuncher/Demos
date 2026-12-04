@@ -285,7 +285,7 @@ export function createUI(handlers = {}) {
 
   function showTitle() {
     const card = el('div', { class: 'ui-panel card' }, [
-      el('h1', { text: TITLE }),
+      el('h1', { class: 'title-h1', text: TITLE }),
       el('div', { class: 'sub', text: 'One workday in an office that was designed for a different kind of worker.' }),
       el('p', { text: 'You are good at your job. The work isn’t the hard part. The lights hum, the desks are open, every conversation reaches you, and your usual desk has been taken. Get through the day. You can’t lose. It just costs something.' }),
       el('div', { class: 'keys' }, [

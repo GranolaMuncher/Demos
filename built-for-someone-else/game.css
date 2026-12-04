@@ -325,3 +325,6 @@
 @keyframes ui-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes ui-steam { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-14px); } }
 @media (max-width: 1200px) { .hud-toast { top: 200px; } }
+/* keep the game title on one line on the title card; balance it on narrow screens */
+.card h1.title-h1 { white-space: nowrap; font-size: clamp(16px, 3.6vw, 26px); }
+@media (max-width: 560px) { .card h1.title-h1 { white-space: normal; text-wrap: balance; } }
