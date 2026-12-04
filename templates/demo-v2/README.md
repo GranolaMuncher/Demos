@@ -30,9 +30,10 @@ dashboard in `../`.
 | `levers` | drags sliders, watches the outcome move | `levers[{ id, label, min, max, step, value, unit }]`, `compute(values) → [{ label, value }]`, `note` |
 | `break` | feeds bad input, sees which safeguard catches it | `inputs[{ id, label, input, caughtBy, whatTheySee }]`, `cleanRun` |
 
-A demo can add its own block: `BLOCKS.myBlock = (root, data, done, prev) => { ... }`.
-Call `done(result)` when the reader has finished; show `prev` when they come
-back; return a cleanup function if you start timers.
+A demo can add its own block: `BLOCKS.myBlock = (root, data, done, prev, save) => { ... }`.
+Call `done(result)` when the reader has finished, and `save(draft)` to keep
+unfinished work if they jump away. Show `prev` (the result or draft) when they
+come back; return a cleanup function if you start timers.
 
 ## Rules
 

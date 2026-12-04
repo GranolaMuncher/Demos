@@ -95,3 +95,15 @@ test('run: play and skip buttons are gone once playback has started and finished
   await page.waitForSelector('[data-after]:not([hidden])');
   assert.equal(await page.isVisible('[data-skip]'), false);
 }));
+
+test('run: a sign-off made before leaving mid-playback is kept', () => withPage(URL, async (page) => {
+  await setRun(page, 5000);
+  await page.click('[data-play]');
+  await page.click('[data-skip]');
+  await page.click('[data-checkpoint] button:has-text("Hold for review")');
+  await page.click('[data-rail] button[data-step-index="1"]');
+  await page.click('[data-rail] button[data-step-index="0"]');
+  assert.equal(await page.getAttribute('[data-checkpoint] button[data-option="hold"]', 'aria-pressed'), 'true');
+  assert.equal((await logTexts(page)).length, 5);
+  assert.equal(await page.isVisible('[data-after]'), true);
+}));

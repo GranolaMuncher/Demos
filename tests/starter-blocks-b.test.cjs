@@ -77,3 +77,13 @@ test('break: running a bad input shows the safeguard and what the person sees; o
   assert.equal(await page.getAttribute('[data-input="dupe"]', 'data-tried'), 'true');
   assert.equal(await page.getAttribute('[data-input="blank"]', 'data-tried'), 'true');
 }));
+
+test('queue: half-finished decisions survive leaving and coming back', () => withPage(URL, async (page) => {
+  await setStep(page, 'queue');
+  await page.click('[data-item="a"] button:has-text("Accept")');
+  await page.click('[data-rail] button[data-step-index="1"]');
+  await page.click('[data-rail] button[data-step-index="0"]');
+  assert.equal(await page.getAttribute('[data-item="a"]', 'data-decision'), 'accept');
+  assert.match(await page.textContent('[data-tally]'), /1 \/ 2/);
+  assert.equal(await page.isVisible('[data-after]'), false);
+}));

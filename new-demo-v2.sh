@@ -15,6 +15,8 @@ WINGS="revops sales fde enable ops"
 
 first=${1:?company name or existing slug required}
 shift
+# Accept a path to the folder too (tab completion): ./d/<slug>/ -> <slug>
+first=${first#./}; first=${first#d/}; first=${first%/}
 src=""
 if [[ $# -gt 0 && " $WINGS " != *" $1 "* ]]; then src=$1; shift; fi
 [[ "$src" == "-" ]] && src=""
@@ -29,7 +31,9 @@ if [[ "$first" =~ ^[a-z0-9-]+$ && -d "d/$first" && "$first" != office-* ]]; then
   slug=$first
   company=${slug%-*}
   has_original=false; [[ -f "d/$slug/index.html" ]] && has_original=true
+  from_original=false
   if [[ -z "$wing" || -z "$label" || -z "$blurb" ]]; then
+    [[ -z "$label" && -z "$blurb" ]] && from_original=true
     IFS=$'\t' read -r o_wing o_label o_blurb < <(python3 - "$OLD_OFFICE_DATA" "$slug" <<'PY'
 import re, sys
 path, slug = sys.argv[1:]
@@ -43,11 +47,18 @@ PY
   name_words=$(tr '-' ' ' <<<"$company")
 else
   company=$(echo "$first" | tr '[:upper:] ' '[:lower:]-' | tr -cd 'a-z0-9-')
+  if [[ -z "${company//-/}" ]]; then
+    echo "'$first' has no letters or digits to make a folder name from." >&2; exit 1
+  fi
   slug=""
   has_original=false
+  from_original=false
   name_words=$first
   for match in d/"$company"-*/; do
-    [[ -d "$match" ]] && echo "Note: ${match%/}/ exists; pass that slug to add a v2 to it." >&2
+    if [[ -d "$match" ]]; then
+      echo "${match%/}/ already exists for this company. To add a v2 to it, run: ./new-demo-v2.sh ${match#d/}" | sed 's|/$||' >&2
+      exit 1
+    fi
   done
 fi
 
@@ -59,7 +70,8 @@ fi
 if [[ " $WINGS " != *" $wing "* ]]; then
   echo "Unknown wing '$wing'. Use one of: $WINGS" >&2; exit 1
 fi
-for word in $name_words; do
+# Labels copied from the original office were already checked when that desk was made.
+$from_original || for word in $name_words; do
   if [[ ${#word} -ge 3 ]] && grep -qiw -- "$word" <<<"$label $blurb"; then
     echo "The label or blurb mentions '$word'. Office labels must stay anonymised." >&2; exit 1
   fi

@@ -284,7 +284,8 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 /* ---------- Blocks ----------
    BLOCKS[name](root, data, done, prev) builds into root.
    - call done(result) when the reader has finished the interaction
-   - prev is the earlier result when the reader comes back: show it
+   - prev is the earlier result (or unfinished draft) when the reader comes back: show it
+   - call save(draft) to keep unfinished work if the reader leaves mid-way
    - may return a cleanup function, called when the reader leaves      */
 const BLOCKS = {
   /* Make the call. data: { situation: { title, facts: [[label, value]] },
@@ -330,7 +331,7 @@ const BLOCKS = {
   /* Pull the levers. data: { levers: [{ id, label, min, max, step, value, unit }],
      compute: (values) => [{ label, value }], note }
      result: the values object */
-  levers(root, data, done, prev) {
+  levers(root, data, done, prev, save) {
     const values = Object.fromEntries(data.levers.map((l) => [l.id, prev?.[l.id] ?? l.value]));
     const out = h('div', { class: 'lever-out', 'data-output': true, 'aria-live': 'polite' });
     const fmt = (l, v) => `${v}${l.unit || ''}`;
@@ -343,7 +344,7 @@ const BLOCKS = {
       const shown = h('span', { class: 'mono lever-val', text: fmt(l, values[l.id]) });
       const input = h('input', {
         type: 'range', id, min: l.min, max: l.max, step: l.step ?? 1, value: values[l.id], 'data-lever': l.id,
-        oninput: (e) => { values[l.id] = Number(e.target.value); shown.textContent = fmt(l, values[l.id]); update(); },
+        oninput: (e) => { values[l.id] = Number(e.target.value); shown.textContent = fmt(l, values[l.id]); update(); save({ ...values }); },
       });
       return h('div', { class: 'lever' }, [h('div', { class: 'lever-top' }, [h('label', { for: id, text: l.label }), shown]), input]);
     });
@@ -362,7 +363,7 @@ const BLOCKS = {
      Plays events[0..afterEvent), pauses for the reader's sign-off, then plays the
      chosen option's continueWith followed by any remaining events.
      result: { option } */
-  run(root, data, done, prev) {
+  run(root, data, done, prev, save) {
     const cp = data.checkpoint || null;
     const cut = cp ? (cp.afterEvent ?? data.events.length) : data.events.length;
     const before = data.events.slice(0, cut), rest = data.events.slice(cut);
@@ -398,6 +399,7 @@ const BLOCKS = {
     function start() { play.hidden = true; playList(before, atCheckpoint); }
     function decide(id) {
       for (const b of optButtons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.option === id)); }
+      save({ option: id });
       const opt = cp.options.find((o) => o.id === id);
       playList([...(opt?.continueWith || []), ...rest], () => done({ option: id }));
     }
@@ -418,6 +420,7 @@ const BLOCKS = {
         for (const b of optButtons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.option === prev.option)); }
         for (const ev of [...(opt?.continueWith || []), ...rest]) log.append(line(ev));
       }
+      done(prev); // a sign-off made before leaving counts as finished
     }
     return stop;
   },
@@ -425,7 +428,7 @@ const BLOCKS = {
      manualMinutes, overrideNote? }] }. Accept takes the AI suggestion; Override
      keeps it with a person. Minutes saved = manualMinutes - aiMinutes per accepted item.
      result: { [id]: 'accept' | 'override' } */
-  queue(root, data, done, prev) {
+  queue(root, data, done, prev, save) {
     const decisions = { ...(prev || {}) };
     const ai = data.aiMinutes ?? 0;
     const tally = h('p', { class: 'panel tally', 'data-tally': true, 'aria-live': 'polite' });
@@ -450,7 +453,9 @@ const BLOCKS = {
         note.hidden = false;
         note.textContent = kind === 'accept' ? `Done: ${it.suggestion}.` : (it.overrideNote || "You'd handle this one yourself.");
         updateTally();
-        if (!silent && Object.keys(decisions).length === data.items.length) done({ ...decisions });
+        if (silent) return;
+        save({ ...decisions });
+        if (Object.keys(decisions).length === data.items.length) done({ ...decisions });
       }
       card.append(
         h('div', { class: 'qmain' }, [h('h3', { text: it.title }), h('p', { class: 'muted small', text: it.detail })]),
@@ -518,7 +523,7 @@ const BLOCKS = {
 };
 
 /* ---------- Shell ---------- */
-const state = { results: [], current: -1, cleanup: null };
+const state = { results: [], drafts: [], current: -1, cleanup: null };
 const screens = Object.fromEntries([...document.querySelectorAll('[data-screen]')].map((s) => [s.dataset.screen, s]));
 
 function show(name) {
@@ -599,14 +604,15 @@ function goToStep(i) {
     state.results[i] = result;
     markDone();
   };
-  const prev = state.results[i];
+  const save = (draft) => { if (state.current === i) state.drafts[i] = draft; };
+  const prev = state.results[i] ?? state.drafts[i];
   const render = BLOCKS[st.block];
   if (!render) root.append(h('p', { class: 'muted', text: `Unknown block "${st.block}".` }));
   else {
-    const cleanup = render(root, st.data || {}, done, prev);
+    const cleanup = render(root, st.data || {}, done, prev, save);
     state.cleanup = typeof cleanup === 'function' ? cleanup : null;
   }
-  if (prev !== undefined) markDone();
+  if (state.results[i] !== undefined) markDone();
   nav.querySelector('[aria-current="step"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   focusHeading(el);
 }
@@ -621,7 +627,7 @@ function showClosing() {
     c.points?.length ? h('ul', { class: 'points' }, c.points.map((p) => h('li', { text: p }))) : null,
     c.cta ? h('p', { class: 'panel', style: 'margin-top:22px', text: c.cta }) : null,
     h('div', { class: 'row', style: 'margin-top:22px' }, [
-      h('button', { class: 'btn', type: 'button', 'data-restart': true, onclick: () => { state.results = []; showSetup(); } }, '↺ Start over'),
+      h('button', { class: 'btn', type: 'button', 'data-restart': true, onclick: () => { state.results = []; state.drafts = []; showSetup(); } }, '↺ Start over'),
       DEMO.hasOriginal ? h('a', { class: 'btn', href: '../' }, 'See the original dashboard') : null,
     ]),
   );

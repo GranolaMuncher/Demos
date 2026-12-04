@@ -87,3 +87,12 @@ test('levers: each slider has a visible label and current value', () => withPage
   }
   assert.match(await page.textContent('[data-block="levers"]'), /Win rate[\s\S]*20%/);
 }));
+
+test('levers: unconfirmed slider positions survive leaving and coming back', () => withPage(URL, async (page) => {
+  await setStep(page, 'levers');
+  await page.$eval('input[data-lever="reps"]', (i) => { i.value = '25'; i.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.click('[data-rail] button[data-step-index="1"]');
+  await page.click('[data-rail] button[data-step-index="0"]');
+  assert.equal(await page.inputValue('input[data-lever="reps"]'), '25');
+  assert.equal(await page.isVisible('[data-after]'), false);
+}));

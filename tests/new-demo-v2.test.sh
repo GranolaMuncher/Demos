@@ -69,10 +69,44 @@ check "custom source: content used" grep -q custom-marker "$f"
 check "custom source: noindex added" grep -q 'name="robots"' "$f"
 check "custom source: nickbar added" grep -q 'class="nickbar"' "$f"
 
-# 7. A bare company name that matches an existing folder gets a note, not a guess.
+# 7. A bare company name that matches an existing folder is refused with a pointer to the slug.
 fresh
-out=$(./new-demo-v2.sh "Retell AI" revops "Some label" "Some blurb" 2>&1 >/dev/null)
-check "prefix match: note printed" grep -q "d/retell-ai-2c746c/ exists" <<<"$out"
+before=$(desks)
+out=$(./new-demo-v2.sh "Retell AI" revops "Some label" "Some blurb" 2>&1 >/dev/null); code=$?
+check "prefix match: exits 1" test "$code" -eq 1
+check "prefix match: points at the slug" grep -q "d/retell-ai-2c746c/" <<<"$out"
+check "prefix match: no desk" test "$(desks)" -eq "$before"
+
+# 8. The shorthand works even when the original label shares a word with the slug.
+fresh
+./new-demo-v2.sh edi-staffing-187a72 >/dev/null 2>&1; code=$?
+check "shorthand, shared word: exits 0" test "$code" -eq 0
+check "shorthand, shared word: v2 created" test -f d/edi-staffing-187a72/v2/index.html
+
+# 9. A path-shaped slug (tab completion) resolves to the existing folder.
+fresh
+before=$(desks)
+./new-demo-v2.sh d/athena-c4585f/ >/dev/null 2>&1
+check "path slug: v2 in existing folder" test -f d/athena-c4585f/v2/index.html
+check "path slug: no junk folder" test -z "$(ls -d d/dathena-* 2>/dev/null)"
+check "path slug: one desk" test "$(desks)" -eq $((before+1))
+
+# 10. The same new company name twice: the second run refuses.
+fresh
+./new-demo-v2.sh "Acme Corp" fde "Claims desk" "Claims triage" >/dev/null 2>&1
+before=$(desks)
+./new-demo-v2.sh "Acme Corp" fde "Claims desk" "Claims triage" >/dev/null 2>&1; code=$?
+check "same name twice: exits 1" test "$code" -eq 1
+check "same name twice: one folder" test "$(ls -d d/acme-corp-* | wc -l)" -eq 1
+check "same name twice: no second desk" test "$(desks)" -eq "$before"
+
+# 11. A company name with no letters or digits is refused.
+fresh
+before=$(desks)
+./new-demo-v2.sh '!!!' ops "Label" "Blurb" >/dev/null 2>&1; code=$?
+check "empty name: exits 1" test "$code" -eq 1
+check "empty name: no junk folder" test -z "$(ls -d d/-* 2>/dev/null)"
+check "empty name: no desk" test "$(desks)" -eq "$before"
 
 echo "# pass $passes"
 echo "# fail $fails"
