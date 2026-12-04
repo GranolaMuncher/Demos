@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>CS Strategy Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--ink:#141a24;--mute:#566072;--edge:#dde2ea;--acc:#4f46e5;--accbg:#eceafd;--c3:#b45309;--good:#17784a;--goodbg:#e2f3ea;--bad:#b42318;--badbg:#fce7e4;--warn:#8a5a00;--warnbg:#fdf1d6;--grey:#5b6476;--greybg:#eceff3;--grid:#e8ebf0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1118;--panel:#151b25;--ink:#e7ebf2;--mute:#9aa4b5;--edge:#263042;--acc:#a5a1ff;--accbg:#232046;--c3:#f5a53a;--good:#6fd49a;--goodbg:#14301f;--bad:#ff8f84;--badbg:#3a1a18;--warn:#f2c060;--warnbg:#382b11;--grey:#b4bccb;--greybg:#222a37;--grid:#1f2836}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15}
+h1{font:700 clamp(30px,4.4vw,48px)/1.08 "Fraunces",Georgia,serif;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:19px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:15.5px;font-weight:600}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,44px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+.lede{color:var(--mute);margin-top:12px;max-width:74ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--mute)}
+.facts b{color:var(--ink);font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px;border-bottom:1px solid var(--edge)}
+.tabs button{font:600 14.5px "Inter",sans-serif;min-height:46px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);cursor:pointer;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+button{font:600 14px "Inter",sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+button[aria-pressed=true]{background:var(--accbg);border-color:var(--acc)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+.panel{display:none;margin-top:20px}.panel.on{display:block}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:18px}
+.boxhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px 12px;margin-bottom:12px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid3{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px}
+.mt{margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.v-build{background:var(--goodbg);color:var(--good)}.v-pilot{background:var(--accbg);color:var(--acc)}.v-data{background:var(--warnbg);color:var(--warn)}.v-no{background:var(--badbg);color:var(--bad)}.v-grey{background:var(--greybg);color:var(--grey)}
+tr.uc{cursor:pointer}tr.uc:hover td{background:var(--bg)}
+tr.uc[aria-selected=true] td{background:var(--accbg)}
+tr.uc td:first-child{border-left:3px solid transparent}tr.uc[aria-selected=true] td:first-child{border-left-color:var(--acc)}
+.ctrl label{display:block;font-size:14px;color:var(--mute);margin-top:10px}
+.ctrl output{float:right;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:34px;accent-color:var(--acc)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:-4px}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14.5px}
+.redflag{border:1.5px solid var(--bad);background:var(--badbg);border-radius:12px;padding:18px}
+.redflag h2{color:var(--bad)}
+.redflag ul,.box ul{margin:8px 0 0;padding-left:20px;font-size:14.5px}
+.redflag li,.box li{margin:5px 0}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.callout{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--accbg);font-size:14.5px}
+/* stepper */
+.samples{display:flex;flex-direction:column;gap:8px}
+.samples button{text-align:left;padding:10px 12px;min-height:56px;line-height:1.35}
+.samples button small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 14px;padding:0;list-style:none}
+.steps li{border:1px solid var(--edge);border-radius:10px;padding:10px;font-size:13px;color:var(--mute);background:var(--bg);position:relative}
+.steps li b{display:block;color:var(--ink);font-size:13.5px}
+.steps li.on{border-color:var(--acc);background:var(--accbg);color:var(--ink)}
+.steps li.done{border-color:var(--good)}
+.steps li.done::after{content:"✓";position:absolute;top:8px;right:10px;color:var(--good);font-weight:800}
+.fields td{font-size:13.5px}
+.fields td q{color:var(--mute);font-style:italic}
+.conf{font-variant-numeric:tabular-nums;font-weight:600}
+.lo{color:var(--bad)}.hi{color:var(--good)}
+.route{margin-top:12px;padding:14px;border-radius:10px;font-size:15px}
+.route.ok{background:var(--goodbg)}.route.legal{background:var(--badbg)}.route.human{background:var(--warnbg)}
+td.run{white-space:nowrap}
+.log{font:12.5px/1.6 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--edge);border-radius:8px;padding:10px 12px;white-space:pre-wrap;margin-top:12px;min-height:44px}
+#spec{margin-top:16px}
+#spec[hidden]{display:none}
+.spec h3{margin:14px 0 4px}
+.spec ol{margin:6px 0 0;padding-left:22px;font-size:14.5px}
+.spec ol li{margin:5px 0}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--edge);border-radius:4px;padding:0 4px}
+/* KPIs */
+.kgroup{border-radius:12px;padding:14px;border:1px solid var(--edge);background:var(--panel)}
+.kgroup>h2{font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kgroup>p{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.kgroup.early{border-style:dashed}
+.kgroup.measured{border:2px solid var(--good)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpis div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.kpis b{display:block;font:700 25px/1.1 "Inter",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpis span{font-size:12.5px;color:var(--mute);display:block}
+.bar{height:8px;border-radius:99px;background:var(--grid);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.mods{display:flex;gap:4px;margin-top:6px}
+.mods span{flex:1;height:8px;border-radius:3px;background:var(--grid)}
+.mods span.d{background:var(--good)}
+.champ{padding:12px 0;border-top:1px solid var(--edge);font-size:14px}
+.champ:first-of-type{border-top:0;padding-top:0}
+.champ .tpl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.champ .tpl span{font-size:12.5px;border:1px solid var(--edge);border-radius:6px;padding:2px 8px;background:var(--bg)}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:960px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#decisionBox{margin-top:28px;background:var(--panel,#fff);border:2px solid var(--acc,#333);border-radius:14px;padding:18px}
+#decisionBox h2{margin:0 0 4px}
+#decisionBox .dx-rec{font-size:17px;line-height:1.5;margin:8px 0 14px}
+#decisionBox .dx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#decisionBox h3{font-size:14px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute,#666)}
+#decisionBox ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}
+#decisionBox li{margin:4px 0}
+#decisionBox .dx-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#decisionBox button{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--acc,#333);background:var(--acc,#333);color:var(--panel);cursor:pointer}
+#decisionBox button:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+#decisionBox .dx-note{font-size:13px;color:var(--mute,#666)}
+@media(max-width:820px){#decisionBox .dx-grid{grid-template-columns:minmax(0,1fr)}}
+.flow{display:flex;gap:6px;flex-wrap:wrap}
+.fstep{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:120px;min-height:76px;padding:10px 12px;text-align:left;border-radius:10px;line-height:1.3}
+.fstep b{font-size:20px;font-variant-numeric:tabular-nums}
+.fstep span{font-size:13px;font-weight:500}
+.fstep[aria-pressed=true]{background:var(--panel)}
+.fstep.f-yes{background:var(--accbg);border-color:var(--acc)}
+.fstep.f-later{background:var(--warnbg);border-color:var(--warn)}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--edge)}
+.fstep[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.stepinfo{margin-top:14px;padding-top:14px;border-top:1px solid var(--edge)}
+.fun,.wave{padding:8px 0;border-top:1px solid var(--edge);font-size:14px}
+.fun:first-child,.wave:first-child{border-top:0}
+.funtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.funtop b{font-variant-numeric:tabular-nums}
+.kv td:first-child{color:var(--mute);width:110px;font-size:13px}
+.kpis.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+svg text{font-family:"Inter",sans-serif}
+@media(max-width:960px){.kpis.four{grid-template-columns:repeat(2,minmax(0,1fr))}.fstep{min-width:calc(50% - 3px)}}
+.seg2{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.acct{padding:12px 0;border-top:1px solid var(--edge)}
+.acct:first-child{border-top:0;padding-top:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tags span{font-size:12.5px;border-radius:6px;padding:2px 8px;background:var(--badbg);color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<header class="band"><div class="wrap">
+  <p class="eyebrow">Strategy &amp; Operations, Customer Success · working sketch</p>
+  <h1>Keeping customer care this good as the customer base grows</h1>
+  <p class="lede">How I'd run CS Strategy &amp; Ops at Ashby: find out where retention is really won and lost, give CSMs an early warning that predicts churn, size books and headcount with Finance, and fix the handoffs in the customer journey, with every change built in HubSpot with RevOps and rolled out with Enablement.</p>
+  <div class="facts"><span>Data: <b>made up for this demo</b>, shaped like a fast-growing SaaS company selling to recruiting teams</span><span>Period: <b>last 12 months</b></span></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-ret" aria-controls="ret" aria-selected="true" data-p="ret">1. Retention &amp; early warning<small>NRR, GRR, health score</small></button>
+    <button role="tab" id="t-cap" aria-controls="cap" aria-selected="false" data-p="cap" tabindex="-1">2. Books &amp; capacity<small>Headcount plan with Finance</small></button>
+    <button role="tab" id="t-jour" aria-controls="jour" aria-selected="false" data-p="jour" tabindex="-1">3. Journey &amp; playbooks<small>Handoffs, HubSpot, rollout</small></button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+  <!-- TAB 1 -->
+  <section class="panel on" id="ret" role="tabpanel" aria-labelledby="t-ret">
+    <div class="kpis four">
+      <div><b>112.0%</b><span>Net revenue retention (NRR)</span></div>
+      <div><b>91.0%</b><span>Gross revenue retention (GRR)</span></div>
+      <div><b>$3.3M</b><span>ARR lost to churn</span></div>
+      <div><b>$12.6M</b><span>ARR added by expansion</span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="box">
+        <div class="boxhead"><h2>Where the year's ARR went</h2><span class="note" style="margin:0">$M, customers at the start of the year</span></div>
+        <svg id="wf" viewBox="0 0 560 270" role="img" aria-label="Waterfall: starting ARR 60.0 million, expansion plus 12.6, contraction minus 2.1, churn minus 3.3, ending ARR 67.2 million"></svg>
+      </div>
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Retention by segment</h2><span class="note" style="margin:0">Select a segment for its ARR bridge</span></div>
+        <table style="min-width:0"><thead><tr><th>Segment</th><th class="n">Start ARR</th><th class="n">GRR</th><th class="n">NRR</th></tr></thead><tbody id="segRows"></tbody></table>
+        <p class="note" id="segNote"></p>
+      </div>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Why ARR was lost</h2><span class="note" style="margin:0">$5.4M of churn and contraction</span></div>
+        <table style="min-width:0"><thead><tr><th>Reason</th><th class="n">Share</th><th>Can CS change it?</th></tr></thead><tbody>
+          <tr><td><b>Hiring freeze or layoffs</b></td><td class="n">34%</td><td>Not the cause, but visible early: open jobs drop months before renewal</td></tr>
+          <tr><td><b>Never fully adopted</b></td><td class="n">22%</td><td><span class="pill v-build">Yes</span> onboarding and adoption plays</td></tr>
+          <tr><td><b>Moved to an HR suite bundle</b></td><td class="n">14%</td><td><span class="pill v-pilot">Partly</span> prove value before the HRIS renewal</td></tr>
+          <tr><td><b>Acquired or merged</b></td><td class="n">12%</td><td>Rarely</td></tr>
+          <tr><td><b>Missing feature</b></td><td class="n">10%</td><td><span class="pill v-pilot">Partly</span> sent to Product with ARR attached</td></tr>
+          <tr><td><b>Price</b></td><td class="n">8%</td><td><span class="pill v-build">Yes</span> right-size seats before renewal</td></tr>
+        </tbody></table>
+        <p class="note">Reasons were tagged by Claude from cancellation notes, support tickets and call notes, then checked against 200 accounts tagged by hand (91% agreement). Disagreements were mostly freeze vs price, which customers often state together.</p>
+      </div>
+      <div class="box">
+        <div class="boxhead"><h2>Does the health score predict churn?</h2><span class="note" style="margin:0">Score 90 days before renewal vs outcome, 644 renewals</span></div>
+        <div class="seg2" role="group" aria-label="Health score version"><button id="hsOld" aria-pressed="false">Old score</button><button id="hsNew" aria-pressed="true">Recalibrated score</button></div>
+        <div id="hsBars"></div>
+        <p class="note" id="hsNote"></p>
+      </div>
+    </div>
+
+    <div class="box tablewrap mt">
+      <div class="boxhead"><h2>What actually signals churn</h2><span class="note" style="margin:0">How much more often accounts with the signal churned, last 4 quarters</span></div>
+      <table style="min-width:640px"><thead><tr><th>Signal (all from HubSpot and product data)</th><th class="n">Churn vs average</th><th class="n">Old weight</th><th class="n">New weight</th></tr></thead><tbody>
+        <tr><td><b>Active recruiters down 30%+ in 60 days</b></td><td class="n">3.4×</td><td class="n">10%</td><td class="n"><b>30%</b></td></tr>
+        <tr><td><b>Champion left the company</b></td><td class="n">2.9×</td><td class="n">0%</td><td class="n"><b>20%</b></td></tr>
+        <tr><td><b>HRIS integration not connected</b></td><td class="n">2.6×</td><td class="n">10%</td><td class="n"><b>20%</b></td></tr>
+        <tr><td><b>Open jobs down 50%+ (hiring freeze)</b></td><td class="n">2.2×</td><td class="n">0%</td><td class="n"><b>15%</b></td></tr>
+        <tr><td>Survey detractor</td><td class="n">1.8×</td><td class="n">20%</td><td class="n">10%</td></tr>
+        <tr><td>5+ open support tickets</td><td class="n">1.4×</td><td class="n">20%</td><td class="n">5%</td></tr>
+        <tr><td>Logins per week</td><td class="n">1.1×</td><td class="n">40%</td><td class="n">0%</td></tr>
+      </tbody></table>
+      <p class="note">The old score leaned on logins, which barely predict churn: recruiters log in during a freeze too, they just stop opening jobs. Weights were fitted on three quarters and checked on the fourth, which the bars above use. It's an early warning for CSMs, not a forecast.</p>
+    </div>
+
+    <div class="box mt">
+      <div class="boxhead"><h2>Red accounts this week</h2><span class="note" style="margin:0">Each one comes with a play; the CSM chooses</span></div>
+      <div id="risk"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section class="panel" id="cap" role="tabpanel" aria-labelledby="t-cap">
+    <div class="grid3">
+      <div class="box ctrl">
+        <h2>Next year's plan</h2>
+        <p class="note" style="margin:4px 0 0">Finance's ARR plan in; CSM headcount and cost out.</p>
+        <label for="g">ARR growth in the base <output id="oG"></output></label><input type="range" id="g" min="10" max="60" value="30">
+        <label for="bE">Enterprise book per CSM <output id="oE"></output></label><input type="range" id="bE" min="15" max="40" value="25">
+        <label for="bM">Mid-market book per CSM <output id="oM"></output></label><input type="range" id="bM" min="12" max="30" value="20">
+        <label for="bG">Growth accounts per pooled CSM <output id="oGr"></output></label><input type="range" id="bG" min="150" max="500" step="10" value="300">
+        <div class="verdict" id="capVerdict"></div>
+      </div>
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>CSMs needed by the end of next year</h2><span class="note" style="margin:0">Loaded cost per CSM: $185K Ent · $150K MM · $120K Growth</span></div>
+        <table style="min-width:560px"><thead><tr><th>Segment</th><th class="n">ARR now</th><th class="n">ARR plan</th><th class="n">CSMs now</th><th class="n">CSMs needed</th><th class="n">Hires</th></tr></thead><tbody id="capRows"></tbody></table>
+        <div class="kpis four mt" id="capK"></div>
+        <p class="note">Hires land a quarter ahead of need, because a new CSM takes about 3 months to carry a full book.</p>
+      </div>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="box">
+        <div class="boxhead"><h2>Mid-market books today</h2><span class="note" style="margin:0">ARR per CSM, $M · dashed line = $2.4M ceiling</span></div>
+        <svg id="books" viewBox="0 0 560 250" role="img" aria-label="Bar chart of 12 mid-market CSM books, from 3.1 million down to 1.7 million dollars"></svg>
+      </div>
+      <div class="box">
+        <h2>Does book size matter here?</h2>
+        <table style="min-width:0;margin-top:10px"><thead><tr><th>Mid-market CSMs with books…</th><th class="n">CSMs</th><th class="n">GRR</th></tr></thead><tbody>
+          <tr><td>Over $2.4M</td><td class="n">3</td><td class="n lo">87.2%</td></tr>
+          <tr><td>$2.4M or less</td><td class="n">9</td><td class="n hi">92.1%</td></tr>
+        </tbody></table>
+        <p class="note">Bigger books retained less, but the three largest also hold more 2023 accounts, which churn more. Before using a number as policy, I'd compare the same account ages across books. The $2.4M ceiling is a working guide, set with CS leadership.</p>
+        <div class="callout"><b>Rebalance:</b> moving about 11, 8 and 3 accounts ($0.7M, $0.5M, $0.2M) from the 3 largest books to the 3 smallest brings every book within $2.0M to $2.4M. Accounts renewing in the next 90 days don't move.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section class="panel" id="jour" role="tabpanel" aria-labelledby="t-jour">
+    <div class="box">
+      <div class="boxhead"><h2>The customer journey, after the sale</h2><span class="note" style="margin:0">Select a stage</span></div>
+      <div class="flow" id="journey"></div>
+      <div class="stepinfo" id="stageInfo" aria-live="polite"></div>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Time to go live decides a lot</h2><span class="note" style="margin:0">Customers signed 13 to 24 months ago</span></div>
+        <table style="min-width:0"><thead><tr><th>Days from signature to go-live</th><th class="n">Customers</th><th class="n">First-renewal GRR</th></tr></thead><tbody>
+          <tr><td>Under 45 days</td><td class="n">212</td><td class="n hi">95.4%</td></tr>
+          <tr><td>45 to 90 days</td><td class="n">168</td><td class="n">90.1%</td></tr>
+          <tr><td>Over 90 days</td><td class="n">74</td><td class="n lo">83.8%</td></tr>
+        </tbody></table>
+        <p class="note">The slowest go-lives were waiting on things decided before CS was involved: the HRIS integration owner, and data to migrate from the old ATS. That points at the handoff from Sales.</p>
+      </div>
+      <div class="box">
+        <h2>Fix shipped: the Sales-to-CS handoff</h2>
+        <p style="font-size:14.5px;margin-top:6px">A required handoff section on the HubSpot deal before it can close: HRIS and its owner, old ATS and data to migrate, hiring plan, executive sponsor, success criteria in the customer's words.</p>
+        <table style="min-width:0;margin-top:10px"><thead><tr><th>60 deals each, before vs after</th><th class="n">Before</th><th class="n">After</th></tr></thead><tbody>
+          <tr><td>Days from close to kickoff</td><td class="n">9</td><td class="n hi"><b>3</b></td></tr>
+          <tr><td>Median days to go-live</td><td class="n">58</td><td class="n hi"><b>41</b></td></tr>
+          <tr><td>Kickoffs where the customer repeated discovery</td><td class="n">47%</td><td class="n hi"><b>12%</b></td></tr>
+        </tbody></table>
+        <p class="note">Before and after, not a controlled test; the busy season fell in the "before" period. Go-live time is tracked monthly to see whether the gain holds.</p>
+      </div>
+    </div>
+
+    <div class="box tablewrap mt">
+      <div class="boxhead"><h2>Playbooks</h2><span class="note" style="margin:0">Each one starts from a HubSpot workflow and creates a task with a deadline</span></div>
+      <table style="min-width:760px"><thead><tr><th>Trigger</th><th>Play</th><th>Owner</th><th class="n">Deadline</th></tr></thead><tbody>
+        <tr><td><b>Active recruiters down 30%+ in 60 days</b></td><td>Check-in with the champion; usage review on the call</td><td>CSM</td><td class="n">5 days</td></tr>
+        <tr><td><b>Champion's contact marked "left"</b></td><td>Email the executive sponsor; map a new champion; offer training for the new admin</td><td>CSM + manager</td><td class="n">3 days</td></tr>
+        <tr><td><b>HRIS not connected by day 30</b></td><td>Onboarding escalation with the customer's IT owner from the handoff</td><td>Onboarding lead</td><td class="n">7 days</td></tr>
+        <tr><td><b>Open jobs down 50%+</b></td><td>Right-size before renewal: fewer seats now to keep the customer for when hiring returns</td><td>CSM + Renewals</td><td class="n">10 days</td></tr>
+        <tr><td><b>Renewal in 120 days, health red</b></td><td>Renewal risk review with CS leadership; exec-to-exec call if over $100K</td><td>CS manager</td><td class="n">14 days</td></tr>
+      </tbody></table>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Pilot: do the plays save accounts?</h2><span class="note" style="margin:0">2 CSM pods, 2 quarters, red accounts split at random</span></div>
+        <table style="min-width:0"><thead><tr><th>Red accounts</th><th class="n">Accounts</th><th class="n">ARR kept</th></tr></thead><tbody>
+          <tr><td>Play run</td><td class="n">38</td><td class="n hi"><b>74%</b></td></tr>
+          <tr><td>Business as usual</td><td class="n">36</td><td class="n">61%</td></tr>
+        </tbody></table>
+        <p class="note">A 13-point gap on small numbers, so it's promising rather than proven. Rolling out with a 10% holdout keeps measuring it. 82% of play tasks were done by their deadline; the champion-left play was done late most often, so its deadline moved from 2 days to 3.</p>
+      </div>
+      <div class="box">
+        <h2>Requirements for RevOps, and the rollout</h2>
+        <ul>
+          <li><b>HubSpot company properties:</b> segment, CSM owner, health score and its top reason, go-live date, renewal date, open jobs (from the product).</li>
+          <li><b>Workflows:</b> the 5 playbook triggers, each creating a task with a deadline; a weekly digest of red accounts per CSM.</li>
+          <li><b>Dashboards:</b> NRR and GRR by segment and CSM, renewal forecast at 120/90/60 days, play completion.</li>
+          <li><b>Rollout with Enablement:</b> pilot pods first; one 45-minute session per team with their own red accounts as the exercise; office hours for 2 weeks; play completion reviewed in each team meeting.</li>
+          <li><b>How AI helps:</b> Claude drafts the weekly red-account summary from HubSpot notes; CSMs edit before it's sent, and it never changes a score.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For the VP of Customer Success and the Manager of Strategy &amp; Operations</p><p class="dx-rec"><b>Recommendation:</b> Adopt the recalibrated health score and the five playbooks in HubSpot with a 10% holdout, rebalance mid-market books to $2.4M or less, and plan 14 CSM hires next year, with Growth customers moving to a pooled CSM team.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>On a held-out quarter, red accounts churned at 38% vs 2% for green; the old score separated them at only 19% vs 6%.</li><li>In a randomized pilot, red accounts that got a play kept 74% of ARR vs 61% without one.</li><li>The Sales-to-CS handoff fix cut median go-live from 58 to 41 days, and customers live within 45 days renew at 95.4% GRR.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>All customers and numbers on this page are made up.</li><li>Finance&#x27;s plan is 30% ARR growth, with CSM cost held under 8% of ARR.</li></ul></div><div><h3>What would change the call</h3><ul><li>If the holdout gap closes after two quarters, rework the plays before adding more.</li><li>If the ARR plan changes, rerun the capacity model; hires move with it.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for Customer Success leadership: Adopt the recalibrated health score and the five playbooks in HubSpot with a 10% holdout, rebalance mid-market books to $2.4M or less, and plan 14 CSM hires next year, with Growth customers moving to a pooled CSM team.
+
+Evidence:
+- On a held-out quarter, red accounts churned at 38% vs 2% for green; the old score separated them at only 19% vs 6%.
+- In a randomized pilot, red accounts that got a play kept 74% of ARR vs 61% without one.
+- The Sales-to-CS handoff fix cut median go-live from 58 to 41 days, and customers live within 45 days renew at 95.4% GRR.
+
+Assumptions:
+- All customers and numbers on this page are made up.
+- Finance&#x27;s plan is 30% ARR growth, with CSM cost held under 8% of ARR.
+
+What would change the call:
+- If the holdout gap closes after two quarters, rework the plays before adding more.
+- If the ARR plan changes, rerun the capacity model; hires move with it.
+
+Demo: https://demos.nick.day/d/ashby-8baf98/</textarea></section>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for Ashby. All customers and numbers are made up; none are Ashby's. Not affiliated with Ashby. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* waterfall */
+const SEG=[{n:"All customers",s:60.0,e:12.6,c:2.1,ch:3.3},{n:"Enterprise (1,000+ employees)",s:21.0,e:5.0,c:0.6,ch:0.4},{n:"Mid-market (250–999)",s:24.0,e:5.4,c:0.9,ch:1.3},{n:"Growth (under 250)",s:15.0,e:2.2,c:0.6,ch:1.6}];
+let segSel=0;
+const pct=v=>(v*100).toFixed(1)+"%";
+function wf(){
+  const g=SEG[segSel],end=g.s+g.e-g.c-g.ch,mx=Math.ceil((g.s+g.e)*1.08/(segSel?5:20))*(segSel?5:20);
+  const W=560,H=270,L=40,B=40,T=16,y=v=>T+(1-v/mx)*(H-T-B),bw=72,x=i=>L+20+i*((W-L-40)/5);
+  const bars=[["Start",0,g.s,"var(--grey)"],["Expansion",g.s,g.s+g.e,"var(--good)"],["Contraction",g.s+g.e-g.c,g.s+g.e,"var(--c3)"],["Churn",end,g.s+g.e-g.c,"var(--bad)"],["End",0,end,"var(--acc)"]];
+  let s="";for(let k=0;k<=4;k++){const v=mx*k/4;s+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v.toFixed(0)}</text>`}
+  bars.forEach((b,i)=>{const lab=i===0||i===4?"$"+b[2].toFixed(1)+"M":(i===1?"+":"−")+(b[2]-b[1]).toFixed(1);s+=`<rect x="${x(i)}" y="${y(b[2])}" width="${bw}" height="${Math.max(2,y(b[1])-y(b[2]))}" rx="4" fill="${b[3]}"/><text x="${x(i)+bw/2}" y="${y(b[2])-6}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">${lab}</text><text x="${x(i)+bw/2}" y="${H-16}" text-anchor="middle" font-size="12" fill="var(--mute)">${b[0]}</text>`});
+  $("wf").innerHTML=s;
+  $("segRows").innerHTML=SEG.map((g,i)=>{const grr=(g.s-g.c-g.ch)/g.s,nrr=(g.s+g.e-g.c-g.ch)/g.s;return '<tr class="uc" tabindex="0" role="button" aria-selected="'+(i===segSel)+'" data-i="'+i+'"><td><b>'+esc(g.n)+'</b></td><td class="n">$'+g.s.toFixed(1)+'M</td><td class="n '+(grr<.88?"lo":"")+'">'+pct(grr)+'</td><td class="n">'+pct(nrr)+'</td></tr>'}).join("");
+  $("segNote").textContent=["Growth customers are where gross retention leaks: 85.3% GRR, and expansion only just covers the loss. They're also too many accounts for named CSMs, which the capacity plan (tab 2) addresses.","Enterprise is healthy: little churn and the most expansion. Protect it by keeping books small.","Mid-market: 90.8% GRR, and the largest CSM books retain worst (tab 2).","Growth: 85.3% GRR. Churn here is mostly freezes and never-adopted accounts, both visible early."][segSel];
+}
+$("segRows").addEventListener("click",e=>{const r=e.target.closest("tr[data-i]");if(r){segSel=+r.dataset.i;wf();$("segRows").querySelector('[data-i="'+segSel+'"]').focus()}});
+$("segRows").addEventListener("keydown",e=>{const r=e.target.closest("tr[data-i]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();segSel=+r.dataset.i;wf();$("segRows").querySelector('[data-i="'+segSel+'"]').focus()}});
+wf();
+
+/* health score */
+const HS={old:[["Green",408,.06],["Yellow",171,.08],["Red",65,.19]],new:[["Green",412,.02],["Yellow",168,.11],["Red",64,.38]]};
+const HN={old:"The old score barely separates: red accounts churned at 19%, only about three times as often as green ones, and many green accounts churned without warning.",new:"Red accounts churned at 38%, 19 times the rate of green. That's the gap that makes it worth a CSM's time to act on red."};
+function hs(v){$("hsOld").setAttribute("aria-pressed",v==="old");$("hsNew").setAttribute("aria-pressed",v==="new");
+  $("hsBars").innerHTML=HS[v].map(h=>'<div class="fun"><div class="funtop"><span><b>'+h[0]+'</b> · '+h[1]+' renewals</span><b>'+Math.round(h[2]*100)+'% churned</b></div><div class="bar"><i style="width:'+(h[2]/.4*100)+'%;background:'+(h[0]==="Red"?"var(--bad)":h[0]==="Yellow"?"var(--c3)":"var(--good)")+'"></i></div></div>').join("");
+  $("hsNote").textContent=HN[v];}
+$("hsOld").addEventListener("click",()=>hs("old"));$("hsNew").addEventListener("click",()=>hs("new"));hs("new");
+
+/* red accounts */
+const RISK=[
+  {a:"Northpeak Health",s:"Mid-market",arr:"$184K",d:74,sig:["Active recruiters down 41%","Champion left in October"],play:"Email the executive sponsor; map a new champion; usage review with the new admin."},
+  {a:"Cobalt Freight",s:"Growth",arr:"$38K",d:52,sig:["Open jobs down 63%","Asked about removing seats"],play:"Right-size: offer 12 seats instead of 20 to keep the account through the freeze."},
+  {a:"Lumen Labs",s:"Mid-market",arr:"$142K",d:118,sig:["HRIS not connected, day 47","3 tickets on offer letters"],play:"Onboarding escalation with their IT owner; fix the offer-letter tickets first."},
+  {a:"Ardent Retail Group",s:"Enterprise",arr:"$610K",d:121,sig:["HR suite vendor pitching a bundle","Usage flat, survey detractor"],play:"Renewal risk review; exec-to-exec call; a value review showing time-to-hire before and after."}
+];
+const asg=RISK.map(()=>false);
+function risk(){$("risk").innerHTML=RISK.map((r,i)=>'<div class="acct"><div class="funtop"><span><b>'+esc(r.a)+'</b> · '+r.s+' · '+r.arr+' ARR · renews in '+r.d+' days</span>'+(asg[i]?'<span class="pill v-build">Task created in HubSpot</span>':'<button data-i="'+i+'">Assign play</button>')+'</div><div class="tags">'+r.sig.map(t=>'<span>'+esc(t)+'</span>').join("")+'</div><p style="font-size:14px;margin-top:6px"><b>Play:</b> '+esc(r.play)+'</p></div>').join("")}
+$("risk").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b){asg[+b.dataset.i]=true;risk()}});risk();
+
+/* capacity */
+const NOW={E:{arr:25.0,csm:9},M:{arr:27.2,csm:12},G:{arr:15.0,acc:1650,csm:4}};
+const COST={E:185,M:150,G:120};
+function cap(){
+  const g=+$("g").value/100,bE=+$("bE").value/10,bM=+$("bM").value/10,bG=+$("bG").value;
+  $("oG").textContent=Math.round(g*100)+"%";$("oE").textContent="$"+bE.toFixed(1)+"M";$("oM").textContent="$"+bM.toFixed(1)+"M";$("oGr").textContent=bG;
+  const E=NOW.E.arr*(1+g),M=NOW.M.arr*(1+g),Ga=NOW.G.acc*(1+g),Garr=NOW.G.arr*(1+g);
+  const nE=Math.ceil(E/bE-1e-9),nM=Math.ceil(M/bM-1e-9),nG=Math.ceil(Ga/bG-1e-9);
+  const rows=[["Enterprise",NOW.E.arr,E,NOW.E.csm,nE],["Mid-market",NOW.M.arr,M,NOW.M.csm,nM],["Growth (pooled)",NOW.G.arr,Garr,NOW.G.csm,nG]];
+  $("capRows").innerHTML=rows.map(r=>'<tr><td><b>'+r[0]+'</b></td><td class="n">$'+r[1].toFixed(1)+'M</td><td class="n">$'+r[2].toFixed(1)+'M</td><td class="n">'+r[3]+'</td><td class="n"><b>'+r[4]+'</b></td><td class="n">'+(r[4]-r[3]>0?"+"+(r[4]-r[3]):r[4]-r[3])+'</td></tr>').join("");
+  const tot=nE+nM+nG,hires=tot-25,cost=(nE*COST.E+nM*COST.M+nG*COST.G)/1000,arr=E+M+Garr,share=cost/arr;
+  $("capK").innerHTML=[["CSMs needed",tot],["Hires",hires>0?"+"+hires:hires],["CSM cost",'$'+cost.toFixed(1)+'M'],["Cost as % of ARR",(share*100).toFixed(1)+"%"]].map(k=>'<div><b>'+k[1]+'</b><span>'+k[0]+'</span></div>').join("");
+  const ok=share<=.08,tight=bM>2.4||bE>3.0;
+  $("capVerdict").className="verdict "+(ok&&!tight?"v-build":ok?"v-data":"v-no");
+  $("capVerdict").innerHTML=!ok?"<b>Over budget.</b> CSM cost is above 8% of ARR, the target agreed with Finance. Grow the pooled model or revisit the plan.":tight?"<b>Cheap, but risky.</b> Books this large retained worst last year (below). The saving could cost more in churn.":"<b>Inside the target.</b> Under 8% of ARR, with books at sizes that retained well last year.";
+}
+["g","bE","bM","bG"].forEach(id=>$(id).addEventListener("input",cap));cap();
+
+/* books chart */
+(function(){
+  const B=[3.1,2.9,2.6,2.4,2.3,2.2,2.2,2.1,2.0,1.9,1.8,1.7];
+  const W=560,H=250,L=36,Bt=30,T=14,mx=3.5,y=v=>T+(1-v/mx)*(H-T-Bt),bw=(W-L-10)/B.length;
+  let s="";for(let v=0;v<=3.5;v+=1){s+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`}
+  B.forEach((v,i)=>{const x=L+6+i*bw;s+=`<rect x="${x}" y="${y(v)}" width="${bw-8}" height="${y(0)-y(v)}" rx="3" fill="${v>2.4?"var(--bad)":"var(--acc)"}"/><text x="${x+(bw-8)/2}" y="${y(v)-5}" text-anchor="middle" font-size="11" fill="var(--ink)">${v.toFixed(1)}</text><text x="${x+(bw-8)/2}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--mute)">CSM ${i+1}</text>`});
+  s+=`<line x1="${L}" x2="${W}" y1="${y(2.4)}" y2="${y(2.4)}" stroke="var(--ink)" stroke-dasharray="5 4"/>`;
+  $("books").innerHTML=s;
+})();
+
+/* journey */
+const ST=[
+  {n:"Handoff",k:"Days from close to kickoff",v:"3 (was 9)",o:"Sales → Onboarding",p:"Discovery repeated at kickoff; HRIS owner unknown.",f:"Required handoff section on the HubSpot deal (shipped)."},
+  {n:"Onboarding",k:"Days to go-live",v:"41 median (was 58)",o:"Onboarding lead",p:"Waiting on HRIS integration and old-ATS data.",f:"Day-30 HRIS check triggers an escalation."},
+  {n:"Adoption",k:"Active recruiters vs seats",v:"78%",o:"CSM",p:"Usage drops after the first hiring push.",f:"Usage-drop playbook; quarterly value review."},
+  {n:"Support",k:"Tickets per 100 seats",v:"4.2 a month",o:"Support",p:"Ticket themes don't reach the CSM.",f:"Ticket themes in the weekly red-account summary."},
+  {n:"Renewal",k:"Renewal forecast accuracy at 90 days",v:"±4% of ARR",o:"CSM + Renewals",p:"Risk found too late to fix.",f:"Renewal review starts at 120 days for red accounts."},
+  {n:"Expansion",k:"Expansion ARR as % of start",v:"21%",o:"CSM + Account exec",p:"Expansion is mostly seat growth.",f:"Module adoption signals routed to the account exec."}
+];
+let st=0;
+function jour(){$("journey").innerHTML=ST.map((s,i)=>'<button class="fstep" style="flex:1 1 0" aria-pressed="'+(i===st)+'" data-i="'+i+'"><b>'+(i+1)+'</b><span>'+esc(s.n)+'</span></button>').join("");
+  const s=ST[st];$("stageInfo").innerHTML='<div class="grid2" style="gap:8px 24px"><div><h3>'+esc(s.n)+' · owned by '+esc(s.o)+'</h3><p style="font-size:14.5px;margin-top:4px"><b>KPI:</b> '+esc(s.k)+': '+esc(s.v)+'</p></div><div style="font-size:14.5px"><p><b>Where it breaks:</b> '+esc(s.p)+'</p><p style="margin-top:4px"><b>Fix:</b> '+esc(s.f)+'</p></div></div>'}
+$("journey").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b){st=+b.dataset.i;jour();$("journey").querySelector('[data-i="'+st+'"]').focus()}});jour();
+
+/* tabs */
+const tabs=[...document.querySelectorAll(".tabs button")];
+function show(b){tabs.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1});document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}
+tabs.forEach((b,i)=>{b.addEventListener("click",()=>show(b));b.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];show(n);n.focus()}})});
+}
+</script>
+<script>(function(){var b=document.getElementById("dxCopy"),t=document.getElementById("dxText");if(!b)return;b.addEventListener("click",function(){var v=t.value;var show=function(){t.hidden=false;t.style.cssText="width:100%;margin-top:10px;font:13px/1.5 ui-monospace,monospace";t.rows=12;t.focus();t.select();done("Text shown below: copy it")};var done=function(m){b.textContent=m;setTimeout(function(){b.textContent="Copy executive summary"},1800)};if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){done("Copied")},function(){show()})}else{show()}});})();</script>
+</body>
+</html>

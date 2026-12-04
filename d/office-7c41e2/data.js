@@ -74,4 +74,5 @@ export const DEMOS = [
   d('netapp-087a5a',      'ops',    'Product org resource plan',  "Where the product org's people and money go"),
   d('sony-interactive-9a39d9', 'ops', 'Partner launch hub',       'Every partner launch, every initiative, one view'),
   d("distyl-40dbdf", "fde", "Embedded with claims adjusters", "From shadow shifts to a coverage brief adjusters trust"),
+  d("ashby-8baf98", "ops", "Customer success operating model", "Retention, book sizes and playbooks for a CS team that's scaling"),
 ];
