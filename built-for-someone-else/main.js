@@ -672,6 +672,11 @@ for (const d of desks) if (d.free) {
 interact({ pos: new THREE.Vector3(fridgePos.x - 0.2, 0, fridgePos.z + 1.2), r: 1.6, label: () => (story.lunchOpen() && !S.hasLunch ? 'Take your lunch from the fridge' : null), act: () => story.takeLunch() });
 interact({ pos: new THREE.Vector3(15.5, 0, 13.2), r: 1.8, label: () => (story.canLeave() ? 'Go home' : 'Leave early?'), act: () => story.tryLeave() });
 
+// marks the desk you picked, so you can find it again after you get up
+const myDeskLabel = makeLabel('Your desk', { bg: '#e0a45a', fg: '#2b2530', scale: 0.8, accent: '#fff3dc' });
+myDeskLabel.visible = false;
+scene.add(myDeskLabel);
+
 function sitAt(d) {
   if (S.myDesk !== d) {
     // moving desks: the old one is free again
@@ -679,6 +684,7 @@ function sitAt(d) {
     S.myDesk = d;
     // it's yours now, not "free": drop its label, floor marker and arrow
     d.st.group.traverse((o) => { if (o.isSprite || (o.isGroup && o.userData.keep)) o.visible = false; });
+    myDeskLabel.position.set(d.x, 2.45, d.z);
     story.onPickDesk(d);
   }
   S.seated = d;
@@ -1095,6 +1101,11 @@ function tick() {
     if (d < it.r && d < bestD) { bestD = d; best = it; }
   }
   if (best !== nearest) nearest = best;
+  myDeskLabel.visible = !!S.myDesk && S.seated !== S.myDesk && S.started && !S.ended;
+  if (myDeskLabel.visible && myDeskLabel.userData.baseScale) {
+    const pulse = 1 + 0.06 * Math.sin(performance.now() / 300);
+    myDeskLabel.scale.copy(myDeskLabel.userData.baseScale).multiplyScalar(pulse);
+  }
   // the prompt floats just above your head, so it's hard to miss
   ui.setPrompt(nearest && !ui.isDialogOpen() ? nearest.label() : null, project(headPos(player, 2.3)()));
   for (const d of desks) if (d.free) d.st.setHighlight(!S.seated && S.myDesk !== d && Math.hypot(d.approach.x - player.position.x, d.approach.z - player.position.z) < 4);
