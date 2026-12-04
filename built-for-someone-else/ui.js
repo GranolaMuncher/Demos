@@ -53,12 +53,22 @@ export function createUI(handlers = {}) {
     el('div', { class: 'hud-prog-k' }, [el('span', { text: 'Quarterly report' }), progPct]),
     el('div', { class: 'hud-track' }, progFill),
   ]);
+  const eatFill = el('i', { style: '--c:#e0a45a' });
+  const eat = el('div', { class: 'hud-prog hud-eat' }, [
+    el('div', { class: 'hud-prog-k' }, [el('span', { text: 'Eating lunch' }), el('b', { text: '\u2665' })]),
+    el('div', { class: 'hud-track' }, eatFill),
+  ]);
   const day = el('section', { class: 'ui-panel hud-day', 'aria-label': 'Day' }, [
     el('div', { class: 'hud-day-top' }, [el('div', { class: 'hud-title', text: TITLE }), clockEl]),
-    el('div', { class: 'hud-obj-k', text: 'Right now' }),
+    el('div', { class: 'hud-obj-k' }, [document.createTextNode('Right now'), el('span', { class: 'hud-new', text: 'New' })]),
     objEl,
+    eat,
     prog,
   ]);
+  setTimeout(() => day.classList.add('settled'), 1200); // drop-in done; later flashes won't replay it
+  const pointerArrow = el('i', { class: 'ptr-arrow' });
+  const pointerLbl = el('span');
+  const pointer = el('div', { class: 'ptr' }, [pointerArrow, pointerLbl]);
 
   // ---------- senses ----------
   const chBars = {};
@@ -106,7 +116,7 @@ export function createUI(handlers = {}) {
   const msgs = el('div', { class: 'hud-msgs' });
   const caps = el('div', { class: 'hud-caps' });
 
-  const hud = el('div', { class: 'hud', style: 'display:none' }, [day, sense, keys, prompt, thoughts, toastEl, msgs, caps]);
+  const hud = el('div', { class: 'hud', style: 'display:none' }, [pointer, day, sense, keys, prompt, thoughts, toastEl, msgs, caps]);
   root.append(hud);
 
   // ---------- api: hud ----------
@@ -115,11 +125,34 @@ export function createUI(handlers = {}) {
     const { t, ap } = fmtClock(min);
     clockEl.innerHTML = `${t}<small>${ap}</small>`;
   }
+  let flashT = 0;
   function setObjective(text) {
     if (text === lastObj) return;
+    const first = !lastObj;
     lastObj = text;
     objEl.textContent = text;
     objEl.classList.remove('is-new'); void objEl.offsetWidth; objEl.classList.add('is-new');
+    if (first) return;
+    // make a new objective hard to miss: the card flashes, bounces and shows NEW
+    day.classList.remove('flash'); void day.offsetWidth; day.classList.add('flash');
+    clearTimeout(flashT);
+    flashT = setTimeout(() => day.classList.remove('flash'), 3200);
+    handlers.onObjective?.();
+  }
+  function setEating(p) {
+    eat.classList.toggle('on', p != null);
+    if (p != null) eatFill.style.width = `calc(${(p * 100).toFixed(1)}% - 4px)`;
+  }
+  // arrow at the screen edge pointing at an off-screen goal
+  function setPointer(pt) {
+    if (!pt) { pointer.classList.remove('on'); return; }
+    pointer.classList.add('on');
+    pointerLbl.textContent = pt.label || 'This way';
+    const right = pt.x > window.innerWidth / 2;
+    pointer.classList.toggle('flip', right); // keep the label on the inside of the screen
+    const x = right ? pt.x - pointer.offsetWidth + 34 : pt.x;
+    pointer.style.transform = `translate(${x.toFixed(0)}px, ${pt.y.toFixed(0)}px)`;
+    pointerArrow.style.transform = `rotate(${pt.angle.toFixed(3)}rad)`;
   }
   function setProgress(p) {
     prog.classList.toggle('on', p != null);
@@ -346,7 +379,14 @@ export function createUI(handlers = {}) {
 
   return {
     showHUD(on = true) { hud.style.display = on ? '' : 'none'; },
-    setClock, setObjective, setProgress, setSenses, setPrompt,
+    covered(x, y) {
+      for (const p of [day, sense]) {
+        const r = p.getBoundingClientRect();
+        if (x > r.left - 10 && x < r.right + 10 && y > r.top - 10 && y < r.bottom + 10) return true;
+      }
+      return false;
+    },
+    setClock, setObjective, setProgress, setSenses, setPrompt, setEating, setPointer,
     thought, toast, message, caption,
     bubble, updateBubbles, clearBubbles,
     dialogue, isDialogOpen,

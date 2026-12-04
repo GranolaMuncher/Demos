@@ -657,6 +657,7 @@ const ui = createUI({
   onResume: () => setPaused(false),
   onCalm: (v) => { S.calm = v; },
   onVolume: (v) => { S.volume = v; audio.setMasterVolume(v); },
+  onObjective: () => audio.chime(),
 });
 
 const _v = new THREE.Vector3();
@@ -806,6 +807,93 @@ function updateParticles(dt) {
       m.material.opacity = Math.sin((p.t / 3) * PI) * 0.7;
     }
   }
+}
+
+// ====================================================================== objective beacons
+// A bobbing amber arrow, a pulsing floor ring and (optionally) a label over
+// wherever the current objective wants you to go.
+const BEACON_C = 0xe0a45a;
+const beaconArrowMat = new THREE.MeshBasicMaterial({ color: 0xffe2a6, toneMapped: false });
+const beaconEdgeMat = new THREE.MeshBasicMaterial({ color: BEACON_C, toneMapped: false });
+const beacons = [];
+const beaconLabels = new Map();
+function beaconLabel(text) {
+  if (!beaconLabels.has(text)) {
+    const l = makeLabel(text, { bg: '#e0a45a', fg: '#2b2530', scale: 0.75, accent: '#fff3dc' });
+    scene.add(l);
+    beaconLabels.set(text, l);
+  }
+  return beaconLabels.get(text);
+}
+function makeBeacon() {
+  const g = new THREE.Group();
+  const arrow = new THREE.Group();
+  const v = 0.17;
+  [[-2, -1, 0, 1, 2], [-1, 0, 1], [0]].forEach((row, ri) => row.forEach((cx) => {
+    const edge = ri === 0 || Math.abs(cx) === row.length >> 1;
+    const b = new THREE.Mesh(new THREE.BoxGeometry(v, v, v * 0.9), edge ? beaconEdgeMat : beaconArrowMat);
+    b.position.set(cx * v, -ri * v, 0);
+    arrow.add(b);
+  }));
+  const stem = new THREE.Mesh(new THREE.BoxGeometry(v, v * 2, v * 0.9), beaconArrowMat);
+  stem.position.y = v * 1.5; arrow.add(stem);
+  arrow.rotation.y = PI / 4;
+  g.add(arrow);
+  const ringMat = new THREE.MeshBasicMaterial({ color: BEACON_C, transparent: true, depthWrite: false, toneMapped: false });
+  const ringM = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 32), ringMat);
+  ringM.rotation.x = -HALF_PI;
+  g.add(ringM);
+  scene.add(g);
+  return { g, arrow, ringM, ringMat };
+}
+function updateBeacons(list) {
+  const t = performance.now() / 1000;
+  const px = player.position.x, pz = player.position.z;
+  const shown = new Set();
+  let k = 0;
+  for (const tg of list) {
+    if (Math.hypot(tg.pos.x - px, tg.pos.z - pz) < 1.4) continue;
+    const b = beacons[k] || (beacons[k] = makeBeacon());
+    k++;
+    b.g.visible = true;
+    b.g.position.set(tg.pos.x, 0, tg.pos.z);
+    b.arrow.position.y = 2.7 + Math.sin(t * 3.2 + k) * 0.15;
+    const s = 1 + ((t * 0.9) % 1) * 0.9;
+    b.ringM.scale.set(s, s, 1);
+    b.ringM.position.y = 0.035;
+    b.ringMat.opacity = 0.85 * (1 - ((t * 0.9) % 1));
+    if (tg.label) {
+      const l = beaconLabel(tg.label);
+      l.visible = true;
+      l.position.set(tg.pos.x, 3.45 + Math.sin(t * 3.2 + k) * 0.15, tg.pos.z);
+      shown.add(l);
+    }
+  }
+  for (let i = k; i < beacons.length; i++) beacons[i].g.visible = false;
+  for (const l of beaconLabels.values()) if (!shown.has(l)) l.visible = false;
+}
+// Arrow pinned to the screen edge when the nearest goal is off-screen.
+function pointerFor(list) {
+  if (!list.length || ui.isDialogOpen()) return null;
+  let best = null, bd = Infinity;
+  for (const tg of list) {
+    const d = Math.hypot(tg.pos.x - player.position.x, tg.pos.z - player.position.z);
+    if (d < bd) { bd = d; best = tg; }
+  }
+  if (!best || bd < 1.4) return null;
+  _v.set(best.pos.x, 1, best.pos.z).project(camera);
+  const W = window.innerWidth, H = window.innerHeight;
+  const sx = (_v.x * 0.5 + 0.5) * W, sy = (-_v.y * 0.5 + 0.5) * H;
+  const M = 70;
+  // on-screen and not hidden under a HUD panel: the beacon itself is enough
+  if (sx > M && sx < W - M && sy > M && sy < H - M && !ui.covered(sx, sy - 60)) return null;
+  // otherwise pin an arrow inside a box that stays clear of the HUD panels
+  const box = { l: 60, r: W - 60, t: Math.min(H / 2 - 40, 300), b: H - 110 - (W > 900 ? 0 : 0) };
+  const cx = (box.l + box.r) / 2, cy = (box.t + box.b) / 2;
+  const ang = Math.atan2(sy - cy, sx - cx);
+  const k = Math.min((box.r - cx) / Math.abs(Math.cos(ang) || 1e-6), (box.b - cy) / Math.abs(Math.sin(ang) || 1e-6));
+  const label = list.find((t) => t.label)?.label;
+  return { x: cx + Math.cos(ang) * k - 17, y: cy + Math.sin(ang) * k - 17, angle: ang, label };
 }
 
 // ====================================================================== the sensory model
@@ -1122,6 +1210,10 @@ function tick() {
     ui.setClock(S.clock);
     ui.setSenses(S.exp, S.load, S.energy, { headphones: S.headphones, stim: S.stim, masking: S.masking, refuge: isRefuge(S.room) });
     ui.setProgress(S.myDesk ? S.report : null);
+    ui.setEating(S.eating ? S.eatProgress || 0 : null);
+    const goals = running ? story.targets() : [];
+    updateBeacons(goals);
+    ui.setPointer(pointerFor(goals));
   }
 
   // ---------- camera ----------

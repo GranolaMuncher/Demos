@@ -30,7 +30,7 @@ export function createStory(G) {
     if (S.clock >= M(17)) return 'Go home (out past reception). Or stay a while: it’s finally quiet.';
     if (meetingOn() && S.clock >= M(10, 24)) return S.room === 'fishbowl' ? 'Sit through the sync. Look engaged.' : 'Go to the weekly sync in the Fishbowl.';
     if (lunchOpen() && !S.hasLunch) return 'Lunch. Yours is in the kitchen fridge.';
-    if (S.hasLunch && !S.ate) return 'Eat somewhere. At your desk, or somewhere quieter.';
+    if (S.hasLunch && !S.ate) return S.eating ? 'Eating your lunch\u2026 stay put.' : 'Eat somewhere. Sit at your desk, or go to a quiet room.';
     if (!S.myDesk) return flags.sawDana ? 'Find a free desk. There are two left.' : 'Find a desk. Hot-desking started this week.';
     return 'Work on the quarterly report at your desk.';
   }
@@ -44,11 +44,14 @@ export function createStory(G) {
   function takeLunch() {
     S.hasLunch = true;
     G.sfxAt('chairScrape', 'micro');
+    ui.caption('fridge door');
+    G.sayAtPlayer('*got your lunch*', { kind: 'sfx', ms: 1800 });
+    ui.toast('Lunch', 'Find somewhere to eat it: your desk, or one of the quiet rooms.', 5000);
     thought(S.clock > M(12, 15) && S.clock < M(12, 45)
       ? 'Got it. Now get out before anyone hands me a paper plate.'
       : 'Got it. Now somewhere to eat it.');
   }
-  let eatMin = 0;
+  let eatMin = 0, munchT = 0;
 
   // ------------------------------------------------------------ Sam's visits
   const sam = G.sam;
@@ -348,10 +351,15 @@ export function createStory(G) {
     }
 
     // ----- lunch + party
-    if (S.hasLunch && !S.ate && (S.seated || G.isRefuge(S.room))) {
+    S.eating = S.hasLunch && !S.ate && (!!S.seated || G.isRefuge(S.room)) && !S.shutdown;
+    if (S.eating) {
       eatMin += dt / 0.75;
+      S.eatProgress = Math.min(1, eatMin / 10);
+      munchT -= dt;
+      if (munchT <= 0) { munchT = 2.4; G.sayAtPlayer(pickOne(['*munch*', '*crunch*', '*nom*']), { kind: 'sfx', ms: 1300 }); }
       if (eatMin > 10) {
-        S.ate = true;
+        S.ate = true; S.eating = false; S.eatProgress = null;
+        ui.toast('Lunch eaten', '+6 energy');
         S.energy = Math.min(100, S.energy + 6);
         thought(G.isRefuge(S.room) ? 'Lunch on my own, somewhere quiet. Best twenty minutes of the day.' : 'Lunch at my desk. At least nobody asks me to join them.');
       }
@@ -510,8 +518,28 @@ export function createStory(G) {
     setTimeout(() => thought('Okay. Same as every day. Desk by the wall, headphones, start.', 5000), 900);
   }
 
+  // Where the current objective wants you to go: drives the floating beacons
+  // and the arrow at the edge of the screen.
+  const V = (x, z) => new THREE.Vector3(x, 0, z);
+  function targets() {
+    if (S.ended || S.shutdown) return [];
+    const c = S.clock;
+    if (c >= M(17)) return [{ pos: V(15.5, 13.0), label: 'Go home' }];
+    if (meetingOn() && S.room !== 'fishbowl') return [{ pos: V(-4.7, -8.6), label: 'Weekly sync' }];
+    if (lunchOpen() && !S.hasLunch) return [{ pos: V(18.9, -12.1), label: 'Your lunch' }];
+    if (S.hasLunch && !S.ate) {
+      if (S.eating) return [];
+      const t = [{ pos: V(-16.8, -9.6), label: 'Eat somewhere quiet' }, { pos: V(-16.8, 0.2), label: null }, { pos: V(-16.8, 11.2), label: null }];
+      if (S.myDesk) t.unshift({ pos: S.myDesk.approach, label: 'Eat at your desk' });
+      return t;
+    }
+    if (!S.myDesk) return G.desks.filter((d) => d.free).map((d) => ({ pos: d.approach, label: null }));
+    if (!S.seated) return [{ pos: S.myDesk.approach, label: null }];
+    return [];
+  }
+
   return {
-    start, tick, lunchOpen, takeLunch, canLeave, tryLeave,
+    start, tick, lunchOpen, takeLunch, canLeave, tryLeave, targets,
     onPickDesk(d) {
       thought(d.freeKey === 'A' ? 'It’s fine. It’s just a light.' : 'It’s fine. He’s not on a call right now.');
     },

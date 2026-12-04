@@ -188,7 +188,7 @@
 .hud-toast.on { display: block; animation: ui-drop-in 380ms var(--ui-pop) both; }
 .hud-toast b { display: block; font-family: var(--ui-pixel); font-size: 14px; letter-spacing: 0.03em; }
 .hud-toast p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.4; color: rgba(255, 239, 214, 0.8); }
-.hud-msgs { position: absolute; right: 18px; top: 330px; width: 268px; display: flex; flex-direction: column; gap: 8px; }
+.hud-msgs { position: absolute; right: 18px; bottom: 18px; width: 268px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
 .hud-msg {
   position: relative !important; margin: 3px;
   padding: 8px 10px 9px 12px; font-size: 13px; line-height: 1.35;
@@ -199,7 +199,7 @@
 .hud-msg.out { animation: ui-fade-out 400ms ease forwards; }
 
 /* captions (bottom right) */
-.hud-caps { position: absolute; right: 18px; bottom: 18px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.hud-caps { position: absolute; left: 18px; bottom: 80px; align-items: flex-start !important; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .hud-cap { font-family: var(--ui-pixel); font-size: 11px; padding: 4px 7px 3px; color: var(--ui-glow); background: rgba(36, 29, 43, 0.85); border-radius: 3px; animation: ui-fade-in 200ms both; }
 .hud-cap.out { animation: ui-fade-out 500ms forwards; }
 
@@ -306,7 +306,6 @@
   .hud-day { width: 230px; }
   .hud-sense { width: 210px; }
   .hud-keys { display: none; }
-  .hud-msgs { top: auto; bottom: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-root *, .screen, .card { animation-duration: 1ms !important; }
@@ -328,3 +327,26 @@
 /* keep the game title on one line on the title card; balance it on narrow screens */
 .card h1.title-h1 { white-space: nowrap; font-size: clamp(16px, 3.6vw, 26px); }
 @media (max-width: 560px) { .card h1.title-h1 { white-space: normal; text-wrap: balance; } }
+
+/* ---------- objective: flash, NEW badge, bobbing arrow ---------- */
+.hud-obj-k { display: flex; align-items: center; gap: 8px; }
+.hud-new { display: none; font-family: var(--ui-pixel); font-size: 9px; letter-spacing: 0.06em; padding: 3px 5px 2px; border-radius: 3px; color: var(--ui-ink); background: var(--ui-amber); filter: none; }
+.hud-day.flash .hud-new { display: inline-block; animation: ui-blink 500ms steps(1) 5; }
+.hud-day.flash { animation: obj-flash 1600ms ease both, obj-bounce 520ms var(--ui-pop) both; }
+@keyframes obj-flash { 0%, 100% { outline: 4px solid transparent; outline-offset: 4px; } 15%, 45%, 75% { outline: 4px solid #e0a45a; outline-offset: 4px; } 30%, 60% { outline: 4px solid rgba(224, 164, 90, 0.2); outline-offset: 4px; } }
+@keyframes obj-bounce { 0% { transform: scale(1); } 35% { transform: scale(1.06); } 100% { transform: scale(1); } }
+.hud-obj { position: relative; padding-left: 18px; }
+.hud-obj::before { content: ''; position: absolute; left: 0; top: 5px; border: 6px solid transparent; border-left: 8px solid var(--ui-amber); border-right: 0; animation: obj-nudge 1s ease-in-out infinite; }
+@keyframes obj-nudge { 50% { transform: translateX(3px); } }
+.hud-eat .hud-track i { transition: width 200ms linear; }
+.hud-eat.on { animation: ui-fade-in 300ms both; }
+
+/* ---------- off-screen goal pointer ---------- */
+.ptr { position: absolute; left: 0; top: 0; display: none; align-items: center; gap: 6px; pointer-events: none; z-index: 2; }
+.ptr.on { display: flex; }
+.ptr-arrow { width: 34px; height: 34px; flex: none; display: grid; place-items: center; background: var(--ui-amber); border-radius: 50%; box-shadow: 0 0 0 3px var(--ui-ink), 3px 4px 0 0 var(--ui-shadow); animation: ptr-pulse 900ms ease-in-out infinite; }
+.ptr-arrow::before { content: ''; border: 7px solid transparent; border-left: 11px solid var(--ui-ink); border-right: 0; margin-left: 4px; }
+.ptr span { font-family: var(--ui-pixel); font-size: 11px; padding: 5px 7px 4px; color: var(--ui-ink); background: #fffaf0; border-radius: 4px; box-shadow: 0 0 0 2px var(--ui-ink); white-space: nowrap; }
+@keyframes ptr-pulse { 50% { box-shadow: 0 0 0 3px var(--ui-ink), 0 0 0 9px rgba(224, 164, 90, 0.35), 3px 4px 0 0 var(--ui-shadow); } }
+.ptr.flip { flex-direction: row-reverse; }
+.hud-day.settled:not(.flash) { animation: none; }

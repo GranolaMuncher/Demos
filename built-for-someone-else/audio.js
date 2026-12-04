@@ -322,6 +322,7 @@ export function createAudio() {
     WHITE, BROWN,
     ambient: amb,
     updateListener, body, shutdown,
+    chime() { tone(inner, { f: 784, dur: 0.18, vol: 0.12, type: 'triangle' }); tone(inner, { f: 1175, at: 0.12, dur: 0.3, vol: 0.12, type: 'triangle', release: 0.2 }); },
   };
 }
 
@@ -334,6 +335,6 @@ function nullAudio() {
     ctx: null, running: false, resume: async () => {}, setOcclusion: noop, setMasterVolume: noop,
     Spatial, babble: gen, keyboard: gen, loopNoise: noop, tone: noop, burst: noop,
     sfx: new Proxy({}, { get: () => () => ({ stop: noop }) }),
-    ambient: new Spatial(), updateListener: noop, body: noop, shutdown: noop,
+    ambient: new Spatial(), updateListener: noop, body: noop, shutdown: noop, chime: noop,
   };
 }
