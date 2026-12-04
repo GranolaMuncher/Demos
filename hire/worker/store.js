@@ -126,3 +126,15 @@ export async function listOutbox(db, { status } = {}) {
     : db.prepare('SELECT * FROM outbox ORDER BY id');
   return (await q.all()).results;
 }
+
+export const getDraftById = (db, draftId) =>
+  db.prepare('SELECT * FROM drafts WHERE draft_id=?').bind(draftId).first();
+
+// The newest draft that has not been submitted yet.
+export const latestOpenDraft = (db, email) => db.prepare(
+  `SELECT d.* FROM drafts d WHERE d.email=? AND NOT EXISTS (SELECT 1 FROM submissions s WHERE s.draft_id=d.draft_id)
+   ORDER BY d.updated_at DESC LIMIT 1`
+).bind(email).first();
+
+export const getSubmissionByDraft = (db, draftId) =>
+  db.prepare('SELECT * FROM submissions WHERE draft_id=?').bind(draftId).first();

@@ -4,18 +4,7 @@ import { listOutbox } from '../worker/store.js';
 import { verifySession, signSession } from '../worker/session.js';
 import { sendEmail } from '../worker/email.js';
 import { escapeHtml } from '../worker/templates.js';
-
-let n = 0;
-const uniq = () => ++n;
-const base = (o = {}) => ({ first_name: 'Rita', last_name: 'Recruiter', email: `r${uniq()}@Example.com`, linkedin: 'https://linkedin.com/in/rita',
-  recruiter_type: 'in_house', turnstile: 'dev-pass', ...o });
-const post = (path, body, headers = {}) => SELF.fetch(`https://hire.test${path}`, {
-  method: 'POST', headers: { 'content-type': 'application/json', 'CF-Connecting-IP': `10.0.0.${uniq()}`, ...headers }, body: JSON.stringify(body) });
-const codeFor = async (email) => {
-  const rows = (await listOutbox(env.DB)).filter((r) => r.to_addr === email && r.kind === 'code');
-  return /\b\d{6}\b/.exec(rows[rows.length - 1].text)[0];
-};
-const lc = (e) => e.trim().toLowerCase();
+import { uniq, lc, base, post, codeFor } from './helpers.js';
 
 afterEach(() => vi.unstubAllGlobals());
 

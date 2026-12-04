@@ -224,17 +224,10 @@ function isActive(field, a) {
   return Object.entries(field.requiredWhen).every(([k, v]) => a[k] === v);
 }
 
-// answers: flat object keyed by field id. Returns {ok, errors, clean}; clean holds only known,
-// valid, trimmed values (fields whose condition is not active are dropped).
-export function validateAnswers(answers) {
+function validateFields(stations, src) {
   const errors = {};
   const clean = {};
-  if (!answers || typeof answers !== 'object' || Array.isArray(answers)) {
-    return { ok: false, errors: { _: 'Answers should be an object.' }, clean };
-  }
-  const src = answers;
-
-  for (const station of STATIONS) {
+  for (const station of stations) {
     for (const f of station.fields) {
       const raw = Object.prototype.hasOwnProperty.call(src, f.id) ? src[f.id] : undefined;
       if (!isActive(f, src)) continue;
@@ -260,9 +253,25 @@ export function validateAnswers(answers) {
       }
     }
   }
-
   if (!errors.base_min && !errors.base_max && clean.base_min > clean.base_max) {
     errors.base_max = 'The top of the range should be at least the bottom.';
   }
   return { ok: Object.keys(errors).length === 0, errors, clean };
+}
+
+const notObject = (a) => !a || typeof a !== 'object' || Array.isArray(a);
+
+// answers: flat object keyed by field id. Returns {ok, errors, clean}; clean holds only known,
+// valid, trimmed values (fields whose condition is not active are dropped).
+export function validateAnswers(answers) {
+  if (notObject(answers)) return { ok: false, errors: { _: 'Answers should be an object.' }, clean: {} };
+  return validateFields(STATIONS, answers);
+}
+
+// Validates one station's fields only (conditional fields belong to their own station).
+export function validateStation(stationId, answers) {
+  const station = STATIONS.find((s) => s.id === stationId);
+  if (!station) return { ok: false, errors: { _: 'Unknown station.' }, clean: {} };
+  if (notObject(answers)) return { ok: false, errors: { _: 'Answers should be an object.' }, clean: {} };
+  return validateFields([station], answers);
 }

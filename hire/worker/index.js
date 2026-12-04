@@ -1,4 +1,6 @@
 import { checkinStart, checkinVerify } from './checkin.js';
+import { draftGet, draftPut } from './drafts.js';
+import { submit } from './submit.js';
 import { json, error, withNoindex, HttpError } from './http.js';
 
 // Placeholder: the real Durable Object is implemented in Task 6.
@@ -18,6 +20,9 @@ async function route(request, env, ctx) {
   if (pathname === '/api/health') return json({ ok: true });
   if (pathname === '/api/checkin/start' && request.method === 'POST') return checkinStart(request, env);
   if (pathname === '/api/checkin/verify' && request.method === 'POST') return checkinVerify(request, env);
+  if (pathname === '/api/draft' && request.method === 'GET') return draftGet(request, env);
+  if (pathname === '/api/draft' && request.method === 'PUT') return draftPut(request, env);
+  if (pathname === '/api/submit' && request.method === 'POST') return submit(request, env);
   if (pathname.startsWith('/api/')) return error(404, 'not_found', 'Not found');
   return env.ASSETS.fetch(request);
 }
