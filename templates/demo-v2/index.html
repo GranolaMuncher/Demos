@@ -80,6 +80,21 @@ h1:focus,h2:focus{outline:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* ---------- Block styles ---------- */
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:12px 0 0}
+.facts dt{color:var(--mute);font-size:14px}
+.facts dd{margin:0;font-weight:600}
+.call-choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.call-choice[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
+.call-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.call-rec{border-color:var(--accent)}
+.lever-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+.lever-panel{display:grid;gap:16px}
+.lever-top{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.lever input[type=range]{width:100%;margin-top:6px;accent-color:var(--accent);min-height:28px}
+.lever-out{display:grid;gap:10px}
+.tile{display:grid;gap:2px}
+.tile b{font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1}
+@media (max-width:760px){.call-compare,.lever-grid{grid-template-columns:minmax(0,1fr)}}
 /* BLOCK-CSS */
 </style>
 </head>
@@ -145,6 +160,76 @@ const BLOCKS = {
       h('p', { text: data.text }),
       h('div', { class: 'row', style: 'margin-top:12px' }, h('button', { class: 'btn', type: 'button', onclick: () => done(true) }, 'Continue')),
     );
+  },
+  /* Make the call. data: { situation: { title, facts: [[label, value]] },
+     choices: [{ id, label }], recommended: id, why, outcomes: { [id]: text } }
+     result: { choice } */
+  call(root, data, done, prev) {
+    const label = (id) => data.choices.find((c) => c.id === id)?.label || id;
+    const reveal = h('div', { class: 'call-reveal', 'aria-live': 'polite' });
+    const buttons = data.choices.map((c) => h('button', {
+      class: 'btn call-choice', type: 'button', 'data-choice': c.id, 'aria-pressed': 'false',
+      onclick: () => choose(c.id),
+    }, c.label));
+    function choose(id) {
+      for (const b of buttons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.choice === id)); }
+      const same = id === data.recommended;
+      reveal.replaceChildren(h('div', { class: 'call-compare' }, [
+        h('div', { class: 'panel call-side' }, [
+          h('p', { class: 'kicker', text: 'Your call' }),
+          h('h3', { style: 'margin-top:6px', text: label(id) }),
+          h('p', { class: 'muted', style: 'margin-top:6px', text: data.outcomes?.[id] || '' }),
+        ]),
+        h('div', { class: 'panel call-side call-rec' }, [
+          h('p', { class: 'kicker', text: same ? 'The system agrees' : 'What the rules and data say' }),
+          h('h3', { style: 'margin-top:6px', text: label(data.recommended) }),
+          same ? null : h('p', { class: 'muted', style: 'margin-top:6px', text: data.outcomes?.[data.recommended] || '' }),
+          h('p', { style: 'margin-top:8px', text: data.why }),
+        ]),
+      ]));
+      done({ choice: id });
+    }
+    const s = data.situation || {};
+    root.append(
+      h('div', { class: 'panel call-card' }, [
+        h('h3', { text: s.title }),
+        h('dl', { class: 'facts' }, (s.facts || []).flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])),
+      ]),
+      h('div', { class: 'call-choices', role: 'group', 'aria-label': 'Your call' }, buttons),
+      reveal,
+    );
+    if (prev) choose(prev.choice);
+  },
+
+  /* Pull the levers. data: { levers: [{ id, label, min, max, step, value, unit }],
+     compute: (values) => [{ label, value }], note }
+     result: the values object */
+  levers(root, data, done, prev) {
+    const values = Object.fromEntries(data.levers.map((l) => [l.id, prev?.[l.id] ?? l.value]));
+    const out = h('div', { class: 'lever-out', 'data-output': true, 'aria-live': 'polite' });
+    const fmt = (l, v) => `${v}${l.unit || ''}`;
+    function update() {
+      out.replaceChildren(...data.compute({ ...values }).map((o) =>
+        h('div', { class: 'panel tile' }, [h('span', { class: 'muted small', text: o.label }), h('b', { text: o.value })])));
+    }
+    const controls = data.levers.map((l) => {
+      const id = 'lever-' + l.id;
+      const shown = h('span', { class: 'mono lever-val', text: fmt(l, values[l.id]) });
+      const input = h('input', {
+        type: 'range', id, min: l.min, max: l.max, step: l.step ?? 1, value: values[l.id], 'data-lever': l.id,
+        oninput: (e) => { values[l.id] = Number(e.target.value); shown.textContent = fmt(l, values[l.id]); update(); },
+      });
+      return h('div', { class: 'lever' }, [h('div', { class: 'lever-top' }, [h('label', { for: id, text: l.label }), shown]), input]);
+    });
+    root.append(h('div', { class: 'lever-grid' }, [
+      h('div', { class: 'panel lever-panel' }, [
+        ...controls,
+        data.note ? h('p', { class: 'muted small', text: data.note }) : null,
+        h('div', { class: 'row' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => done({ ...values }) }, 'Use these numbers')),
+      ]),
+      out,
+    ]));
+    update();
   },
   /* BLOCK-JS */
 };
