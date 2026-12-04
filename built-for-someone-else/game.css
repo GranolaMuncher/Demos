@@ -284,7 +284,7 @@
 .end-stats li::before { content: ''; flex: none; width: 10px; height: 10px; margin-top: 6px; background: var(--c, var(--ui-amber)); box-shadow: 0 0 0 2px var(--ui-ink); }
 .end-res { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 .end-res a { color: var(--ui-ink); font-weight: 700; }
-.end-res span { display: block; font-size: 13px; color: var(--ui-ink-2); }
+.end-res span { display: block; font-size: 13px; color: var(--ui-ink-2); text-wrap: balance; }
 .end-msg p { font-size: 16px; }
 .end-msg p:first-child { margin-top: 18px; }
 
