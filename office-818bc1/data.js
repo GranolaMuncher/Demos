@@ -50,4 +50,5 @@ const d = (slug, wing, label, blurb) => ({ slug, wing, label, blurb, url: `../d/
 
 export const DEMOS = [
   d("distyl-40dbdf", "fde", "Embedded with claims adjusters", "From shadow shifts to a coverage brief adjusters trust"),
+  d("retell-ai-2c746c", "revops", "Deal desk", "A deal desk that answers in minutes, not days"),
 ];
