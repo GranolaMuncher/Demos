@@ -33,3 +33,9 @@ three.js r170 loads from jsDelivr, so there's no build step.
 ## Testing hooks
 
 `window.__game` exposes the state (`S`), sources, people, `teleport(x, z)`, `setClock(minutes)`, `sitAt(desk)` and `shutdown()`.
+
+## Ideas for the next version
+
+- **Redesign mode.** After the day ends, replay it in a redesigned office: a real quiet room (not a toilet), steady dimmable lights, desks people get to keep, a scent-free kitchen, quiet-zone signs and the option to work from home. Same person, same day, and the meters barely move. The office was the variable, not the person.
+- **Choose a sensory profile.** Different profiles (for example autistic, ADHD, sensory processing differences) that weight the five channels differently. Right now there is one character who has all of them.
+- **Win conditions, if they turn out to be needed.** If added, back them with real statistics, with sources. For now the game is purely about experience and you can't lose.
