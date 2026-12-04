@@ -1,5 +1,5 @@
 // One multiplayer room. Uses WebSocket hibernation: all per-socket state lives in the socket
-// attachment {id, shown, player, hello, lastMove, pos}, so nothing is lost when the object sleeps.
+// attachment {id, shown, player, pending, lastMove, lastMoving, bypassAt, pos, gone}, so nothing is lost when the object sleeps.
 import { DurableObject } from 'cloudflare:workers';
 import { encode, decodeClient, MOVE_INTERVAL_MS } from '../public/shared/protocol.js';
 import { verifySession } from './session.js';
@@ -36,7 +36,7 @@ export class Room extends DurableObject {
     if ((request.headers.get('Upgrade') || '').toLowerCase() === 'websocket') {
       const { 0: client, 1: server } = new WebSocketPair();
       this.ctx.acceptWebSocket(server);
-      server.serializeAttachment({ id: newId(), shown: false, player: null, hello: false, lastMove: 0, pos: null });
+      server.serializeAttachment({ id: newId(), shown: false, player: null, pending: false, lastMove: 0, lastMoving: null, bypassAt: 0, pos: null });
       this.broadcast({ t: 'count', n: this.count() });
       return new Response(null, { status: 101, webSocket: client });
     }
@@ -85,10 +85,12 @@ export class Room extends DurableObject {
     if (handler) await handler(this, ws, msg);
   }
 
+  // hello may be repeated until the socket is shown (e.g. a spectator who then checks in, or a
+  // lookup that failed transiently). `pending` stops lookups from overlapping; once shown, hello is ignored.
   async onHello(ws, msg) {
     const att = read(ws);
-    if (!att || att.hello) return;
-    att.hello = true;
+    if (!att || att.shown || att.pending) return;
+    att.pending = true;
     ws.serializeAttachment(att);
 
     let player = null;
@@ -103,6 +105,7 @@ export class Room extends DurableObject {
     if (ws.readyState !== OPEN) return;
 
     const now = read(ws) || att;
+    now.pending = false;
     now.shown = !!player;
     now.player = player;
     ws.serializeAttachment(now);
@@ -110,12 +113,19 @@ export class Room extends DurableObject {
     if (player) this.broadcast({ t: 'join', player }, ws);
   }
 
+  // At most 12 moves/s. A change of `moving` (e.g. the trailing stop) skips the throttle so avatars
+  // never get stuck walking; that bypass is itself limited to once per interval so it can't be abused.
   onMove(ws, msg) {
     const att = read(ws);
     if (!att || !att.shown) return;
     const t = Date.now();
-    if (t - att.lastMove < MOVE_INTERVAL_MS) return;
+    if (t - att.lastMove < MOVE_INTERVAL_MS) {
+      const changed = msg.moving !== att.lastMoving;
+      if (!changed || t - (att.bypassAt || 0) < MOVE_INTERVAL_MS) return;
+      att.bypassAt = t;
+    }
     att.lastMove = t;
+    att.lastMoving = msg.moving;
     att.pos = { x: msg.x, z: msg.z, ry: msg.ry };
     ws.serializeAttachment(att);
     this.broadcast({ t: 'move', id: att.id, x: msg.x, z: msg.z, ry: msg.ry, moving: msg.moving }, ws);

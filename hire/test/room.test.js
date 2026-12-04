@@ -176,6 +176,47 @@ describe('Room durable object', () => {
     expect(ca.msgs.some((m) => m.t === 'join' || m.t === 'move')).toBe(false);
   });
 
+  it('a spectator who checks in later is upgraded by a second hello', async () => {
+    const a = await recruiter({ first_name: 'Ana' });
+    const b = await recruiter({ first_name: 'Ben' });
+    const ca = await connectDirect('t-upgrade');
+    ca.send({ t: 'hello', token: a.token, look });
+    const wa = await ca.until(ofType('welcome'));
+
+    const cb = await connectDirect('t-upgrade');
+    cb.send({ t: 'hello', look });
+    const w1 = await cb.until(ofType('welcome'));
+    expect(w1.players.map((p) => p.id)).toEqual([wa.you]);
+
+    cb.send({ t: 'hello', token: b.token, look });
+    const join = await ca.until(ofType('join'));
+    expect(join.player).toMatchObject({ id: w1.you, name: 'Ben', company: 'Hays' });
+    const w2 = await cb.until((m) => m.t === 'welcome' && m !== w1);
+    expect(w2.you).toBe(w1.you);
+    expect(w2.players.map((p) => p.id).sort()).toEqual([wa.you, w1.you].sort());
+
+    // Once shown, further hellos are ignored.
+    cb.send({ t: 'hello', token: b.token, look });
+    cb.send({ t: 'move', x: 2, z: 2, ry: 0, moving: true });
+    await ca.until(ofType('move'));
+    expect(cb.msgs.filter((m) => m.t === 'welcome')).toHaveLength(2);
+    expect(ca.msgs.filter((m) => m.t === 'join')).toHaveLength(1);
+  });
+
+  it('a failed lookup does not stick: the next hello can still show the player', async () => {
+    const ghost = await signSession(env, 'nobody-yet@example.com');
+    const ca = await connectDirect('t-retry');
+    ca.send({ t: 'hello', look });
+    await ca.until(ofType('welcome'));
+    const cb = await connectDirect('t-retry');
+    cb.send({ t: 'hello', token: ghost, look }); // valid token, no recruiter row yet -> spectator
+    const w1 = await cb.until(ofType('welcome'));
+    expect(w1.players).toEqual([]);
+    await upsertRecruiter(env.DB, { email: 'nobody-yet@example.com', first_name: 'Nell', agency: 'Hays' });
+    cb.send({ t: 'hello', token: ghost, look });
+    expect((await ca.until(ofType('join'))).player).toMatchObject({ id: w1.you, name: 'Nell' });
+  });
+
   it('ignores junk frames, a second hello and moves before hello', async () => {
     const a = await recruiter();
     const ca = await connectDirect('t-junk');
@@ -204,6 +245,24 @@ describe('Room durable object', () => {
     const got = cs.msgs.filter((m) => m.t === 'move').length;
     expect(got).toBeGreaterThanOrEqual(1);
     expect(got).toBeLessThanOrEqual(5); // 50 sent in ~instant burst over ≤300ms: at most ~4 accepted
+  });
+
+  it('a stop (moving:false) inside the throttle window is still relayed', async () => {
+    const a = await recruiter();
+    const ca = await connectDirect('t-stop');
+    ca.send({ t: 'hello', token: a.token, look });
+    await ca.until(ofType('welcome'));
+    const cs = await connectDirect('t-stop');
+    cs.send({ t: 'hello', look });
+    await cs.until(ofType('welcome'));
+
+    for (let i = 0; i < 10; i++) ca.send({ t: 'move', x: i, z: 0, ry: 0, moving: true });
+    ca.send({ t: 'move', x: 9, z: 0, ry: 0, moving: false });
+    const stop = await cs.until((m) => m.t === 'move' && m.moving === false);
+    expect(stop).toMatchObject({ x: 9, moving: false });
+    const moves = cs.msgs.filter((m) => m.t === 'move');
+    expect(moves[moves.length - 1]).toBe(stop);
+    expect(moves.length).toBeLessThanOrEqual(4);
   });
 
   it('name tag: hiring company of the newest draft or submission, Stealth when confidential, else agency', async () => {
