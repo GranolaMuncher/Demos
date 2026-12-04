@@ -977,8 +977,14 @@ function updateLoad(dt) {
   if (S.stim) target *= 0.68;
   const refuge = isRefuge(S.room);
   const k = target > S.load ? 0.24 : refuge ? 0.32 : 0.13;
-  S.load += (target - S.load) * (1 - Math.exp(-k * dt));
+  // ease toward the target, but never slower than a minimum speed, so it
+  // doesn't crawl to a stop just under the top
+  const gap = target - S.load;
+  const step = Math.sign(gap) * Math.max(Math.abs(gap) * (1 - Math.exp(-k * dt)), (gap > 0 ? 2.5 : 1.5) * dt);
+  S.load = Math.abs(step) >= Math.abs(gap) ? target : S.load + step;
   S.load = clamp(S.load, 0, 100);
+  // you can't hover at the edge for long: a few seconds above 95 tips you over
+  S.edgeSecs = S.load > 95 ? (S.edgeSecs || 0) + dt : 0;
   S.target = target;
   // masking: holding still and "normal" near other people
   S.masking = !refuge && !S.stim && S.nearPeople > 0;
@@ -1005,7 +1011,7 @@ async function shutdown() {
   player.rotation.y = HALF_PI * 0.6;
   S.room = 'stairs';
   S.clock += 40;
-  S.load = 42;
+  S.load = 42; S.edgeSecs = 0;
   S.energy = Math.max(0, S.energy - 12);
   S.spikes = [];
   snapCamera();
@@ -1153,7 +1159,7 @@ function tick() {
       S.report = Math.min(1, S.report + add);
       if (S.clock >= 17 * 60) S.reportAfterFive += add;
     }
-    if (S.load >= 99.5 && !S.shutdown && !ui.isDialogOpen()) shutdown();
+    if ((S.load >= 99.5 || S.edgeSecs > 4) && !S.shutdown && !ui.isDialogOpen()) { S.load = 100; shutdown(); }
   }
 
   // ---------- audio ----------
