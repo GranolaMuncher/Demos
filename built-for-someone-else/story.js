@@ -206,6 +206,10 @@ export function createStory(G) {
     alarm = G.sfxAt('alarm', 'alarm');
     ui.caption('FIRE ALARM');
     thought('Make it stop make it stop make it stop', 5000);
+    const watch = setInterval(() => {
+      if (!sources.alarm.level) return clearInterval(watch);
+      if (S.room === 'stairs' && once('alarmStairs')) thought('Heavy fire door. It\u2019s still there, but far away now.', 5000);
+    }, 500);
     await wait(21000);
     alarm?.stop(); alarm = null;
     setLevel('alarm', 0);

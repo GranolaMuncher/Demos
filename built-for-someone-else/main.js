@@ -78,7 +78,11 @@ const isRefuge = (id) => kindOf(id) === 'refuge';
 
 // How much of a channel crosses from the source's room to the listener's room.
 function occl(listenerRoom, srcRoom, ch) {
-  if (srcRoom === 'all') return isRefuge(listenerRoom) ? (ch === 'sound' ? 0.5 : 0.25) : 1;
+  if (srcRoom === 'all') {
+    // the stairwell has a heavy fire door: the one place the alarm really fades
+    if (listenerRoom === 'stairs') return ch === 'sound' ? 0.16 : 0;
+    return isRefuge(listenerRoom) ? (ch === 'sound' ? 0.5 : 0.25) : 1;
+  }
   if (listenerRoom === srcRoom) return 1;
   const a = kindOf(listenerRoom), b = kindOf(srcRoom);
   if (a === 'refuge' || b === 'refuge') return ch === 'sound' ? 0.12 : ch === 'smell' ? 0.12 : 0;
