@@ -620,7 +620,10 @@ source('printer', { x: printerPos.x, z: printerPos.z, radius: 7, ch: { sound: 0.
 source('grinder', { x: 11.3, z: -13.4, radius: 8, ch: { sound: 0.8 }, level: 0, sound: { base: 0.8, radius: 14 } });
 source('micro', { x: microPos.x, z: microPos.z, radius: 6, ch: { sound: 0.25 }, level: 0, sound: { base: 0.5, radius: 9 } });
 source('fish', { x: 15.5, z: -12, radius: 11, ch: { smell: 0.95 }, level: 0 });
-source('ac', { x: 18.6, z: acPos.z, radius: 9, ch: { temp: 0.85, sound: 0.12 }, level: 0, sound: { base: 0.3, radius: 10 } });
+source('ac', { x: 18.6, z: acPos.z, radius: 11, ch: { temp: 0.75, sound: 0.12 }, level: 0, sound: { base: 0.3, radius: 10 } });
+// the whole floor is a little cold all day, and colder everywhere once the A/C kicks in
+source('chill', { x: 0, z: 0, radius: 999, room: 'open', ch: { temp: 0.08 }, level: 1 });
+source('acAll', { x: 0, z: 0, radius: 999, room: 'open', ch: { temp: 0.22 }, level: 0 });
 if (sources.ac.voice.in) audio.loopNoise(sources.ac.voice.in, audio.WHITE, [{ type: 'lowpass', f: 700 }, { type: 'highpass', f: 120 }], 0.5);
 source('myDesk', { x: 0, z: 0, radius: 2, ch: { sound: 0.3, people: 0.25 }, level: 0, sound: { base: 0.6, radius: 6 } });
 source('alarm', { x: 0, z: 0, radius: 999, room: 'all', ch: { sound: 2.1, light: 0.6 }, level: 0, sound: { base: 0.85, radius: 999, far: 1 } });
@@ -963,10 +966,10 @@ function tick() {
     dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     player.rotation.y += dy * Math.min(1, dt * 14);
   }
-  S.stim = canMove && keys.has('f') && !S.seated;
+  S.stim = canMove && keys.has('f'); // works standing or sitting at your desk
   if (S.stim) S.stimSecs += dt;
   avatar.update(dtReal, moving, {
-    sit: !!S.seated, typing: !!S.seated && running, stim: S.stim, headphones: S.headphones,
+    sit: !!S.seated, typing: !!S.seated && running && !S.stim, stim: S.stim, headphones: S.headphones,
     crouch: S.crouch || (S.shutdown && !S.crouchOff), shiver: S.exp.temp > 0.35,
   });
 

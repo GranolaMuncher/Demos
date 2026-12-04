@@ -221,6 +221,7 @@ export function createStory(G) {
     setLevel('fluoro', 0.12);
     setLevel('hum', 0.6);
     setLevel('ac', 0);
+    setLevel('acAll', 0);
     sam.path = null; samState = 'gone';
   }
 
@@ -358,6 +359,7 @@ export function createStory(G) {
       if (k <= 0) flags.fish = false;
     }
     setLevel('ac', flags.ac ? 1 : Math.max(0, sources.ac.level - dt * 0.2));
+    setLevel('acAll', sources.ac.level);
 
     // ----- Rob's speakerphone
     const robOn = c < M(17) && ROB_CALLS.some(([a, b]) => c >= a && c < b);
