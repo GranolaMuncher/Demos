@@ -1,0 +1,68 @@
+import { rankedPool } from './leaderboard.js';
+import { markSubmission } from './store.js';
+import { sendEmail, deliverOutboxRow } from './email.js';
+import { day2, nickDigest } from './templates.js';
+
+const DAY = 24 * 3600 * 1000;
+const MAX_ATTEMPTS = 5;
+
+function localHour(now, tz) {
+  const h = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(new Date(now));
+  return Number(h) % 24;
+}
+
+async function sendDay2(env, now) {
+  const { results: due } = await env.DB.prepare(
+    `SELECT id, email, first_name FROM submissions
+     WHERE tier != 'not_this_time' AND day2_sent_at IS NULL AND deleted_at IS NULL AND created_at <= ?`
+  ).bind(now - DAY).all();
+  if (!due.length) return 0;
+  const pool = (await rankedPool(env, now)).map((p, i) => ({ ...p, rank: i + 1 }));
+  let sent = 0;
+  for (const s of due) {
+    const mine = pool.find((p) => p.id === s.id);
+    if (!mine) continue; // aged out of the pool; nothing meaningful to say
+    const top = pool.slice(0, 5);
+    if (!top.some((p) => p.id === s.id)) top.push(mine);
+    // Strip scores: the template only ever sees rank, emoji and company_display.
+    const view = top.map(({ id, rank, emoji, company_display, tier }) => ({ id, rank, emoji, company_display, tier }));
+    const msg = day2({ firstName: s.first_name, rank: mine.rank, of: pool.length, top: view, ownId: s.id });
+    await sendEmail(env, { to: s.email, ...msg, kind: 'day2', ref: s.id });
+    await markSubmission(env.DB, s.id, { day2_sent_at: now });
+    sent++;
+  }
+  return sent;
+}
+
+async function sendDigest(env, now) {
+  if (localHour(now, env.DIGEST_TZ || 'America/Los_Angeles') !== 18) return 0;
+  const { results: rows } = await env.DB.prepare(
+    `SELECT * FROM submissions WHERE tier IN ('long_shot','not_this_time') AND nick_notified_at IS NULL
+     AND deleted_at IS NULL ORDER BY created_at`
+  ).all();
+  if (!rows.length) return 0;
+  await sendEmail(env, { to: env.NICK_EMAIL, ...nickDigest({ rows, now }), kind: 'nick_digest' });
+  for (const r of rows) await markSubmission(env.DB, r.id, { nick_notified_at: now });
+  return rows.length;
+}
+
+async function retryFailed(env) {
+  const { results } = await env.DB.prepare(
+    `SELECT * FROM outbox WHERE status='failed' AND attempts < ? ORDER BY id LIMIT 50`
+  ).bind(MAX_ATTEMPTS).all();
+  for (const row of results) await deliverOutboxRow(env, row);
+  return results.length;
+}
+
+export async function runScheduled(env, now = Date.now()) {
+  const out = { day2: 0, digest: 0, retried: 0 };
+  const step = async (k, fn) => { try { out[k] = await fn(); } catch (e) { console.error(`cron ${k} failed`, e); } };
+  await step('day2', () => sendDay2(env, now));
+  await step('digest', () => sendDigest(env, now));
+  await step('retried', () => retryFailed(env));
+  try {
+    // Windows are at most a day long, so anything started 2+ days ago ended over a day ago.
+    await env.DB.prepare('DELETE FROM rate_limits WHERE window_start <= ?').bind(now - 2 * DAY).run();
+  } catch (e) { console.error('cron prune failed', e); }
+  return out;
+}

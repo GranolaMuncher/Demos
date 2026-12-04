@@ -126,3 +126,52 @@ ${dq.length ? `<p>Disqualifiers: ${escapeHtml(dq.join(', '))}</p>` : ''}
 <p><a href="${ADMIN}">${ADMIN}</a></p>`);
   return { subject, html, text };
 }
+
+export function day2({ firstName, rank, of, top, ownId }) {
+  const name = String(firstName || '').trim() || 'there';
+  const ownTier = (top.find((r) => r.id === ownId) || {}).tier;
+  const subject = `You're #${rank} of ${of} right now`;
+  const gentle = {
+    front_runner: "That is a very good place to be standing. Nick has noticed.",
+    contender: "Respectable company up there. Nick is keeping an eye on things.",
+    long_shot: "The board moves around a lot, and Nick appreciates the visit either way.",
+  }[ownTier] || 'The board moves around a lot, and Nick appreciates the visit either way.';
+  const rows = top.slice(0, 5);
+  const own = top.find((r) => r.id === ownId);
+  const ownOutside = own && !rows.some((r) => r.id === ownId);
+  const lineText = (r, i) => `${r.rank ?? i + 1}. ${r.emoji} ${r.company_display}${r.id === ownId ? '  <- you' : ''}`;
+  const text = [
+    `Hello ${name},`,
+    '',
+    `You're #${rank} of ${of} recruiters competing for Nick right now.`,
+    '',
+    ...rows.map(lineText),
+    ...(ownOutside ? ['...', lineText(own, rank - 1)] : []),
+    '',
+    gentle,
+    '',
+    "Nick's Reception",
+  ].join('\n');
+  const html = WRAP(`<p>Hello ${escapeHtml(name)},</p>
+<p>You're <b>#${rank} of ${of}</b> recruiters competing for Nick right now.</p>
+<ol style="list-style:none;padding:0;margin:0 0 12px">${rows.map((r) => `<li style="padding:4px 8px;${r.id === ownId ? 'background:#fff3c4;border-radius:6px;font-weight:700' : ''}">#${r.rank} ${r.emoji} ${escapeHtml(r.company_display)}${r.id === ownId ? ' (you)' : ''}</li>`).join('')}${ownOutside ? `<li style="padding:4px 8px;color:#999">...</li><li style="padding:4px 8px;background:#fff3c4;border-radius:6px;font-weight:700">#${own.rank} ${own.emoji} ${escapeHtml(own.company_display)} (you)</li>` : ''}</ol>
+<p>${escapeHtml(gentle)}</p>
+<p>Nick's Reception</p>`);
+  return { subject, html, text };
+}
+
+export function nickDigest({ rows, now }) {
+  const subject = `Digest: ${rows.length} long shot${rows.length === 1 ? '' : 's'} and not-this-times`;
+  const item = (r) => {
+    const t = TIERS[r.tier];
+    const co = `${r.hiring_company}${r.confidential ? ' (confidential)' : ''}`;
+    return { t, co, line: `${t.emoji} ${t.name} · ${co} · ${r.role_title || ''} · score ${r.score} · ${r.first_name || ''} <${r.email}>` };
+  };
+  const items = rows.map(item);
+  const ADMIN = 'https://hire.nick.day/admin';
+  const text = [subject, '', ...items.map((i) => `  ${i.line}`), '', `Admin: ${ADMIN}`].join('\n');
+  const html = WRAP(`<h2>${escapeHtml(subject)}</h2>
+<ul>${items.map((i) => `<li>${escapeHtml(i.line)}</li>`).join('')}</ul>
+<p><a href="${ADMIN}">${ADMIN}</a></p>`);
+  return { subject, html, text };
+}

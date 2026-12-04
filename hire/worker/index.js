@@ -1,6 +1,7 @@
 import { checkinStart, checkinVerify } from './checkin.js';
 import { draftGet, draftPut } from './drafts.js';
 import { submit } from './submit.js';
+import { runScheduled } from './cron.js';
 import { json, error, withNoindex, HttpError } from './http.js';
 
 // Placeholder: the real Durable Object is implemented in Task 6.
@@ -37,5 +38,7 @@ export default {
       return withNoindex(error(500, 'internal', 'Something went wrong'));
     }
   },
-  async scheduled() {},
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runScheduled(env, Date.now()));
+  },
 };
