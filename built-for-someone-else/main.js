@@ -175,8 +175,36 @@ wallZ(-14, -20.15, 20.15, TALL);
 wallX(-20, -14, 14, TALL);
 wallZ(14, -20, 14, LOW);
 wallZ(14, 17, 20.15, LOW);
-// entrance: closed glass doors (you leave with E at the door, not by walking out)
-glassWall(14, 17, 13.94, 14.06, 1.4);
+// entrance: a pair of framed glass doors with an exit sign and a doormat.
+// You leave with E at the door, not by walking through it.
+{
+  const g = Grp(scene, 15.5, 0, 14);
+  const frame = 0x3d4a6b, H = 2.1;
+  B(g, frame, 0.14, H, 0.24, -1.5, 0, 0);            // posts
+  B(g, frame, 0.14, H, 0.24, 1.5, 0, 0);
+  B(g, frame, 3.14, 0.18, 0.26, 0, H, 0);            // header
+  const tint = mat(0x9fd0e6, { opacity: 0.5, rough: 0.1 });
+  for (const sx of [-1, 1]) {
+    const cx = sx * 0.74;
+    B(g, frame, 1.4, 0.1, 0.1, cx, 0, 0);            // bottom rail
+    B(g, frame, 1.4, 0.08, 0.1, cx, H - 0.08, 0);    // top rail
+    B(g, frame, 0.08, H, 0.1, cx + sx * 0.66, 0, 0); // outer stile
+    B(g, frame, 0.08, H, 0.1, cx - sx * 0.66, 0, 0); // meeting stile
+    B(g, tint, 1.26, H - 0.18, 0.03, cx, 0.1, 0, { cast: false });
+    B(g, 0xc9ccd2, 0.5, 0.06, 0.08, cx, 1.0, -0.09, { metal: 0.6, rough: 0.3 }); // push bar
+  }
+  // green EXIT sign over the doors, glowing
+  B(g, 0x2f9e5a, 0.8, 0.3, 0.06, 0, H + 0.2, -0.05);
+  B(g, glow(0xbfffd0), 0.66, 0.18, 0.02, 0, H + 0.26, -0.09, { cast: false });
+  // doormat inside
+  B(g, 0x5d5262, 2.6, 0.03, 1.0, 0, 0, -0.75, { cast: false });
+  B(g, 0x8a7d86, 2.3, 0.035, 0.75, 0, 0, -0.75, { cast: false });
+  bake(g);
+  addCollider({ minX: 14, maxX: 17, minZ: 13.88, maxZ: 14.12 });
+  const exitLbl = makeLabel('Exit', { bg: '#2f9e5a', fg: '#fff3dc', scale: 0.7 });
+  exitLbl.position.set(15.5, 3.1, 13.9);
+  scene.add(exitLbl);
+}
 wallX(20, -14, 14, LOW);
 // refuge block along the west wall: three small rooms, solid between them
 wallX(-14, -14, -11, RW); wallX(-14, -9.2, -1, RW); wallX(-14, 0.8, 10.2, RW); wallX(-14, 12, 14, RW);
@@ -888,14 +916,26 @@ function pointerFor(list) {
   const sx = (_v.x * 0.5 + 0.5) * W, sy = (-_v.y * 0.5 + 0.5) * H;
   const M = 70;
   // on-screen and not hidden under a HUD panel: the beacon itself is enough
-  if (sx > M && sx < W - M && sy > M && sy < H - M && !ui.covered(sx, sy - 60)) return null;
-  // otherwise pin an arrow inside a box that stays clear of the HUD panels
-  const box = { l: 60, r: W - 60, t: Math.min(H / 2 - 40, 300), b: H - 110 - (W > 900 ? 0 : 0) };
-  const cx = (box.l + box.r) / 2, cy = (box.t + box.b) / 2;
+  const onScreen = sx > M && sx < W - M && sy > M && sy < H - M;
+  const cover = onScreen ? ui.covered(sx, sy - 60) : null;
+  if (onScreen && !cover) return null;
+  if (cover) {
+    const label = list.find((t) => t.label)?.label;
+    return { x: clamp(sx, 60, W - 60) - 17, y: cover.bottom + 14, angle: -HALF_PI, label };
+  }
+  // otherwise aim from the screen centre (the player) to the very edge, then
+  // keep clear of the day card / senses panel at the top and the key bar below
+  const cx = W / 2, cy = H / 2;
   const ang = Math.atan2(sy - cy, sx - cx);
-  const k = Math.min((box.r - cx) / Math.abs(Math.cos(ang) || 1e-6), (box.b - cy) / Math.abs(Math.sin(ang) || 1e-6));
+  const k = Math.min((W / 2 - 60) / Math.abs(Math.cos(ang) || 1e-6), (H / 2 - 60) / Math.abs(Math.sin(ang) || 1e-6));
+  let x = cx + Math.cos(ang) * k, y = cy + Math.sin(ang) * k;
+  for (const r of ui.hudRects()) {
+    if (x > r.left - 50 && x < r.right + 50 && y > r.top - 50 && y < r.bottom + 50) {
+      if (r.top < H / 2) y = Math.max(y, r.bottom + 30); else y = Math.min(y, r.top - 30);
+    }
+  }
   const label = list.find((t) => t.label)?.label;
-  return { x: cx + Math.cos(ang) * k - 17, y: cy + Math.sin(ang) * k - 17, angle: ang, label };
+  return { x: x - 17, y: y - 17, angle: ang, label };
 }
 
 // ====================================================================== the sensory model

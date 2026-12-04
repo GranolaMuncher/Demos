@@ -390,12 +390,13 @@ export function createUI(handlers = {}) {
 
   return {
     showHUD(on = true) { hud.style.display = on ? '' : 'none'; },
+    hudRects() { return [day, sense, keys].map((p) => p.getBoundingClientRect()); },
     covered(x, y) {
       for (const p of [day, sense]) {
         const r = p.getBoundingClientRect();
-        if (x > r.left - 10 && x < r.right + 10 && y > r.top - 10 && y < r.bottom + 10) return true;
+        if (x > r.left - 10 && x < r.right + 10 && y > r.top - 10 && y < r.bottom + 10) return r;
       }
-      return false;
+      return null;
     },
     setClock, setObjective, setProgress, setSenses, setPrompt, setEating, setPointer, setThoughtAnchor,
     thought, toast, message, caption,
