@@ -1,10 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { withPage } = require('./helpers.cjs');
+const { withPage, addNoteBlock } = require('./helpers.cjs');
 
 const URL = '/templates/demo-v2/';
 
 async function setRun(page, tickMs = 10) {
+  await addNoteBlock(page);
   await page.evaluate((tickMs) => {
     DEMO.steps = [
       {
@@ -84,4 +85,13 @@ test('run: revisit after done shows the full log and the choice', () => withPage
   assert.equal(t.length, 4);
   assert.match(t[3], /Summary sent/);
   assert.equal(await page.getAttribute('[data-checkpoint] button[data-option="send"]', 'aria-pressed'), 'true');
+}));
+
+test('run: play and skip buttons are gone once playback has started and finished', () => withPage(URL, async (page) => {
+  await setRun(page);
+  await page.click('[data-play]');
+  assert.equal(await page.isVisible('[data-play]'), false);
+  await page.click('[data-checkpoint] button:has-text("Send it")');
+  await page.waitForSelector('[data-after]:not([hidden])');
+  assert.equal(await page.isVisible('[data-skip]'), false);
 }));

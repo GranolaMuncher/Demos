@@ -1,14 +1,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { withPage } = require('./helpers.cjs');
+const { withPage, addNoteBlock } = require('./helpers.cjs');
 
 const URL = '/templates/demo-v2/';
 const visibleScreens = (page) => page.$$eval('[data-screen]', (els) => els.filter((e) => !e.hidden && e.offsetParent !== null).map((e) => e.dataset.screen));
 // Replace the sample with three placeholder steps so the shell is tested on its own.
-const useNoteSteps = (page) => page.evaluate(() => {
+const useNoteSteps = async (page) => { await addNoteBlock(page); return page.evaluate(() => {
   DEMO.steps = [0, 1, 2].map((i) => ({ title: 'Step ' + i, frame: 'Frame ' + i, block: 'note', data: { text: 'Note ' + i }, after: 'After ' + i }));
   showSetup();
-});
+}); };
 const finishNote = (page) => page.click('[data-screen="step"] [data-block] button');
 
 test('setup shows first and start goes to step 0', () => withPage(URL, async (page) => {

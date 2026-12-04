@@ -23,6 +23,7 @@
   --ok:#5fd39a;--okbg:#173327;--warn:#f0bb52;--warnbg:#3a2d12;--hi:#ff8a75;--hibg:#3d1d18;
 }}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.12}
@@ -141,21 +142,127 @@ h1:focus,h2:focus{outline:none}
 const DEMO = {
   hasOriginal: false,
   setup: {
-    kicker: 'Interactive demo',
-    title: 'Step into the role',
-    body: 'A short, hands-on walk through the job.',
+    kicker: 'Interactive demo · RevOps',
+    title: "You're the new RevOps lead. It's Monday, 6am.",
+    body: "A 300-person B2B software company, two weeks before quarter end. Before anyone logs in, the systems you built are already working. Walk through the morning: watch the pipeline prep run, make a deal-desk call, clear the overnight leads, set next quarter's forecast, and try to break the lead router.",
     duration: 'About 5 minutes',
-    cta: 'Start',
+    cta: 'Start the morning →',
   },
   steps: [
-    { title: 'First', frame: 'Placeholder step.', block: 'note', data: { text: 'Replace with a real block.' }, after: 'What just happened.' },
+    {
+      title: 'Monday pipeline prep',
+      frame: "Pipeline review is at 9. Press play to watch the prep run on its own. It will stop once, where a person has to sign off.",
+      block: 'run',
+      data: {
+        tickMs: 700,
+        events: [
+          { at: '6:00am', text: 'Pulled 412 open opportunities from the CRM and last week’s activity.' },
+          { at: '6:01am', text: 'Re-scored every deal: 38 moved up, 21 moved down.' },
+          { at: '6:02am', text: 'Flagged 9 deals with no buyer meeting in 21 days.' },
+          { at: '6:03am', text: 'Found 3 deals marked Commit with no signed order form path.' },
+        ],
+        checkpoint: {
+          afterEvent: 4,
+          question: 'Move those 3 deals from Commit to Best case before the forecast call?',
+          options: [
+            { id: 'move', label: 'Move them', continueWith: [{ at: '6:04am', text: 'Moved 3 deals; owners get a note explaining why.' }, { at: '6:05am', text: 'Forecast call deck rebuilt: Commit now $4.1M.' }] },
+            { id: 'ask', label: 'Ask the owners first', continueWith: [{ at: '6:04am', text: 'Sent each owner a one-click confirm, due by 8:30.' }, { at: '6:05am', text: 'Deck marks the 3 deals as pending review.' }] },
+            { id: 'leave', label: 'Leave them', continueWith: [{ at: '6:04am', text: 'Kept in Commit; noted in the deck as unverified.' }, { at: '6:05am', text: 'Forecast call deck rebuilt: Commit stays $4.6M.' }] },
+          ],
+        },
+      },
+      after: "The busywork ran itself. You only stepped in for the one judgement call that changes what leadership hears at 9. That's the split: machines do the gathering, people own the number.",
+    },
+    {
+      title: 'A discount request lands',
+      frame: 'A rep wants a deal approved before their 10am call. What do you do?',
+      block: 'call',
+      data: {
+        situation: {
+          title: 'Mid-market renewal + expansion',
+          facts: [['Contract', '$48,000 / year'], ['Asking for', '22% off, 2-year term'], ['Policy limit', '15% without finance'], ['Similar deals', 'Closed at 10 to 14% off']],
+        },
+        choices: [
+          { id: 'approve', label: 'Approve 22%' },
+          { id: 'counter', label: 'Counter: 12% for 2 years' },
+          { id: 'finance', label: 'Send it to finance' },
+        ],
+        recommended: 'counter',
+        why: 'Deals like this close at 10 to 14% off. A 2-year term is worth a few extra points, but 22% sets a price the next renewal will anchor on.',
+        outcomes: {
+          approve: 'Closes today, but sets a 22% benchmark the next 40 renewals will ask for.',
+          counter: 'Inside policy, approved in minutes, and the 2-year term protects next year.',
+          finance: 'Safe, but adds two days and the rep misses the 10am call.',
+        },
+      },
+      after: 'A deal desk is mostly this: the data and the policy in one place, so a fair answer takes minutes, not a thread of fifteen Slack messages.',
+    },
+    {
+      title: 'Clear the overnight leads',
+      frame: 'Four leads came in overnight. The router has a suggestion for each. Accept it or take it back yourself.',
+      block: 'queue',
+      data: {
+        aiMinutes: 1,
+        items: [
+          { id: 'l1', title: 'VP Ops, 1,200 employees', detail: 'Pricing page twice, booked a demo', suggestion: 'Enterprise AE, meeting held for today', manualMinutes: 15 },
+          { id: 'l2', title: 'Founder, 8 employees', detail: 'Free trial, invited 3 teammates', suggestion: 'Self-serve nurture, no rep', manualMinutes: 10 },
+          { id: 'l3', title: 'IT manager, existing customer', detail: 'Asked about SSO', suggestion: 'Account manager: expansion signal', manualMinutes: 12 },
+          { id: 'l4', title: 'Student email', detail: 'Downloaded the ebook', suggestion: 'Newsletter only', manualMinutes: 5, overrideNote: 'You read it yourself. Sometimes the student is the CEO’s kid.' },
+        ],
+      },
+      after: 'Every lead got the right owner before 7am. The reps start the day with meetings, not sorting. You still had the final say on any of them.',
+    },
+    {
+      title: "Set next quarter's number",
+      frame: 'Leadership wants a bookings forecast by noon. Pull the levers and see what each assumption does.',
+      block: 'levers',
+      data: {
+        levers: [
+          { id: 'reps', label: 'Ramped reps', min: 8, max: 30, step: 1, value: 18, unit: '' },
+          { id: 'win', label: 'Win rate', min: 10, max: 40, step: 1, value: 22, unit: '%' },
+          { id: 'deal', label: 'Average deal', min: 20, max: 120, step: 5, value: 45, unit: 'k' },
+          { id: 'cycle', label: 'Sales cycle', min: 30, max: 150, step: 5, value: 75, unit: ' days' },
+        ],
+        compute: (v) => {
+          const oppsPerRep = 90 / v.cycle * 9; // opportunities a rep works in a quarter
+          const bookings = v.reps * oppsPerRep * (v.win / 100) * v.deal; // in $k
+          const quota = v.reps * 120;
+          const fmt = (k) => k >= 1000 ? '$' + (k / 1000).toFixed(1) + 'M' : '$' + Math.round(k) + 'k';
+          return [
+            { label: 'Forecast bookings', value: fmt(bookings) },
+            { label: 'Team quota', value: fmt(quota) },
+            { label: 'Coverage of quota', value: Math.round(bookings / quota * 100) + '%' },
+          ];
+        },
+        note: 'Every assumption is visible, so the conversation is about which lever to pull, not whose spreadsheet is right.',
+      },
+      after: 'One model everyone can see and argue with. Change an assumption and the whole number moves in front of you.',
+    },
+    {
+      title: 'Try to break the router',
+      frame: 'Real data is messy. Pick something ugly and run it through the lead router.',
+      block: 'break',
+      data: {
+        cleanRun: 'A clean lead is scored, enriched and routed in about 4 seconds.',
+        inputs: [
+          { id: 'dupe', label: 'Same person twice', input: 'jo@acme.example  (submitted at 9:01 and 9:02)', caughtBy: 'Duplicate check', whatTheySee: 'One lead, merged into the open record. The rep sees both form fills in its history.' },
+          { id: 'blank', label: 'No company name', input: '{ "email": "kim@gmail.com", "company": "" }', caughtBy: 'Enrichment fallback', whatTheySee: 'Routed to the nurture queue, tagged "needs company", never to a rep.' },
+          { id: 'owned', label: 'Already owned account', input: 'cfo@bigcustomer.example  (account owner: Dana)', caughtBy: 'Ownership rule', whatTheySee: 'Goes to Dana, not round-robin. She gets a Slack ping with the context.' },
+        ],
+      },
+      after: 'The interesting part of any automation is what happens when the input is wrong. Every failure ends somewhere a person can see it.',
+    },
   ],
   closing: {
-    kicker: 'That was the job',
+    kicker: 'That was the morning',
     title: 'What this would look like with your team',
-    body: '',
-    points: [],
-    cta: '',
+    body: 'Everything you just did is the job: deciding where the machines do the work and where a person decides.',
+    points: [
+      'Week 1 to 2: shadow the forecast call and the deal desk, map where time goes.',
+      'Week 3 to 6: automate the Monday prep and lead routing, with a person signing off where it matters.',
+      'Week 7 onward: one revenue model the whole team works from.',
+    ],
+    cta: "I'd love to talk through how this would fit your team.",
   },
 };
 
@@ -180,12 +287,6 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
    - prev is the earlier result when the reader comes back: show it
    - may return a cleanup function, called when the reader leaves      */
 const BLOCKS = {
-  note(root, data, done, prev) {
-    root.append(
-      h('p', { text: data.text }),
-      h('div', { class: 'row', style: 'margin-top:12px' }, h('button', { class: 'btn', type: 'button', onclick: () => done(true) }, 'Continue')),
-    );
-  },
   /* Make the call. data: { situation: { title, facts: [[label, value]] },
      choices: [{ id, label }], recommended: id, why, outcomes: { [id]: text } }
      result: { choice } */

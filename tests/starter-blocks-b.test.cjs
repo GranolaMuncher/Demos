@@ -1,10 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { withPage } = require('./helpers.cjs');
+const { withPage, addNoteBlock } = require('./helpers.cjs');
 
 const URL = '/templates/demo-v2/';
 
 async function setStep(page, which) {
+  await addNoteBlock(page);
   await page.evaluate((which) => {
     const blocks = {
       queue: {

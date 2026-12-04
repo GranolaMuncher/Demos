@@ -1,11 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { withPage } = require('./helpers.cjs');
+const { withPage, addNoteBlock } = require('./helpers.cjs');
 
 const URL = '/templates/demo-v2/';
 
 // Two steps: the block under test, then a placeholder to navigate away to.
 async function setStep(page, which) {
+  await addNoteBlock(page);
   await page.evaluate((which) => {
     const blocks = {
       call: {

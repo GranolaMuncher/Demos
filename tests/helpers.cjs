@@ -49,4 +49,14 @@ async function withPage(urlPath, fn, { width = 1280, height = 900, colorScheme =
   }
 }
 
-module.exports = { ROOT, serve, getServer, withPage };
+// A placeholder block used only by tests, to have somewhere to navigate to.
+const addNoteBlock = (page) => page.evaluate(() => {
+  BLOCKS.note = (root, data, done) => {
+    const p = document.createElement('p'); p.textContent = data.text;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Continue';
+    b.addEventListener('click', () => done(true));
+    root.append(p, b);
+  };
+});
+
+module.exports = { ROOT, serve, getServer, withPage, addNoteBlock };
