@@ -1203,6 +1203,7 @@ function tick() {
   }
   // the prompt floats just above your head, so it's hard to miss
   ui.setPrompt(nearest && !ui.isDialogOpen() ? nearest.label() : null, project(headPos(player, 2.3)()));
+  ui.setThoughtAnchor(project(headPos(player, 2.3)()));
   for (const d of desks) if (d.free) d.st.setHighlight(!S.seated && S.myDesk !== d && Math.hypot(d.approach.x - player.position.x, d.approach.z - player.position.z) < 4);
 
   // ---------- HUD ----------

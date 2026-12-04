@@ -182,11 +182,21 @@ export function createUI(handlers = {}) {
       prompt.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }
   }
+  // thought clouds float above your character's head (and above the action prompt)
+  function setThoughtAnchor(at) {
+    if (!at) return;
+    const top = prompt.classList.contains('on') ? Math.max(8, at.y - prompt.offsetHeight) : at.y;
+    const w = thoughts.offsetWidth, h = thoughts.offsetHeight;
+    const x = Math.max(8, Math.min(window.innerWidth - w - 8, at.x - w / 2));
+    const y = Math.max(8, top - h - 30);
+    thoughts.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  }
   let lastThought = '';
   function thought(text, ms = 4200) {
     if (!text || text === lastThought) return;
     lastThought = text;
-    const n = el('div', { class: 'hud-thought', text });
+    // tagged so it's clear these are your character's own thoughts, not someone talking
+    const n = el('div', { class: 'hud-thought' }, [el('span', { class: 'hud-thought-k' }, [el('i'), document.createTextNode('You think')]), el('span', { text })]);
     thoughts.append(n);
     while (thoughts.children.length > 2) thoughts.firstChild.remove();
     setTimeout(() => { n.classList.add('out'); setTimeout(() => { n.remove(); if (lastThought === text) lastThought = ''; }, 420); }, ms);
@@ -327,6 +337,7 @@ export function createUI(handlers = {}) {
         el('span', {}, key('H')), el('span', { text: 'Noise-cancelling headphones on / off' }),
         el('span', {}, key('F')), el('span', { text: 'Hold to stim (rock, flap). It helps. People notice.' }),
         el('span', {}, key('Esc')), el('span', { text: 'Pause, volume, calm mode, captions' }),
+        el('span', {}, el('span', { class: 'cloud-ico', text: '\u2026' })), el('span', { text: 'Thought clouds over your head are your own thoughts' }),
       ]),
       el('div', { class: 'note' }, [
         el('b', { text: 'Before you start' }),
@@ -386,7 +397,7 @@ export function createUI(handlers = {}) {
       }
       return false;
     },
-    setClock, setObjective, setProgress, setSenses, setPrompt, setEating, setPointer,
+    setClock, setObjective, setProgress, setSenses, setPrompt, setEating, setPointer, setThoughtAnchor,
     thought, toast, message, caption,
     bubble, updateBubbles, clearBubbles,
     dialogue, isDialogOpen,

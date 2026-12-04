@@ -165,7 +165,7 @@
   padding: 10px 14px; font-weight: 600; font-size: 14px; white-space: nowrap;
 }
 .hud-prompt.on { display: flex; animation: ui-fade-in 200ms both; }
-.hud-thoughts { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(560px, 90vw); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.hud-thoughts { position: absolute; left: 0; top: 0; width: min(440px, 80vw); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 2; }
 .hud-thought {
   position: relative; pointer-events: none;
   padding: 10px 16px; max-width: 100%;
@@ -350,3 +350,11 @@
 @keyframes ptr-pulse { 50% { box-shadow: 0 0 0 3px var(--ui-ink), 0 0 0 9px rgba(224, 164, 90, 0.35), 3px 4px 0 0 var(--ui-shadow); } }
 .ptr.flip { flex-direction: row-reverse; }
 .hud-day.settled:not(.flash) { animation: none; }
+
+/* ---------- thoughts: clearly yours ---------- */
+.hud-thought { font-size: 14.5px; padding: 9px 15px 10px; }
+.hud-thought-k { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 3px; font-family: var(--ui-pixel); font-style: normal; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ui-ink-3); }
+.hud-thought-k i { width: 10px; height: 10px; background: #6f9a8b; box-shadow: 0 0 0 2px var(--ui-ink); border-radius: 2px; } /* your hoodie colour */
+.hud-thought > span:last-child { display: block; }
+.hud-thought:not(:last-child)::before, .hud-thought:not(:last-child)::after { display: none; }
+.cloud-ico { display: inline-grid; place-items: center; min-width: 32px; height: 22px; padding: 0 6px; font-weight: 700; color: var(--ui-ink); background: #fffaf0; border-radius: 11px; box-shadow: 0 0 0 2px var(--ui-ink); }
