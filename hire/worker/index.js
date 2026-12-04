@@ -3,16 +3,16 @@ import { draftGet, draftPut } from './drafts.js';
 import { submit } from './submit.js';
 import { runScheduled } from './cron.js';
 import { json, error, withNoindex, HttpError } from './http.js';
+import { pickRoom, roomStub, ROOM_NAMES } from './rooms.js';
 
-// Placeholder: the real Durable Object is implemented in Task 6.
-export class Room {
-  constructor(state, env) {
-    this.state = state;
-    this.env = env;
-  }
-  async fetch() {
-    return new Response('room not implemented', { status: 501 });
-  }
+export { Room } from './room.js';
+
+const ROOM_WS = /^\/api\/room\/([^/]+)\/ws$/;
+
+async function roomSocket(request, env, name) {
+  if (!ROOM_NAMES.includes(name)) throw new HttpError(400, 'bad_room', 'Unknown room');
+  if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') throw new HttpError(426, 'upgrade_required', 'Expected a WebSocket');
+  return roomStub(env, name).fetch(request);
 }
 
 async function route(request, env, ctx) {
@@ -24,6 +24,9 @@ async function route(request, env, ctx) {
   if (pathname === '/api/draft' && request.method === 'GET') return draftGet(request, env);
   if (pathname === '/api/draft' && request.method === 'PUT') return draftPut(request, env);
   if (pathname === '/api/submit' && request.method === 'POST') return submit(request, env);
+  if (pathname === '/api/room' && request.method === 'GET') return json({ room: await pickRoom(env) });
+  const roomMatch = ROOM_WS.exec(pathname);
+  if (roomMatch && request.method === 'GET') return roomSocket(request, env, roomMatch[1]);
   if (pathname.startsWith('/api/')) return error(404, 'not_found', 'Not found');
   return env.ASSETS.fetch(request);
 }

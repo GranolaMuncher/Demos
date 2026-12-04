@@ -138,3 +138,28 @@ export const latestOpenDraft = (db, email) => db.prepare(
 
 export const getSubmissionByDraft = (db, draftId) =>
   db.prepare('SELECT * FROM submissions WHERE draft_id=?').bind(draftId).first();
+
+// What a shown player's name tag is built from: the recruiter, plus the hiring company of their
+// newest draft (with meta) or live submission, whichever is more recent.
+export async function playerIdentity(db, email) {
+  const [r, d, s] = await db.batch([
+    db.prepare('SELECT first_name, agency FROM recruiters WHERE email=?').bind(email),
+    db.prepare(
+      `SELECT json_extract(meta_json,'$.meta.hiring_company') AS hiring_company,
+              json_extract(meta_json,'$.meta.confidential') AS confidential, updated_at AS at
+       FROM drafts WHERE email=? AND json_valid(meta_json)
+         AND json_extract(meta_json,'$.meta.hiring_company') IS NOT NULL
+       ORDER BY updated_at DESC LIMIT 1`).bind(email),
+    db.prepare(
+      `SELECT hiring_company, confidential, created_at AS at FROM submissions
+       WHERE email=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1`).bind(email),
+  ]);
+  const recruiter = r.results[0];
+  if (!recruiter) return null;
+  const draft = d.results[0], sub = s.results[0];
+  const latest = draft && sub ? (sub.at >= draft.at ? sub : draft) : draft || sub || null;
+  return {
+    first_name: recruiter.first_name || '', agency: recruiter.agency || null,
+    hiring_company: latest ? latest.hiring_company : null, confidential: latest ? !!latest.confidential : false,
+  };
+}

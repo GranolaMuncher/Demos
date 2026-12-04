@@ -30,6 +30,8 @@ export async function readJson(request, maxBytes = 16384) {
 }
 
 export function withNoindex(response) {
+  // A WebSocket upgrade (101) cannot be re-wrapped; it is not a page anyway.
+  if (response.webSocket) return response;
   const r = new Response(response.body, response);
   r.headers.set('X-Robots-Tag', 'noindex');
   return r;
