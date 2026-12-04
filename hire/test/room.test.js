@@ -265,6 +265,40 @@ describe('Room durable object', () => {
     expect(moves.length).toBeLessThanOrEqual(4);
   });
 
+  it('stop -> start -> stop inside one interval still relays the final stop', async () => {
+    const a = await recruiter();
+    const ca = await connectDirect('t-stop2');
+    ca.send({ t: 'hello', token: a.token, look });
+    await ca.until(ofType('welcome'));
+    const cs = await connectDirect('t-stop2');
+    cs.send({ t: 'hello', look });
+    await cs.until(ofType('welcome'));
+
+    ca.send({ t: 'move', x: 1, z: 0, ry: 0, moving: true });
+    await cs.until((m) => m.t === 'move' && m.x === 1);
+    await settle(120);
+    ca.send({ t: 'move', x: 2, z: 0, ry: 0, moving: false });
+    ca.send({ t: 'move', x: 3, z: 0, ry: 0, moving: true });
+    ca.send({ t: 'move', x: 4, z: 0, ry: 0, moving: false });
+    const last = await cs.until((m) => m.t === 'move' && m.x === 4);
+    expect(last.moving).toBe(false);
+    const moves = cs.msgs.filter((m) => m.t === 'move');
+    expect(moves[moves.length - 1]).toBe(last);
+  });
+
+  it('flipping moving true/false cannot flood past the throttle', async () => {
+    const a = await recruiter();
+    const ca = await connectDirect('t-flip');
+    ca.send({ t: 'hello', token: a.token, look });
+    await ca.until(ofType('welcome'));
+    const cs = await connectDirect('t-flip');
+    cs.send({ t: 'hello', look });
+    await cs.until(ofType('welcome'));
+    for (let i = 0; i < 60; i++) ca.send({ t: 'move', x: i % 40, z: 0, ry: 0, moving: i % 2 === 0 });
+    await settle(300);
+    expect(cs.msgs.filter((m) => m.t === 'move').length).toBeLessThanOrEqual(12);
+  });
+
   it('name tag: hiring company of the newest draft or submission, Stealth when confidential, else agency', async () => {
     const r1 = await recruiter({ first_name: 'Cara' });
     await draftMeta(r1.email, { hiring_company: 'Old Co', confidential: false, role_title: 'AE' }, 1000);

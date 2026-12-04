@@ -114,15 +114,19 @@ export class Room extends DurableObject {
   }
 
   // At most 12 moves/s. A change of `moving` (e.g. the trailing stop) skips the throttle so avatars
-  // never get stuck walking; that bypass is itself limited to once per interval so it can't be abused.
+  // never get stuck walking. A flip to moving:false is always accepted (a stop can't be lost);
+  // flips to moving:true are limited to one bypass per interval so alternating can't dodge the throttle.
   onMove(ws, msg) {
     const att = read(ws);
     if (!att || !att.shown) return;
     const t = Date.now();
     if (t - att.lastMove < MOVE_INTERVAL_MS) {
       const changed = msg.moving !== att.lastMoving;
-      if (!changed || t - (att.bypassAt || 0) < MOVE_INTERVAL_MS) return;
-      att.bypassAt = t;
+      if (!changed) return;
+      if (msg.moving) {
+        if (t - (att.bypassAt || 0) < MOVE_INTERVAL_MS) return;
+        att.bypassAt = t;
+      }
     }
     att.lastMove = t;
     att.lastMoving = msg.moving;
