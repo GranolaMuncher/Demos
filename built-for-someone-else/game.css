@@ -160,12 +160,12 @@
 
 /* ======================================================= prompt + thoughts (bottom centre) */
 .hud-prompt {
-  left: 0; right: 0; margin: 0 auto; width: max-content; bottom: 84px;
+  left: 0; top: 0; margin: 0; width: max-content; z-index: 3;
   display: none; align-items: center; gap: 10px;
   padding: 10px 14px; font-weight: 600; font-size: 14px; white-space: nowrap;
 }
-.hud-prompt.on { display: flex; animation: ui-rise-in 260ms var(--ui-pop) both; }
-.hud-thoughts { position: absolute; left: 50%; bottom: 172px; transform: translateX(-50%); width: min(560px, 90vw); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.hud-prompt.on { display: flex; animation: ui-fade-in 200ms both; }
+.hud-thoughts { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(560px, 90vw); display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .hud-thought {
   position: relative; pointer-events: none;
   padding: 10px 16px; max-width: 100%;

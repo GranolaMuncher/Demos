@@ -665,7 +665,7 @@ function interact(def) { interactables.push(def); return def; }
 for (const d of desks) if (d.free) {
   interact({
     pos: d.approach, r: 1.5,
-    label: () => (S.seated ? null : S.myDesk && S.myDesk !== d ? null : S.myDesk ? 'Sit back down' : 'Sit at this desk'),
+    label: () => (S.seated ? null : S.myDesk === d ? 'Sit back down' : S.myDesk ? 'Move to this desk' : 'Sit at this desk'),
     act: () => sitAt(d),
   });
 }
@@ -673,7 +673,9 @@ interact({ pos: new THREE.Vector3(fridgePos.x - 0.2, 0, fridgePos.z + 1.2), r: 1
 interact({ pos: new THREE.Vector3(15.5, 0, 13.2), r: 1.8, label: () => (story.canLeave() ? 'Go home' : 'Leave early?'), act: () => story.tryLeave() });
 
 function sitAt(d) {
-  if (!S.myDesk) {
+  if (S.myDesk !== d) {
+    // moving desks: the old one is free again
+    if (S.myDesk) S.myDesk.st.group.traverse((o) => { if (o.isSprite) o.visible = true; });
     S.myDesk = d;
     // it's yours now, not "free": drop its label, floor marker and arrow
     d.st.group.traverse((o) => { if (o.isSprite || (o.isGroup && o.userData.keep)) o.visible = false; });
@@ -1093,8 +1095,9 @@ function tick() {
     if (d < it.r && d < bestD) { bestD = d; best = it; }
   }
   if (best !== nearest) nearest = best;
-  ui.setPrompt(nearest && !ui.isDialogOpen() ? nearest.label() : null);
-  for (const d of desks) if (d.free) d.st.setHighlight(!S.seated && (!S.myDesk || S.myDesk === d) && Math.hypot(d.approach.x - player.position.x, d.approach.z - player.position.z) < 4);
+  // the prompt floats just above your head, so it's hard to miss
+  ui.setPrompt(nearest && !ui.isDialogOpen() ? nearest.label() : null, project(headPos(player, 2.3)()));
+  for (const d of desks) if (d.free) d.st.setHighlight(!S.seated && S.myDesk !== d && Math.hypot(d.approach.x - player.position.x, d.approach.z - player.position.z) < 4);
 
   // ---------- HUD ----------
   if (S.started) {

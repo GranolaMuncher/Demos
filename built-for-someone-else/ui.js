@@ -139,9 +139,15 @@ export function createUI(handlers = {}) {
     battNum.textContent = Math.max(0, Math.round(energy));
     for (const [id] of chipDefs) chips[id].classList.toggle('on', !!flags[id]);
   }
-  function setPrompt(text) {
+  function setPrompt(text, at) {
     prompt.classList.toggle('on', !!text);
-    if (text) promptText.textContent = text;
+    if (!text) return;
+    if (promptText.textContent !== text) promptText.textContent = text;
+    if (at) {
+      const x = Math.max(8, Math.min(window.innerWidth - prompt.offsetWidth - 8, at.x - prompt.offsetWidth / 2));
+      const y = Math.max(8, at.y - prompt.offsetHeight);
+      prompt.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    }
   }
   let lastThought = '';
   function thought(text, ms = 4200) {
