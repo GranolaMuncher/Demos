@@ -49,7 +49,7 @@ describe('day-2', () => {
     const nt = await add({ created_at: t0, tier: 'not_this_time', score: 3, nick_notified_at: 1 });
     const others = [];
     for (let i = 0; i < 6; i++) others.push(await add({ created_at: t0 + 1000 + i, score: 77 + i, first_name: `Zed${i}`, email: `o${i}@x.com`, hiring_company: `Other${i}`, day2_sent_at: 1 }));
-    const priv = await add({ created_at: t0, confidential: 1, hiring_company: 'LeakyName', score: 60, day2_sent_at: 1 });
+    const priv = await add({ created_at: t0, confidential: 1, hiring_company: 'LeakyName', score: 85, day2_sent_at: 1 });
 
     let r = await runScheduled(env, t0 + 23 * H);
     expect(r.day2).toBe(0);
@@ -69,7 +69,7 @@ describe('day-2', () => {
     expect(body).toContain('Stealth company');
     for (const o of others) { expect(body).not.toContain(o.first_name); expect(body).not.toContain(o.email); }
     expect(body).not.toContain('LeakyName');
-    expect(body).not.toMatch(/\b(77|78|79|80|81|82|60|41)\b/);
+    expect(body).not.toMatch(/\b(77|78|79|80|81|82|85|41)\b/);
   });
 });
 

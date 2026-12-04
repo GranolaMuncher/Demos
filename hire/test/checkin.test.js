@@ -169,9 +169,10 @@ describe('session', () => {
   it('tampered, malformed and expired tokens are rejected', async () => {
     const t = await signSession(env, 'a@b.com');
     expect(await verifySession(env, t)).toBe('a@b.com');
-    const flipped = t.slice(0, -1) + (t.endsWith('A') ? 'B' : 'A');
-    expect(await verifySession(env, flipped)).toBeNull();
     const [e, x, s] = t.split('.');
+    // Flip the FIRST signature char: the last base64 char carries unused padding bits, so flipping it can be a no-op.
+    const flipped = `${e}.${x}.${s[0] === 'A' ? 'B' : 'A'}${s.slice(1)}`;
+    expect(await verifySession(env, flipped)).toBeNull();
     expect(await verifySession(env, `${e}.${Number(x) + 1}.${s}`)).toBeNull();
     expect(await verifySession(env, 'garbage')).toBeNull();
     expect(await verifySession(env, t, Date.now() + 31 * 86400000)).toBeNull();
