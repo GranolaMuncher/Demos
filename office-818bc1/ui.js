@@ -36,6 +36,7 @@ export function createUI({ wings, lobby, onTravel }) {
   const countFor = (id) => DEMOS.filter((d) => d.wing === id).length;
   const totalDemos = DEMOS.length;
   const totalWings = wings.length;
+  const demos = (n) => `${n} demo${n === 1 ? '' : 's'}`;
   const wingOf = (demo) => cellById[demo?.wing] || lobby;
 
   // ---------------------------------------------------------------- directory
@@ -61,8 +62,8 @@ export function createUI({ wings, lobby, onTravel }) {
       el('span', { class: 'ui-dir-name', text: c.name }),
       el('span', { class: 'ui-here', text: 'you', 'aria-hidden': 'true' }),
       n == null
-        ? el('span', { class: 'ui-dir-count', title: `${totalDemos} demos in total` }, [el('b', { text: String(totalDemos) }), ' total'])
-        : el('span', { class: 'ui-dir-count', title: `${n} demos` }, [el('b', { text: String(n) }), ' demos']),
+        ? el('span', { class: 'ui-dir-count', title: `${demos(totalDemos)} in total` }, [el('b', { text: String(totalDemos) }), ' total'])
+        : el('span', { class: 'ui-dir-count', title: demos(n) }, [el('b', { text: String(n) }), n === 1 ? ' demo' : ' demos']),
     ]);
     rows[c.id] = btn;
     list.append(el('li', {}, btn));
@@ -83,7 +84,7 @@ export function createUI({ wings, lobby, onTravel }) {
     el('div', { class: 'ui-dir-body' }, [
       list,
       el('footer', { class: 'ui-dir-foot' }, [
-        el('span', { class: 'ui-stat' }, [el('b', { text: String(totalDemos) }), ' demos']),
+        el('span', { class: 'ui-stat' }, [el('b', { text: String(totalDemos) }), totalDemos === 1 ? ' demo' : ' demos']),
         el('span', { class: 'ui-sep', text: '·', 'aria-hidden': 'true' }),
         el('span', { class: 'ui-stat' }, [el('b', { text: String(totalWings) }), ' wings']),
         el('span', { class: 'ui-sep', text: '·', 'aria-hidden': 'true' }),
@@ -119,7 +120,7 @@ export function createUI({ wings, lobby, onTravel }) {
     toastKicker.textContent = cell.id === lobby.id ? 'Back in the' : 'Entering';
     toastName.textContent = cell.name;
     const n = countFor(cell.id);
-    toastMeta.textContent = cell.id === lobby.id ? `${totalDemos} demos` : `${n} demo${n === 1 ? '' : 's'}`;
+    toastMeta.textContent = cell.id === lobby.id ? demos(totalDemos) : demos(n);
     toast.classList.remove('is-in');
     void toast.offsetWidth; // restart the animation
     toast.classList.add('is-in');
@@ -340,7 +341,7 @@ export function createUI({ wings, lobby, onTravel }) {
         el('h2', { class: 'ui-welcome-title', text: 'Welcome to the office' }),
         el('p', { class: 'ui-welcome-body', text: totalDemos === 0
           ? 'New interactive demos are being set up. Have a wander.'
-          : `${totalDemos} interactive demos across ${totalWings} wings. Every room is a demo built for a real company — walk up to any desk and try one.` }),
+          : `${totalDemos} interactive demo${totalDemos === 1 ? '' : 's'} across ${totalWings} wings. Every room is a demo built for a real company — walk up to any desk and try one.` }),
         legend,
         el('p', { class: 'ui-welcome-start' }, [
           el('span', { class: 'ui-blink', text: '▶' }), ' Press any key to start',
