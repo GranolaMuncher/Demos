@@ -92,6 +92,10 @@ Success looks like this:
      - job posting link (optional)
    - They get an avatar with a random outfit and a "reroll" button.
    - A Cloudflare Turnstile check runs here.
+   - **Email code (Nick's decision):** reception emails a 6-digit code to the work email, and the recruiter enters it before the stations unlock. Nothing else is ever sent to an unconfirmed address.
+     - A confirmed email is the recruiter's identity. One recruiter can submit several roles and has one board note.
+     - Coming back on another device means entering a fresh code, which restores edit rights to their note.
+     - Codes expire after 15 minutes. Code requests are rate-limited per email and per IP.
    - The receptionist then hands them a checklist of stations.
 2. **Stations**, in any order. A checklist in the HUD shows progress. Each station is a desk with a themed prop; walking up and pressing E (or tapping) opens a short form styled as a conversation with whoever runs that desk.
    - **Payroll:**
@@ -162,14 +166,20 @@ The score runs 0–100, but **no number is ever shown to recruiters**. It is vis
 
 All emails are sent through Resend from a nick.day sender address, for example `reception@hire.nick.day`. The DNS records Resend needs (SPF/DKIM) get added to the nick.day zone on Cloudflare.
 
-- **To Nick**, on submit. The subject shows the tier, the company and the role. The body has every answer, the score breakdown, the Mailroom message and a link to the private page.
+- **When Nick hears about a submission (Nick's decision):**
+  - **Front-runner and Contender:** an instant email to Nick.
+  - **Long shot and Not this time:** one evening digest, sent only on days that have any.
+  - Every submission appears on the private page either way.
+- **Email code:** sent at reception, see the flow above.
+- **To Nick**, per the rule above. The subject shows the tier, the company and the role. The body has every answer, the score breakdown, the Mailroom message and a link to the private page.
 - **To the recruiter**, on submit. A warm thank-you, their tier with the same friendly line, and the promise that "the leaderboard drops tomorrow".
 - **To the recruiter**, about 24 hours later, sent by an hourly scheduled job.
   - Their current rank: "You're #3 of 11".
   - The top of the leaderboard: rank, hiring company and tier emoji only.
   - A confidential client shows as "Stealth company".
   - No scores, no comp and no names.
-  - Each recruiter gets this email once.
+  - It goes out once per submission.
+  - "Not this time" submissions don't get it (Nick's decision).
 
 ## Multiplayer
 
@@ -205,6 +215,7 @@ All emails are sent through Resend from a nick.day sender address, for example `
 | Email | Resend API |
 
 - **Rate limits:** submissions and notes are limited per IP.
+- **Resend:** Nick already has an account; it needs the `hire.nick.day` sending domain added.
 - **Secrets:** the Resend API key and the Turnstile secret are stored as Worker secrets. Deploying needs a Cloudflare API token. Nick gives it through the secure credential form, never in chat.
 - **Code:** in this repo under `hire/`, with its own README, and deployed with `wrangler`. Reuse the demo office's three.js setup, avatar, props, palette and UI patterns. Copy them into `hire/` rather than importing across folders, so the two can change independently.
 - **Indexing:** the demo office stays `noindex`. hire.nick.day *is* meant to be found from LinkedIn, but there's no need for search indexing. Keep `noindex`.
