@@ -1,0 +1,47 @@
+{
+  "name": "hire-nick-day",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-08-22",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "hire", "database_id": "<filled at deploy>", "migrations_dir": "migrations" }
+  ],
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "triggers": { "crons": ["0 * * * *"] },
+  "vars": {
+    "TURNSTILE_SITEKEY": "1x00000000000000000000AA",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "NICK_EMAIL": "me@nick.day",
+    "DIGEST_TZ": "America/Los_Angeles",
+    "EMAIL_MODE": "log"
+  },
+  // Wrangler envs do not inherit bindings: repeat them here.
+  "env": {
+    "test": {
+      "assets": {
+        "directory": "./public",
+        "binding": "ASSETS",
+        "run_worker_first": ["/api/*", "/admin", "/admin/*"]
+      },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "hire", "database_id": "<filled at deploy>", "migrations_dir": "migrations" }
+      ],
+      "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+      "vars": {
+        "TURNSTILE_SITEKEY": "1x00000000000000000000AA",
+        "ACCESS_TEAM_DOMAIN": "",
+        "ACCESS_AUD": "",
+        "NICK_EMAIL": "me@nick.day",
+        "DIGEST_TZ": "America/Los_Angeles",
+        "EMAIL_MODE": "log",
+        "DEV": "1"
+      }
+    }
+  }
+}

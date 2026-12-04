@@ -1,13 +1,15 @@
+import path from 'node:path';
 import { defineConfig } from 'vitest/config';
+import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-pool-workers';
 
-// Task 1: node-only. Task 2 adds a workers project (defineWorkersProject) for the
-// remaining test files and lists it alongside this one in `projects`.
 export const NODE_TESTS = [
   'test/score.test.js',
   'test/criteria.test.js',
   'test/protocol.test.js',
   'test/touch.test.js',
 ];
+
+const migrations = await readD1Migrations(path.resolve('migrations'));
 
 export default defineConfig({
   test: {
@@ -17,6 +19,20 @@ export default defineConfig({
           name: 'node',
           environment: 'node',
           include: NODE_TESTS,
+        },
+      },
+      {
+        plugins: [
+          cloudflareTest({
+            wrangler: { configPath: './wrangler.jsonc', environment: 'test' },
+            miniflare: { bindings: { TEST_MIGRATIONS: migrations } },
+          }),
+        ],
+        test: {
+          name: 'workers',
+          include: ['test/**/*.test.js'],
+          exclude: NODE_TESTS,
+          setupFiles: ['./test/setup.js'],
         },
       },
     ],
