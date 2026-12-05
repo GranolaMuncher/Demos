@@ -53,4 +53,5 @@ export const DEMOS = [
   d("retell-ai-2c746c", "revops", "Deal desk", "A deal desk that answers in minutes, not days"),
   d("ashby-8baf98", "ops", "Customer success operating model", "Retention, book sizes and playbooks for a CS team that's scaling"),
   d("b-stock-991946", "revops", "Marketplace RevOps hub", "Forecast GMV, pay for the right behavior, automate the rest"),
+  d("factory-8ff989", "sales", "Seller onboarding", "From day one to first closed deal, on one page"),
 ];

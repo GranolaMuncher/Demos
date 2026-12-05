@@ -84,6 +84,7 @@ h1:focus,h2:focus{outline:none}
 .facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:12px 0 0}
 .facts dt{color:var(--mute);font-size:14px}
 .facts dd{margin:0;font-weight:600}
+@media(max-width:520px){.facts{grid-template-columns:minmax(0,1fr);gap:2px}.facts dd{margin-bottom:8px}}
 .call-choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .call-choice[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
 .call-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
