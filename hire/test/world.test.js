@@ -78,3 +78,86 @@ describe('layout', () => {
     }
   });
 });
+
+// ---------------------------------------------------------------- the furnished office
+import './office-stub.js';
+import * as THREE from 'three';
+import { buildOffice, officeBlocked, doorways, BOUNDS } from '../public/world/office.js';
+import { findPath, placeBox, makeBlocked } from '../public/world/touch.js';
+import { STATION_POSES, stationPose, STAFF_POSES, SPOT_LOOK } from '../public/world/layout.js';
+import { INTERACT_DIST } from '../public/world/main.js';
+
+describe('furnished office: colliders and pathing', () => {
+  const { colliders } = buildOffice(new THREE.Scene());
+  const blocked = officeBlocked(colliders);
+  const ends = (path) => path[path.length - 1];
+
+  it('turned boxes block inside and not outside', () => {
+    const b = placeBox(0, 0, 1, 0.25, Math.PI / 4, 5, 5);
+    const hit = makeBlocked([b], 0);
+    expect(hit(5, 5)).toBe(true);
+    expect(hit(5 + 0.6, 5 - 0.6)).toBe(true);   // along the box's long axis
+    expect(hit(5 + 0.6, 5 + 0.6)).toBe(false);  // across it, past its half depth
+    expect(b.minX).toBeLessThan(5 - 0.8);
+  });
+
+  it('desks face a mix of directions, all of them toward the camera side', () => {
+    const facings = new Set(Object.values(STATION_POSES).map((p) => p.ry.toFixed(2)));
+    expect(facings.size).toBeGreaterThanOrEqual(4);
+    for (const p of Object.values(STATION_POSES)) {
+      // the camera sits to the south-east: the host's face (looking along the desk front) must point that way
+      expect(Math.sin(p.ry) + Math.cos(p.ry)).toBeGreaterThan(0);
+    }
+  });
+
+  it('every host stands behind their desk and faces the spot', () => {
+    for (const id of Object.keys(STATION_POSES)) {
+      const { host, spot } = stationPose(id);
+      const dx = spot.x - host.x, dz = spot.z - host.z;
+      expect(Math.hypot(dx, dz)).toBeCloseTo(2.45, 2);
+      expect(Math.atan2(dx, dz)).toBeCloseTo(STAFF_POSES[id].ry, 3);
+      expect(SPOT_LOOK[id].x - SPOTS[id].x).toBeCloseTo(host.x - spot.x, 5);
+    }
+  });
+
+  it('keeps every interaction spot, the spawn and every doorway free', () => {
+    expect(blocked(SPAWN.x, SPAWN.z)).toBe(false);
+    for (const [id, s] of Object.entries(SPOTS)) expect(blocked(s.x, s.z), id).toBe(false);
+    for (const d of doorways()) {
+      // the doorway itself and a step either side of it
+      for (const k of [-1, 0, 1]) {
+        const x = d.x + (d.axis === 'x' ? k : 0), z = d.z + (d.axis === 'z' ? k : 0);
+        expect(blocked(x, z), `door ${d.between.join('-')} @${k}`).toBe(false);
+      }
+    }
+  });
+
+  it('keeps the e2e approach points free (two steps south of a station spot, beside the mailroom)', () => {
+    for (const r of ROOMS.filter((x) => x.kind === 'station')) expect(blocked(SPOTS[r.id].x, SPOTS[r.id].z + 2), r.id).toBe(false);
+    expect(blocked(SPOTS.mailroom.x - 2.2, SPOTS.mailroom.z)).toBe(false);
+  });
+
+  it('tap-to-walk reaches every spot from the spawn point and from every room', () => {
+    const starts = { spawn: SPAWN, ...SPOTS };
+    for (const [from, a] of Object.entries(starts)) {
+      for (const [to, b] of Object.entries(SPOTS)) {
+        if (from === to) continue;
+        const path = findPath(a, b, blocked, BOUNDS);
+        expect(path, `${from} -> ${to}`).not.toBeNull();
+        const e = ends(path);
+        expect(Math.hypot(e.x - b.x, e.z - b.z), `${from} -> ${to}`).toBeLessThan(INTERACT_DIST);
+      }
+    }
+  });
+
+  it('puts a decent amount of furniture in every station room', () => {
+    for (const r of ROOMS.filter((x) => x.kind === 'station')) {
+      const c = cellCenter(r);
+      const inside = colliders.filter((b) => {
+        const x = (b.minX + b.maxX) / 2, z = (b.minZ + b.maxZ) / 2;
+        return Math.abs(x - c.x) < CELL / 2 - 0.4 && Math.abs(z - c.z) < CELL / 2 - 0.4;
+      });
+      expect(inside.length, r.id).toBeGreaterThanOrEqual(14);
+    }
+  });
+});

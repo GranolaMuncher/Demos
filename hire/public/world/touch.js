@@ -147,3 +147,52 @@ export function findPath(from, to, blocked, { minX, maxX, minZ, maxZ, step = 0.5
   }
   return out;
 }
+
+// ---------- colliders ----------
+// A collider is an axis-aligned box {minX, maxX, minZ, maxZ}, or a turned box
+// {cx, cz, hw, hd, ry, minX, maxX, minZ, maxZ} (half sizes along its own axes; the min/max fields
+// are its world bounds, kept for a quick reject).
+
+const QUARTER = Math.PI / 2;
+const isSquare = (ry) => Math.abs(ry / QUARTER - Math.round(ry / QUARTER)) < 1e-6;
+
+// A box of half sizes (hw, hd) centred on local (x, z), in a frame turned by ry and moved to (ox, oz).
+export function placeBox(x, z, hw, hd, ry = 0, ox = 0, oz = 0) {
+  const c = Math.cos(ry), s = Math.sin(ry);
+  // three.js rotation.y: local (x, z) -> (x cos + z sin, -x sin + z cos)
+  const cx = ox + x * c + z * s, cz = oz - x * s + z * c;
+  if (isSquare(ry)) {
+    const swap = Math.abs(Math.round(ry / QUARTER)) % 2 === 1;
+    const a = swap ? hd : hw, b = swap ? hw : hd;
+    return { minX: cx - a, maxX: cx + a, minZ: cz - b, maxZ: cz + b };
+  }
+  const ex = Math.abs(hw * c) + Math.abs(hd * s), ez = Math.abs(hw * s) + Math.abs(hd * c);
+  return { cx, cz, hw, hd, ry, minX: cx - ex, maxX: cx + ex, minZ: cz - ez, maxZ: cz + ez };
+}
+
+// Move a collider from a group's local frame (turned by ry, then moved to ox, oz) into world space.
+export function placeCollider(b, ox = 0, oz = 0, ry = 0) {
+  if (b.hw != null) return placeTurned(b, ox, oz, ry);
+  return placeBox((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2, (b.maxX - b.minX) / 2, (b.maxZ - b.minZ) / 2, ry, ox, oz);
+}
+function placeTurned(b, ox, oz, ry) {
+  const c = Math.cos(ry), s = Math.sin(ry);
+  const cx = ox + b.cx * c + b.cz * s, cz = oz - b.cx * s + b.cz * c;
+  return placeBox(0, 0, b.hw, b.hd, b.ry + ry, cx, cz);
+}
+
+// blocked(x, z): is a body of radius r at (x, z) touching any collider?
+export function makeBlocked(colliders, r) {
+  return (x, z) => {
+    for (const b of colliders) {
+      if (x <= b.minX - r || x >= b.maxX + r || z <= b.minZ - r || z >= b.maxZ + r) continue;
+      if (b.hw == null) return true;
+      const c = Math.cos(b.ry), s = Math.sin(b.ry);
+      const dx = x - b.cx, dz = z - b.cz;
+      // world -> local is the inverse turn
+      const lx = dx * c - dz * s, lz = dx * s + dz * c;
+      if (Math.abs(lx) < b.hw + r && Math.abs(lz) < b.hd + r) return true;
+    }
+    return false;
+  };
+}

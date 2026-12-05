@@ -9,11 +9,14 @@
 //   makeHeadset() -> THREE.Group                         sits on an avatar's head
 //
 // Everything is built from shared Box/Cylinder geometries + cached materials,
-// then the static parts of each station/room are "baked" (merged per material)
-// so the whole office stays at a few hundred draw calls.
+// then the static parts of each station/room are "baked": plain coloured parts merge into one
+// vertex-coloured mesh per (roughness, metalness), the rest merge per material, so a room costs a
+// handful of draw calls however many props it holds. Colliders: a prop's footprint becomes a box,
+// turned with the prop when it stands at an angle (touch.js placeBox).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { PALETTE as P } from './layout.js';
+import { PALETTE as P, STATION_POSES } from './layout.js';
+import { placeBox } from './touch.js';
 
 const PI = Math.PI, HALF_PI = Math.PI / 2;
 const FONT = '"Silkscreen", "Courier New", monospace';
@@ -113,6 +116,13 @@ function G(p, x = 0, y = 0, z = 0, ry = 0) {
   return g;
 }
 
+const _vmats = new Map();
+function vertexMat(rough, metal) {
+  const key = `${rough}|${metal}`;
+  let m = _vmats.get(key);
+  if (!m) { m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, flatShading: true }); _vmats.set(key, m); }
+  return m;
+}
 // Merge every static mesh under root into one mesh per (material, shadow) pair.
 const _m4 = new THREE.Matrix4();
 function bake(root) {
@@ -123,11 +133,21 @@ function bake(root) {
   root.traverse((o) => {
     if (!o.isMesh || o.userData.keep || Array.isArray(o.material)) return;
     for (let a = o.parent; a && a !== root; a = a.parent) if (a.userData.keep) return;
-    const key = o.material.uuid + (o.castShadow ? 'c' : 'n');
+    // Plain coloured materials share one vertex-coloured material per (roughness, metalness), so a
+    // whole room is a handful of draw calls however many colours it uses.
+    const m = o.material;
+    const plain = m.isMeshStandardMaterial && !m.map && !m.transparent && m.emissiveIntensity * (m.emissive.r + m.emissive.g + m.emissive.b) === 0;
+    const vmat = plain ? vertexMat(m.roughness, m.metalness) : null;
+    const key = (vmat || m).uuid + (o.castShadow ? 'c' : 'n');
     let b = buckets.get(key);
-    if (!b) { b = { mat: o.material, cast: o.castShadow, geos: [] }; buckets.set(key, b); }
-    const g = o.geometry.index ? o.geometry.clone() : o.geometry.clone();
+    if (!b) { b = { mat: vmat || m, cast: o.castShadow, geos: [] }; buckets.set(key, b); }
+    const g = o.geometry.clone();
     g.applyMatrix4(_m4.multiplyMatrices(inv, o.matrixWorld));
+    if (vmat) {
+      const n = g.attributes.position.count, c = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { c[i * 3] = m.color.r; c[i * 3 + 1] = m.color.g; c[i * 3 + 2] = m.color.b; }
+      g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    }
     b.geos.push(g);
     victims.push(o);
   });
@@ -443,6 +463,17 @@ function bigPlant(p, r, { kind = 'bush', s = 1, pot = P.terracotta } = {}) {
       B(p, i % 3 ? P.leafDark : 0x7fae64, 0.1 * s, hh, 0.05 * s, Math.cos(a) * 0.12 * s, top, Math.sin(a) * 0.12 * s, { ry: a, rz: (r() - 0.5) * 0.35, rx: (r() - 0.5) * 0.3 });
       B(p, 0xd8d27a, 0.11 * s, 0.04, 0.055 * s, Math.cos(a) * 0.12 * s, top + hh - 0.03, Math.sin(a) * 0.12 * s, { ry: a, cast: false });
     }
+  } else if (kind === 'palm') { // a leaning trunk and long fronds
+    for (let i = 0; i < 6; i++) B(p, i % 2 ? 0x9a7a52 : 0x7d5f3d, (0.14 - i * 0.008) * s, 0.24 * s, (0.14 - i * 0.008) * s, i * 0.03 * s, top + i * 0.22 * s, 0, { rz: -0.08 });
+    const crown = top + 1.32 * s, cx = 0.17 * s;
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * PI * 2 + r() * 0.3;
+      const f = G(p, cx + Math.cos(a) * 0.12 * s, crown, Math.sin(a) * 0.12 * s, -a);
+      f.rotation.z = -0.35 - r() * 0.25;
+      B(f, i % 2 ? P.leaf : P.leafDark, 0.75 * s, 0.05, 0.2 * s, 0.38 * s, 0, 0);
+      B(f, 0x7fae64, 0.4 * s, 0.05, 0.3 * s, 0.25 * s, 0.01, 0, { cast: false });
+    }
+    B(p, 0x6b4a2a, 0.14 * s, 0.12 * s, 0.14 * s, cx, crown - 0.08 * s, 0);
   } else { // tree (fiddle leaf)
     B(p, P.woodDark, 0.08 * s, 1.1 * s, 0.08 * s, 0, top, 0);
     for (let i = 0; i < 16; i++) {
@@ -767,6 +798,20 @@ function sconce(p, y = 1.9) {
   return [0.2, 0.25, false];
 }
 
+// Blinking LEDs: two shared materials whose colour flips a few times a second. One check per frame.
+const _blink = [new THREE.MeshBasicMaterial({ color: 0x7dff9a, toneMapped: false }), new THREE.MeshBasicMaterial({ color: 0xffc44d, toneMapped: false })];
+let _blinkStep = -1;
+function blinkTick() {
+  const s = Math.floor(performance.now() / 420);
+  if (s === _blinkStep) return;
+  _blinkStep = s;
+  _blink[0].color.setHex(s % 3 ? 0x7dff9a : 0x24502f);
+  _blink[1].color.setHex((s >> 1) % 2 ? 0xffc44d : 0x4d3d1c);
+}
+function animateBlinks(root) {
+  root.traverse((o) => { if (o.isMesh && _blink.includes(o.material)) o.onBeforeRender = blinkTick; });
+}
+
 // ------------------------------------------------------------------ wing set pieces
 function drawWhiteboardCharts(accent) {
   return (g, W, H) => {
@@ -841,7 +886,7 @@ function serverRack(p, r, accent) {
   const W = 0.8, H = 2.1, D = 0.8;
   B(p, 0x26222c, W, H, D, 0, 0, 0);
   B(p, 0x1a1720, W + 0.04, 0.06, D + 0.04, 0, H, 0);
-  const leds = [glow(0x7dff9a), glow(0xffc44d), glow(mix(accent, 0xffffff, 0.3)), glow(0x7dff9a)];
+  const leds = [_blink[0], _blink[1], glow(mix(accent, 0xffffff, 0.3)), glow(0x7dff9a)]; // two of them blink
   for (let i = 0; i < 8; i++) {
     const y = 0.14 + i * 0.235;
     B(p, i % 3 === 0 ? 0x3d3846 : 0x332f3b, W - 0.12, 0.19, 0.03, 0, y, D / 2);
@@ -994,12 +1039,8 @@ function roomCtx(size) {
   const group = new THREE.Group();
   const colliders = [];
   const IN = size / 2 - 0.15; // inner wall face
-  const aabb = (x, z, w, d, ry) => {
-    const q = Math.round(ry / HALF_PI);
-    const swap = Math.abs(q) % 2 === 1;
-    const hw = (swap ? d : w) / 2, hd = (swap ? w : d) / 2;
-    return { minX: x - hw, maxX: x + hw, minZ: z - hd, maxZ: z + hd };
-  };
+  // turned props get a turned collider (touch.js placeBox), square ones an axis-aligned box
+  const aabb = (x, z, w, d, ry) => placeBox(0, 0, w / 2, d / 2, ry, x, z);
   // freestanding, at (x,z)
   const at = (x, z, ry, fn, ...args) => {
     const g = G(group, x, 0, z, ry);
@@ -1032,7 +1073,7 @@ function roomCtx(size) {
     else { g.position.set(IN, 0, pos); g.rotation.y = -HALF_PI; }
     return g;
   };
-  const finish = () => { bake(group); group.userData.roomColliders = colliders; return { group, colliders }; };
+  const finish = () => { bake(group); animateBlinks(group); group.userData.roomColliders = colliders; return { group, colliders }; };
   return { group, colliders, at, wall, mount, finish, IN };
 }
 
@@ -1427,6 +1468,527 @@ export function makeHeadset() {
   return g;
 }
 
+// ------------------------------------------------------------------ themed fill (rooms)
+// Same conventions as the room-scale props above: built around the local origin, front faces +z,
+// sits on y=0, returns its footprint [w, d] (or [w, d, false] for no collider).
+
+function officeChair(p, color, x = 0, z = 0, ry = 0) { // the sitter faces +z
+  const g = G(p, x, 0, z, ry);
+  B(g, P.ink, 0.5, 0.04, 0.08, 0, 0.02, 0);
+  B(g, P.ink, 0.08, 0.04, 0.5, 0, 0.02, 0);
+  B(g, P.metal, 0.05, 0.36, 0.05, 0, 0.05, 0);
+  B(g, color, 0.48, 0.1, 0.46, 0, 0.4, 0);
+  B(g, color, 0.46, 0.52, 0.08, 0, 0.5, -0.22);
+  for (const s of [1, -1]) B(g, shade(color, -0.25), 0.05, 0.05, 0.3, s * 0.26, 0.62, -0.02);
+  return g;
+}
+function monitor(p, x, y, z, ry = 0, w = 0.56, screen = 0x7fa6d6) { // screen faces -z
+  const g = G(p, x, y, z, ry);
+  B(g, P.ink, 0.2, 0.02, 0.14, 0, 0, 0);
+  B(g, P.ink, 0.04, 0.18, 0.04, 0, 0.02, 0.02);
+  B(g, P.ink, w, 0.34, 0.04, 0, 0.16, 0);
+  B(g, glow(screen), w - 0.06, 0.28, 0.01, 0, 0.19, -0.022, { cast: false });
+}
+// A worker's desk with chair and monitor. The chair is on the -z side, so turn it by PI to show the
+// screen to the camera.
+function workstation(p, r, accent, { kind = 'plain', chair = accent, wood = P.woodLight } = {}) {
+  const T = 0.74, dz = 0.35;
+  B(p, wood, 1.4, 0.06, 0.7, 0, T - 0.06, dz);
+  for (const sx of [1, -1]) B(p, shade(wood, -0.25), 0.06, T - 0.06, 0.62, sx * 0.64, 0, dz);
+  B(p, shade(wood, -0.15), 1.22, 0.32, 0.03, 0, 0.34, dz + 0.32);
+  officeChair(p, chair, 0.05, -0.45, (r() - 0.5) * 0.5);
+  B(p, P.ink, 0.4, 0.02, 0.13, 0, T, dz - 0.12, { cast: false });
+  if (kind === 'dev') {
+    monitor(p, -0.3, T, dz + 0.18, 0.22, 0.5, 0x6fd3a8);
+    monitor(p, 0.3, T, dz + 0.18, -0.22, 0.5, 0x7fa6d6);
+    mug(p, pick(r, [P.terracotta, P.cream, accent]), 0.56, T, dz - 0.1);
+    if (r() < 0.5) duck(p, -0.56, T, dz - 0.05, 0.6);
+  } else if (kind === 'ledger') {
+    monitor(p, 0.15, T, dz + 0.2, -0.1, 0.5, 0x9fd49a);
+    calculator(p, -0.4, T, dz - 0.05, 0.25);
+    bookStack(p, r, 0.5, T, dz - 0.02);
+  } else {
+    monitor(p, 0, T, dz + 0.2);
+    paperStack(p, r, -0.45, T, dz);
+    deskPlant(p, r, 0.52, T, dz + 0.12);
+  }
+  return [1.5, 1.7];
+}
+
+function easelChart(p, r, accent, { title = 'PAY BANDS' } = {}) {
+  const tex = canvasTex(64, 48, (g, W, H) => {
+    g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, W, H);
+    pixText(g, title, W / 2, 2, 8, '#2b2530', 'center');
+    g.fillStyle = '#2b2530'; g.fillRect(6, H - 6, W - 10, 1); g.fillRect(6, 13, 1, H - 18);
+    const bars = [6, 10, 9, 15, 19, 25];
+    bars.forEach((h, i) => { g.fillStyle = i === 5 ? '#c9714f' : css(accent); g.fillRect(10 + i * 8, H - 6 - h, 5, h); });
+    g.fillStyle = '#c9714f';
+    for (let i = 0; i < 40; i++) g.fillRect(10 + i, Math.round(H - 12 - i * 0.6), 2, 1);
+    g.fillRect(48, 13, 4, 4); // arrow head
+  }, { text: true });
+  const tilt = -0.12;
+  B(p, P.woodDark, 0.06, 1.75, 0.06, -0.42, 0, 0.12, { rz: 0.08, rx: tilt });
+  B(p, P.woodDark, 0.06, 1.75, 0.06, 0.42, 0, 0.12, { rz: -0.08, rx: tilt });
+  B(p, P.woodDark, 0.06, 1.7, 0.06, 0, 0, -0.32, { rx: 0.22 });
+  B(p, P.woodDark, 1.0, 0.05, 0.12, 0, 0.62, 0.12);
+  const board = G(p, 0, 0.67, 0.1);
+  board.rotation.x = tilt;
+  B(board, P.woodLight, 1.0, 0.8, 0.04, 0, 0, 0);
+  B(board, texMat(tex), 0.92, 0.72, 0.01, 0, 0.04, 0.025, { cast: false });
+  return [1.0, 0.7];
+}
+
+function cashPallet(p, r) {
+  const wood = 0xc9a66b;
+  for (const x of [-0.45, 0, 0.45]) B(p, shade(wood, -0.2), 0.12, 0.1, 0.9, x, 0, 0);
+  for (let i = 0; i < 5; i++) B(p, wood, 1.1, 0.04, 0.14, 0, 0.1, -0.36 + i * 0.18);
+  const cash = 0x8cbf72, band = 0xf3e6cc;
+  for (let layer = 0; layer < 3; layer++) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    if (layer === 2 && (i + j) % 2) continue;
+    const x = -0.34 + i * 0.34, z = -0.27 + j * 0.27, y = 0.14 + layer * 0.17;
+    B(p, cash, 0.32, 0.16, 0.25, x, y, z);
+    B(p, band, 0.07, 0.165, 0.255, x, y, z, { cast: false });
+  }
+  goldBar(p, -0.2, 0.65, 0.1, 0.3);
+  goldBar(p, 0.15, 0.65, -0.15, -0.2);
+  B(p, 0xd23b3b, 0.04, 0.5, 0.92, 0.17, 0.14, 0, { cast: false }); // strap
+  return [1.1, 0.9];
+}
+
+function coin(p, x, y, z, n = 3) {
+  const gold = mat(0xe2b54a, { metal: 0.6, rough: 0.3 });
+  for (let i = 0; i < n; i++) C(p, gold, 0.12, 0.12, 0.04, x + (i % 2) * 0.01, y + i * 0.045, z, 10);
+}
+function bigPiggy(p, r) {
+  const g = G(p, 0, 0, 0);
+  g.scale.setScalar(3.2);
+  piggyBank(g, 0, 0, 0, 0);
+  coin(p, 0.9, 0, 0.35, 5);
+  coin(p, 1.05, 0, 0.05, 3);
+  coin(p, -0.95, 0, 0.3, 4);
+  C(p, mat(0xe2b54a, { metal: 0.6, rough: 0.3 }), 0.13, 0.13, 0.03, 0.75, 0.0, 0.55, 10, { rx: 0.3 });
+  return [1.4, 0.9];
+}
+
+function meetingTable(p, r, { w = 2.4, d = 1.1, wood = P.woodDark, chair = 0x3a3440, items = true } = {}) {
+  const T = 0.74;
+  B(p, wood, w, 0.07, d, 0, T - 0.07, 0);
+  B(p, shade(wood, -0.2), w - 0.3, 0.05, d - 0.3, 0, T - 0.12, 0);
+  for (const sx of [1, -1]) B(p, shade(wood, -0.25), 0.12, T - 0.12, d * 0.5, sx * (w / 2 - 0.4), 0, 0);
+  const n = Math.max(1, Math.floor(w / 0.8));
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + w / n * (i + 0.5);
+    officeChair(p, chair, x, -d / 2 - 0.35, (r() - 0.5) * 0.3);
+    officeChair(p, chair, x, d / 2 + 0.35, PI + (r() - 0.5) * 0.3);
+    if (items) {
+      if (r() < 0.6) paperStack(p, r, x, T, -d / 2 + 0.2);
+      if (r() < 0.5) mug(p, pick(r, [P.cream, P.terracotta, P.sage]), x + 0.25, T, d / 2 - 0.2);
+    }
+  }
+  return [w + 0.1, d + 1.3];
+}
+
+function armchair(p, r, color) { // faces +z
+  const dark = shade(color, -0.2);
+  for (const sx of [1, -1]) for (const sz of [1, -1]) B(p, P.woodDark, 0.07, 0.1, 0.07, sx * 0.33, 0, sz * 0.3);
+  B(p, dark, 0.86, 0.22, 0.8, 0, 0.1, 0);
+  B(p, color, 0.6, 0.14, 0.62, 0, 0.32, 0.06);
+  B(p, color, 0.86, 0.62, 0.2, 0, 0.32, -0.3);
+  for (const sx of [1, -1]) B(p, color, 0.14, 0.3, 0.8, sx * 0.36, 0.32, 0);
+  return [0.86, 0.8];
+}
+
+function rollingWhiteboard(p, r, accent, draw) {
+  const W = 1.9, Hh = 1.0, y0 = 0.75;
+  for (const sx of [1, -1]) {
+    B(p, P.metal, 0.05, y0 + Hh + 0.1, 0.05, sx * (W / 2 + 0.06), 0.08, 0, { metal: 0.4, rough: 0.5 });
+    B(p, P.ink, 0.08, 0.05, 0.55, sx * (W / 2 + 0.06), 0.03, 0);
+    for (const sz of [1, -1]) C(p, P.ink, 0.04, 0.04, 0.06, sx * (W / 2 + 0.06), 0, sz * 0.24, 6);
+  }
+  const tex = canvasTex(192, 90, draw, { text: true });
+  framed(p, tex, { w: W, h: Hh, y0, frame: 0xc9ccd2, border: 0.05, depth: 0.04 });
+  B(p, 0xc9ccd2, W * 0.7, 0.03, 0.1, 0, y0 - 0.07, 0.06);
+  return [W + 0.2, 0.6];
+}
+
+function stickyWall(p, r, { w = 1.8, h = 1.0, y0 = 0.9, title = 'BACKLOG' } = {}) {
+  const tex = canvasTex(72, 40, (g, W, H) => {
+    g.fillStyle = '#e9e6de'; g.fillRect(0, 0, W, H);
+    ['TODO', 'DOING', 'DONE'].forEach((t, i) => { pixText(g, t, 4 + i * 24, 1, 6, '#2b2530', 'left', 400); g.fillStyle = 'rgba(43,37,48,0.4)'; if (i) g.fillRect(i * 24, 0, 1, H); });
+    pixText(g, title, W - 2, H - 7, 6, '#9a9a9a', 'right', 400);
+  }, { text: true });
+  framed(p, tex, { w, h, y0, frame: P.ink, border: 0.04, depth: 0.03 });
+  const notes = [0xfde68a, 0xfca5a5, 0xa7f3d0, 0xbfdbfe, 0xfbcfe8];
+  for (let col = 0; col < 3; col++) for (let k = 0; k < 4; k++) {
+    if (r() < 0.25 + col * 0.1) continue;
+    const x = -w / 2 + (col + 0.5) * (w / 3) + (r() - 0.5) * 0.12;
+    const y = y0 + h - 0.3 - k * 0.2;
+    B(p, pick(r, notes), 0.17, 0.15, 0.012, x, y, 0.045, { rz: (r() - 0.5) * 0.2, cast: false });
+  }
+  return [w, 0.1, false];
+}
+
+function cableTray(p, r, { w = 3.4, y = 2.35 } = {}) { // mounted high on a wall, cables drop down
+  B(p, P.metal, w, 0.05, 0.3, 0, y, 0.2, { metal: 0.4, rough: 0.5 });
+  for (const s of [1, -1]) B(p, P.metal, w, 0.1, 0.03, 0, y, 0.2 + s * 0.14, { metal: 0.4, rough: 0.5 });
+  const cols = [0x5b8def, 0xe2b54a, 0xd23b3b, 0x7dff9a];
+  cols.forEach((c, i) => B(p, c, w - 0.1, 0.04, 0.04, 0, y + 0.05, 0.12 + i * 0.05, { cast: false }));
+  for (let i = 0; i < 4; i++) B(p, cols[i], 0.04, 0.7, 0.04, w / 2 - 0.3 - i * 0.85, y - 0.65, 0.3, { cast: false });
+  return [w, 0.3, false];
+}
+
+function departuresBoard(p, r, accent) {
+  const W = 2.6, Hh = 1.0, y0 = 1.25;
+  const rows = [['LDN', '09:40', 'BOARDING'], ['NYC', '10:15', 'ON TIME'], ['SFO', '11:05', 'ON TIME'], ['SYD', '12:30', 'DELAYED'],
+    ['TYO', '13:10', 'ON TIME'], ['LIS', '14:45', 'GATE 7'], ['BER', '15:20', 'ON TIME'], ['SIN', '16:00', 'BOARDING']];
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 48;
+  const g = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.NearestFilter;
+  let shown = -1;
+  const paint = (k) => {
+    g.fillStyle = '#16141c'; g.fillRect(0, 0, 128, 48);
+    g.fillStyle = css(accent); g.fillRect(0, 0, 128, 9);
+    pixText(g, 'DEPARTURES', 64, 1, 7, '#16141c', 'center');
+    for (let i = 0; i < 4; i++) {
+      const [city, time, status] = rows[(k + i) % rows.length];
+      const y = 12 + i * 9;
+      g.fillStyle = '#26222e'; g.fillRect(2, y - 1, 124, 8);
+      pixText(g, city, 4, y, 7, '#ffe2a6', 'left', 400);
+      pixText(g, time, 34, y, 7, '#fff3dc', 'left', 400);
+      pixText(g, status, 124, y, 7, status === 'DELAYED' ? '#ff8a7a' : status === 'BOARDING' ? '#7dff9a' : '#bfdbfe', 'right', 400);
+    }
+    tex.needsUpdate = true;
+  };
+  paint(0);
+  whenFont(() => paint(Math.max(0, shown)));
+  for (const sx of [1, -1]) {
+    B(p, P.ink, 0.08, y0 + Hh + 0.1, 0.08, sx * (W / 2 - 0.2), 0, -0.04);
+    B(p, P.ink, 0.12, 0.05, 0.5, sx * (W / 2 - 0.2), 0, -0.04);
+  }
+  B(p, P.ink, W + 0.1, Hh + 0.1, 0.1, 0, y0 - 0.05, -0.04);
+  const face = B(p, new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, color: 0xdddddd }), W, Hh, 0.02, 0, y0, 0.02, { cast: false, keep: true });
+  // the rows flip every few seconds (a canvas repaint, only when it changes)
+  face.onBeforeRender = () => {
+    const k = Math.floor(performance.now() / 3500) % rows.length;
+    if (k !== shown) { shown = k; paint(k); }
+  };
+  return [W, 0.5];
+}
+
+function gateSeats(p, r, color, n = 3) { // a row of joined airport seats, facing +z
+  const w = n * 0.62;
+  B(p, P.metal, w, 0.06, 0.08, 0, 0.3, -0.05, { metal: 0.4, rough: 0.5 });
+  for (const s of [1, -1]) B(p, P.ink, 0.06, 0.3, 0.5, s * (w / 2 - 0.15), 0, -0.05);
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + 0.31 + i * 0.62;
+    B(p, color, 0.54, 0.08, 0.48, x, 0.38, 0.02);
+    B(p, color, 0.54, 0.5, 0.08, x, 0.44, -0.24, { rx: -0.1 });
+    B(p, P.ink, 0.06, 0.18, 0.4, x + 0.31, 0.46, 0, { cast: false });
+  }
+  if (r() < 0.8) { B(p, 0x3a3440, 0.36, 0.26, 0.16, -w / 2 + 0.31, 0.46, 0.05); B(p, P.ink, 0.04, 0.12, 0.04, -w / 2 + 0.31, 0.72, 0.05); }
+  return [w, 0.7];
+}
+
+function modelPlane(p, r, accent) {
+  B(p, P.woodDark, 0.6, 0.08, 0.6, 0, 0, 0);
+  B(p, P.cream, 0.44, 0.85, 0.44, 0, 0.08, 0);
+  B(p, P.woodDark, 0.5, 0.05, 0.5, 0, 0.93, 0);
+  B(p, P.metal, 0.04, 0.3, 0.04, 0, 0.98, 0);
+  const pl = G(p, 0, 1.3, 0, 0.6);
+  pl.rotation.z = 0.12;
+  B(pl, 0xf3f0ea, 0.2, 0.2, 1.3, 0, -0.1, 0);
+  B(pl, 0xf3f0ea, 0.14, 0.14, 0.12, 0, -0.07, 0.69);
+  B(pl, accent, 1.5, 0.04, 0.32, 0, -0.06, 0.05);
+  B(pl, accent, 0.5, 0.04, 0.16, 0, 0.0, -0.58);
+  B(pl, accent, 0.04, 0.3, 0.2, 0, 0.0, -0.58);
+  for (const s of [1, -1]) C(pl, P.metal, 0.06, 0.06, 0.18, s * 0.4, -0.16, 0.1, 6, { rx: HALF_PI });
+  for (let i = 0; i < 4; i++) B(pl, glow(0x9ec3e6), 0.01, 0.04, 0.05, 0.101, -0.03, 0.4 - i * 0.16, { cast: false });
+  return [0.6, 0.6];
+}
+
+function deckChair(p, r, color) { // a lounger, back at -z
+  for (const s of [1, -1]) {
+    B(p, P.woodLight, 0.05, 0.05, 1.5, s * 0.3, 0.25, 0.1);
+    B(p, P.woodLight, 0.05, 0.25, 0.05, s * 0.3, 0, 0.75);
+    B(p, P.woodLight, 0.05, 0.25, 0.05, s * 0.3, 0, -0.3);
+  }
+  B(p, color, 0.58, 0.05, 1.0, 0, 0.3, 0.3);
+  const back = G(p, 0, 0.3, -0.25);
+  back.rotation.x = 0.9;
+  B(back, color, 0.58, 0.05, 0.75, 0, 0, -0.35);
+  for (let i = 0; i < 3; i++) B(p, 0xffffff, 0.58, 0.052, 0.08, 0, 0.3, i * 0.3, { cast: false });
+  // laptop resting on it
+  B(p, 0xc9ccd2, 0.34, 0.03, 0.24, 0, 0.36, 0.35);
+  B(p, 0xc9ccd2, 0.34, 0.22, 0.02, 0, 0.38, 0.24, { rx: -0.3 });
+  B(p, glow(0x7fa6d6), 0.3, 0.18, 0.005, 0, 0.4, 0.252, { rx: -0.3, cast: false });
+  return [0.7, 1.6];
+}
+
+function foosball(p, r, accent) {
+  const W = 1.35, D = 0.76, H = 0.86;
+  for (const sx of [1, -1]) for (const sz of [1, -1]) B(p, P.ink, 0.08, H - 0.2, 0.08, sx * (W / 2 - 0.1), 0, sz * (D / 2 - 0.1));
+  B(p, P.woodDark, W, 0.22, D, 0, H - 0.22, 0);
+  B(p, 0x3f8a4a, W - 0.1, 0.02, D - 0.1, 0, H - 0.04, 0, { cast: false });
+  B(p, 0xffffff, 0.02, 0.022, D - 0.1, 0, H - 0.04, 0, { cast: false });
+  for (let i = 0; i < 4; i++) {
+    const x = -W / 2 + 0.2 + i * 0.32;
+    B(p, P.metal, 0.03, 0.03, D + 0.46, x, H - 0.02, 0, { metal: 0.5, rough: 0.4 });
+    const team = i % 2 ? 0xd23b3b : accent;
+    B(p, P.ink, 0.07, 0.06, 0.06, x, H - 0.03, (i % 2 ? 1 : -1) * (D / 2 + 0.22));
+    for (let k = 0; k < (i === 0 || i === 3 ? 1 : 3); k++) B(p, team, 0.06, 0.14, 0.06, x, H - 0.1, (k - (i === 0 || i === 3 ? 0 : 1)) * 0.2);
+  }
+  C(p, 0xffffff, 0.025, 0.025, 0.05, 0.05, H - 0.02, 0.1, 8, { cast: false });
+  return [W, D + 0.5];
+}
+
+function arcade(p, r, accent, title = 'HIRE-O') {
+  const body = 0x2b2530;
+  B(p, body, 0.78, 1.8, 0.7, 0, 0, -0.05);
+  for (const s of [1, -1]) B(p, accent, 0.03, 1.8, 0.72, s * 0.4, 0, -0.05, { cast: false });
+  const tex = canvasTex(32, 24, (g, W, H) => {
+    g.fillStyle = '#0d0b14'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#7dff9a'; for (let i = 0; i < 6; i++) g.fillRect(3 + i * 5, 4, 3, 2);
+    g.fillStyle = '#ffe2a6'; g.fillRect(14, 17, 4, 3);
+    g.fillStyle = '#fca5a5'; g.fillRect(8, 10, 2, 2); g.fillRect(22, 12, 2, 2);
+  });
+  B(p, P.ink, 0.62, 0.5, 0.06, 0, 1.0, 0.27, { rx: -0.2 });
+  B(p, texMat(tex, true), 0.54, 0.42, 0.02, 0, 1.04, 0.31, { rx: -0.2, cast: false });
+  const mq = canvasTex(48, 12, (g, W, H) => { g.fillStyle = css(accent); g.fillRect(0, 0, W, H); pixText(g, title, W / 2, 2, 8, '#2b2530', 'center'); }, { text: true });
+  B(p, texMat(mq, true), 0.7, 0.2, 0.02, 0, 1.58, 0.31, { cast: false });
+  B(p, shade(body, 0.15), 0.72, 0.1, 0.32, 0, 0.82, 0.38);
+  B(p, P.ink, 0.04, 0.12, 0.04, -0.15, 0.92, 0.38);
+  C(p, 0xd23b3b, 0.04, 0.04, 0.04, -0.15, 1.03, 0.38, 8);
+  for (let i = 0; i < 3; i++) C(p, [0xf2c14e, 0x5b8def, 0x7dff9a][i], 0.035, 0.035, 0.03, 0.05 + i * 0.1, 0.92, 0.4, 8);
+  return [0.8, 0.8];
+}
+
+function photoWall(p, r, { w = 2.4, h = 0.9, y0 = 0.35, title = 'THE TEAM' } = {}) {
+  const tex = canvasTex(96, 36, (g, W, H) => {
+    g.fillStyle = '#c08a52'; g.fillRect(0, 0, W, H);
+    pixText(g, title, W / 2, 1, 7, '#2b2530', 'center');
+    const rr = rng(77);
+    const skins = ['#f3cfb3', '#e8b48f', '#c98e66', '#9c6644', '#6b4430'];
+    const hair = ['#2a1d17', '#7a4b2a', '#c98b4a', '#8a8a8a'];
+    const bg = ['#9fc5e0', '#f4b39a', '#b9d6a0', '#fde68a'];
+    for (let i = 0; i < 7; i++) {
+      const x = 3 + i * 13, y = 10 + (i % 2) * 3;
+      g.fillStyle = '#faf6ee'; g.fillRect(x, y, 11, 14);
+      g.fillStyle = bg[i % 4]; g.fillRect(x + 1, y + 1, 9, 9);
+      g.fillStyle = skins[Math.floor(rr() * 5)]; g.fillRect(x + 3, y + 3, 5, 6);
+      g.fillStyle = hair[Math.floor(rr() * 4)]; g.fillRect(x + 3, y + 2, 5, 2);
+      g.fillStyle = '#2b2530'; g.fillRect(x + 4, y + 5, 1, 1); g.fillRect(x + 6, y + 5, 1, 1);
+    }
+  }, { text: true });
+  framed(p, tex, { w, h, y0, frame: P.woodDark, border: 0.06, depth: 0.04 });
+  return [w, 0.1, false];
+}
+
+function stringLights(p, r, { w = 5, y = 1.38, n = 14 } = {}) { // along a wall top
+  B(p, P.ink, w, 0.02, 0.02, 0, y, 0.08, { cast: false });
+  const cols = [0xffe2a6, 0xf28fa0, 0x9ec3e6, 0xa7f3d0, 0xfde68a];
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + (i + 0.5) * (w / n);
+    const sag = Math.sin(((i + 0.5) / n) * PI * 3) * 0.06;
+    B(p, glow(cols[i % cols.length]), 0.07, 0.09, 0.07, x, y - 0.1 - Math.abs(sag), 0.08, { cast: false });
+  }
+  return [w, 0.1, false];
+}
+
+function snackShelf(p, r, { w = 1.5, h = 1.3, d = 0.45 } = {}) {
+  const wood = P.woodLight;
+  B(p, wood, 0.06, h, d, -w / 2 + 0.03, 0, 0);
+  B(p, wood, 0.06, h, d, w / 2 - 0.03, 0, 0);
+  B(p, wood, w, 0.06, d, 0, h - 0.06, 0);
+  B(p, shade(wood, -0.15), w - 0.1, h - 0.1, 0.03, 0, 0.05, -d / 2 + 0.015);
+  const cols = [0xd23b3b, 0xf2c14e, 0x5b8def, 0x7fae64, 0xf28fa0, 0xe2803f, 0x9a6bd1];
+  for (let k = 0; k < 3; k++) {
+    const y = 0.05 + k * ((h - 0.1) / 3);
+    B(p, wood, w - 0.1, 0.04, d - 0.04, 0, y, 0);
+    let x = -w / 2 + 0.14;
+    while (x < w / 2 - 0.16) {
+      if (r() < 0.3) { // a jar of sweets
+        C(p, mat(0xe8f1f2, { opacity: 0.6, rough: 0.2 }), 0.08, 0.08, 0.22, x + 0.04, y + 0.04, 0, 8, { cast: false });
+        C(p, pick(r, cols), 0.07, 0.07, 0.13, x + 0.04, y + 0.05, 0, 8);
+        x += 0.2;
+      } else {
+        const bw = 0.12 + r() * 0.08, bh = 0.18 + r() * 0.12;
+        B(p, pick(r, cols), bw, bh, 0.16, x + bw / 2, y + 0.04, 0.02);
+        x += bw + 0.03;
+      }
+    }
+  }
+  return [w, d];
+}
+
+function highTable(p, r, { w = 1.8, d = 0.6, stools = 0xe0a45a } = {}) { // a bar-height table with stools both sides
+  const T = 1.0;
+  B(p, P.woodLight, w, 0.06, d, 0, T - 0.06, 0);
+  for (const s of [1, -1]) B(p, P.ink, 0.08, T - 0.06, 0.08, s * (w / 2 - 0.2), 0, 0);
+  B(p, P.ink, w - 0.3, 0.05, 0.05, 0, 0.25, 0);
+  for (let i = 0; i < 2; i++) for (const sz of [1, -1]) {
+    const x = (i - 0.5) * (w / 2);
+    C(p, P.metal, 0.03, 0.03, 0.66, x, 0, sz * (d / 2 + 0.3), 6);
+    C(p, P.ink, 0.16, 0.18, 0.03, x, 0, sz * (d / 2 + 0.3), 8);
+    C(p, stools, 0.18, 0.16, 0.07, x, 0.66, sz * (d / 2 + 0.3), 8);
+  }
+  mug(p, P.cream, -0.3, T, 0.05);
+  pastryPlate(p, 0.35, T, -0.05);
+  return [w, d + 0.9];
+}
+
+function mailCart(p, r) {
+  const blue = 0x6a86b0;
+  for (const sx of [1, -1]) for (const sz of [1, -1]) {
+    B(p, P.metal, 0.04, 0.7, 0.04, sx * 0.3, 0.08, sz * 0.45, { metal: 0.4, rough: 0.5 });
+    C(p, P.ink, 0.06, 0.06, 0.08, sx * 0.3, 0, sz * 0.45, 6, { rx: HALF_PI });
+  }
+  B(p, blue, 0.62, 0.42, 0.95, 0, 0.36, 0);
+  B(p, shade(blue, -0.25), 0.55, 0.02, 0.88, 0, 0.77, 0, { cast: false });
+  const paper = [0xfaf4e6, 0xfde68a, 0xbfdbfe, 0xfbcfe8];
+  for (let i = 0; i < 7; i++) B(p, pick(r, paper), 0.36, 0.22, 0.02, (r() - 0.5) * 0.2, 0.64, -0.36 + i * 0.12, { rx: (r() - 0.5) * 0.4, cast: false });
+  B(p, 0xd9b48a, 0.3, 0.2, 0.24, 0.05, 0.78, 0.25, { ry: 0.3 });
+  B(p, P.metal, 0.6, 0.04, 0.04, 0, 1.0, -0.5, { metal: 0.4, rough: 0.5 });
+  return [0.7, 1.1];
+}
+
+function parcelStack(p, r) {
+  const card = [0xd9b48a, 0xc9a66b, 0xe3c193];
+  const boxes = [[0.6, 0.45, 0.5, -0.15, 0, 0], [0.5, 0.35, 0.4, 0.3, 0, 0.12], [0.42, 0.3, 0.36, -0.12, 0.45, 0.02], [0.3, 0.22, 0.26, 0.28, 0.35, 0.1]];
+  for (const [w, h, d, x, y, z] of boxes) {
+    const ry = (r() - 0.5) * 0.4;
+    B(p, pick(r, card), w, h, d, x, y, z, { ry });
+    B(p, 0xa07a4a, w + 0.005, 0.05, d * 0.3, x, y + h - 0.045, z, { ry, cast: false });
+    if (r() < 0.6) B(p, 0xfaf4e6, w * 0.3, 0.005, d * 0.25, x + w * 0.15, y + h, z + d * 0.2, { ry, cast: false });
+  }
+  B(p, 0xd23b3b, 0.18, 0.005, 0.1, -0.12, 0.75, 0.0, { cast: false });
+  return [1.0, 0.75];
+}
+
+function sortingBins(p, r) {
+  const blue = 0x6a86b0;
+  B(p, P.woodDark, 1.2, 0.5, 0.5, 0, 0, 0);
+  for (let i = 0; i < 3; i++) {
+    const x = -0.38 + i * 0.38;
+    B(p, [blue, P.sage, 0xe0a45a][i], 0.34, 0.18, 0.42, x, 0.5, 0);
+    B(p, shade([blue, P.sage, 0xe0a45a][i], -0.3), 0.28, 0.02, 0.36, x, 0.66, 0, { cast: false });
+    for (let k = 0; k < 3; k++) B(p, pick(r, [0xfaf4e6, 0xfde68a, 0xbfdbfe]), 0.26, 0.14, 0.02, x, 0.6, -0.12 + k * 0.1, { rx: -0.2, cast: false });
+  }
+  B(p, P.ink, 0.12, 0.05, 0.12, 0.55, 0.5, 0.18); // stamp
+  B(p, 0xd23b3b, 0.05, 0.08, 0.05, 0.55, 0.55, 0.18);
+  return [1.2, 0.5];
+}
+
+function orgChart(p, r, accent, { w = 1.5, h = 1.0, y0 = 1.25 } = {}) {
+  const tex = canvasTex(60, 40, (g, W, H) => {
+    g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, W, H);
+    pixText(g, 'ORG', W / 2, 1, 7, css(accent), 'center');
+    const box = (x, y, c) => { g.fillStyle = '#2b2530'; g.fillRect(x - 1, y - 1, 12, 7); g.fillStyle = c; g.fillRect(x, y, 10, 5); };
+    g.fillStyle = '#2b2530';
+    g.fillRect(29, 16, 1, 4); g.fillRect(9, 20, 42, 1); for (const x of [9, 29, 50]) g.fillRect(x, 20, 1, 4);
+    g.fillRect(9, 29, 1, 3); g.fillRect(50, 29, 1, 3);
+    box(24, 10, css(accent));
+    for (const x of [4, 24, 45]) box(x, 24, '#bfdbfe');
+    box(4, 32, '#fde68a'); box(45, 32, '#fde68a');
+  });
+  framed(p, tex, { w, h, y0, frame: P.woodDark, border: 0.06 });
+  return [w, 0.1, false];
+}
+
+function barCart(p, r) {
+  const brass = mat(0xc8913a, { metal: 0.6, rough: 0.35 });
+  for (const sx of [1, -1]) for (const sz of [1, -1]) B(p, brass, 0.04, 0.8, 0.04, sx * 0.36, 0.05, sz * 0.2);
+  for (const sx of [1, -1]) C(p, P.ink, 0.07, 0.07, 0.04, sx * 0.36, 0.0, 0.22, 8, { rx: HALF_PI });
+  B(p, P.woodDark, 0.8, 0.04, 0.46, 0, 0.3, 0);
+  B(p, P.woodDark, 0.8, 0.04, 0.46, 0, 0.8, 0);
+  const bottles = [0x6b3a1e, 0x3f6b4a, 0xb8893f, 0xe8f1f2];
+  for (let i = 0; i < 4; i++) {
+    const x = -0.27 + i * 0.16;
+    C(p, mat(bottles[i], { opacity: 0.85, rough: 0.2 }), 0.05, 0.05, 0.24, x, 0.84, -0.06, 8);
+    C(p, bottles[i], 0.02, 0.02, 0.08, x, 1.08, -0.06, 6);
+  }
+  for (let i = 0; i < 3; i++) C(p, mat(0xe8f1f2, { opacity: 0.6, rough: 0.2 }), 0.04, 0.035, 0.08, -0.2 + i * 0.13, 0.84, 0.12, 8, { cast: false });
+  bookStack(p, r, 0, 0.34, 0);
+  return [0.8, 0.5];
+}
+
+function archiveShelf(p, r, { w = 1.8, h = 1.8, d = 0.5, label = 'TAX' } = {}) { // metal shelving with labelled boxes
+  for (const sx of [1, -1]) for (const sz of [1, -1]) B(p, P.metal, 0.05, h, 0.05, sx * (w / 2 - 0.03), 0, sz * (d / 2 - 0.03), { metal: 0.4, rough: 0.5 });
+  const card = [0xd9b48a, 0xc9a66b, 0xe3c193];
+  for (let k = 0; k < 4; k++) {
+    const y = 0.08 + k * ((h - 0.1) / 4);
+    B(p, P.metal, w, 0.04, d, 0, y, 0, { metal: 0.4, rough: 0.5 });
+    if (k === 3 && r() < 0.5) continue;
+    let x = -w / 2 + 0.08;
+    while (x < w / 2 - 0.4) {
+      const bw = 0.34 + r() * 0.06;
+      B(p, pick(r, card), bw, 0.28, d - 0.08, x + bw / 2, y + 0.04, 0);
+      B(p, 0xfaf4e6, 0.14, 0.08, 0.01, x + bw / 2, y + 0.14, d / 2 - 0.035, { cast: false });
+      x += bw + 0.04;
+    }
+  }
+  return [w, d];
+}
+
+function dashboardScreen(p, r, accent) { // a big status screen on a stand
+  const W = 1.9, Hh = 1.1, y0 = 0.9;
+  B(p, P.ink, 0.9, 0.05, 0.5, 0, 0, 0);
+  B(p, P.ink, 0.1, y0, 0.1, 0, 0.05, 0);
+  B(p, P.ink, W + 0.08, Hh + 0.08, 0.08, 0, y0 - 0.04, 0);
+  const tex = canvasTex(96, 56, (g, Wt, Ht) => {
+    g.fillStyle = '#121019'; g.fillRect(0, 0, Wt, Ht);
+    pixText(g, 'UPTIME 99.9%', 4, 2, 7, '#7dff9a', 'left', 400);
+    g.fillStyle = css(accent);
+    let y = 34;
+    for (let x = 4; x < 60; x++) { y = Math.max(16, Math.min(40, y + (Math.sin(x * 0.7) * 2 | 0))); g.fillRect(x, y, 1, 2); }
+    [10, 16, 12, 20, 18].forEach((h, i) => { g.fillStyle = i === 4 ? '#ffc44d' : '#5b8def'; g.fillRect(66 + i * 6, 44 - h, 4, h); });
+    g.fillStyle = '#2b2530'; g.fillRect(4, 46, 88, 7);
+    pixText(g, 'p95 120ms', 6, 46, 6, '#bfdbfe', 'left', 400);
+  }, { text: true });
+  B(p, texMat(tex, true, 0xcccccc), W, Hh, 0.02, 0, y0, 0.045, { cast: false });
+  return [W, 0.5];
+}
+
+function checkinKiosk(p, r, accent) {
+  B(p, 0xe9e4da, 0.6, 1.1, 0.5, 0, 0, 0);
+  B(p, accent, 0.62, 0.12, 0.52, 0, 1.1, 0);
+  B(p, P.ink, 0.5, 0.4, 0.06, 0, 1.25, 0.05, { rx: -0.35 });
+  B(p, glow(0x9ec3e6), 0.42, 0.32, 0.01, 0, 1.29, 0.09, { rx: -0.35, cast: false });
+  B(p, P.ink, 0.3, 0.03, 0.04, 0, 0.7, 0.26, { cast: false }); // boarding pass slot
+  B(p, 0xfaf4e6, 0.18, 0.12, 0.01, 0, 0.62, 0.27, { cast: false });
+  return [0.6, 0.5];
+}
+
+function luggageTrolley(p, r) {
+  B(p, P.metal, 0.6, 0.05, 1.0, 0, 0.12, 0, { metal: 0.4, rough: 0.5 });
+  for (const sz of [1, -1]) for (const sx of [1, -1]) C(p, P.ink, 0.07, 0.07, 0.06, sx * 0.25, 0, sz * 0.4, 6, { rx: HALF_PI });
+  B(p, P.metal, 0.6, 0.9, 0.04, 0, 0.12, -0.5, { metal: 0.4, rough: 0.5 });
+  B(p, P.ink, 0.6, 0.05, 0.05, 0, 1.02, -0.5);
+  suitcase(G(p, 0, 0.12, 0.05, 0), r, { color: 0x4f8f8a, w: 0.5, h: 0.55, d: 0.3 });
+  B(p, 0x9a6bd1, 0.45, 0.22, 0.5, 0, 0.72, 0.15);
+  B(p, 0xf2c14e, 0.3, 0.16, 0.25, 0.05, 0.94, 0.1, { ry: 0.3 });
+  return [0.7, 1.1];
+}
+
+function recordPlayer(p, x, y, z) {
+  B(p, P.woodDark, 0.5, 0.1, 0.4, x, y, z);
+  C(p, P.ink, 0.16, 0.16, 0.02, x - 0.05, y + 0.1, z, 12);
+  C(p, 0xd23b3b, 0.05, 0.05, 0.022, x - 0.05, y + 0.1, z, 8, { cast: false });
+  B(p, P.metal, 0.03, 0.03, 0.2, x + 0.17, y + 0.12, z, { ry: 0.4 });
+  for (let i = 0; i < 4; i++) B(p, [0xf2c14e, 0x5b8def, 0xf28fa0, P.cream][i], 0.03, 0.3, 0.3, x + 0.32 + i * 0.035, y, z, { rz: -0.15 });
+}
+
+function timeClock(p) { // punch clock + card rack, wall mounted
+  B(p, 0xe6e1d6, 0.4, 0.5, 0.2, 0, 1.2, 0.1);
+  C(p, 0xfaf4e6, 0.12, 0.12, 0.03, 0, 1.53, 0.2, 12, { rx: HALF_PI, cast: false });
+  B(p, P.ink, 0.02, 0.09, 0.01, 0, 1.4, 0.215, { cast: false });
+  B(p, P.woodDark, 0.5, 0.6, 0.06, 0.55, 1.1, 0.03);
+  for (let i = 0; i < 8; i++) B(p, 0xfaf4e6, 0.1, 0.16, 0.01, 0.38 + (i % 4) * 0.115, 1.17 + Math.floor(i / 4) * 0.26, 0.07, { cast: false });
+  return [1.0, 0.2, false];
+}
+
 // ------------------------------------------------------------------ rooms
 // Room-local coordinates, centred on the cell. Keep the middle of each room clear:
 // the host's desk sits there (placed by main.js) and the doorways are at the edge midpoints.
@@ -1437,21 +1999,39 @@ export function decorateStation(room) {
   const A = room.color;
   const rugBorder = mix(A, P.ink, 0.35), rugField = mix(P.cream, A, 0.18), rugMotif = mix(A, 0xffffff, 0.15);
   const curtain = mix(A, P.terracotta, 0.3);
-  at(0, -0.7, 0, rug, r, { w: 7.4, d: 5.2, border: rugBorder, field: rugField, motif: rugMotif, style: 'frame' });
+  // the host's rug follows the desk (layout.js STATION_POSES), a little toward the visitor
+  const pose = STATION_POSES[room.id] || { x: 0, z: -1.4, ry: 0 };
+  const deskRug = (w = 5.4, d = 4.2) => at(pose.x + Math.sin(pose.ry) * 0.4, pose.z + Math.cos(pose.ry) * 0.4, pose.ry, rug, r,
+    { w, d, border: rugBorder, field: rugField, motif: rugMotif, style: 'frame' });
 
   switch (room.id) {
-    case 'payroll': { // NW cell: tall north + west walls
+    case 'payroll': { // NW cell: tall north + west walls; doors south and east. Desk faces east.
+      deskRug();
       at(-7.55, -7.6, 0, safe, r);
       piggyBank(G(ctx.group, -6.3, 0, -8.2), 0, 0, 0, 0.4);
+      at(-7.7, -5.6, HALF_PI, cashPallet, r);
       for (let i = 0; i < 3; i++) wall('N', -4.6 + i * 0.58, filingCabinet, r, { h: 1.25, w: 0.56, d: 0.6, drawers: 3, color: i % 2 ? 0x9fb48f : 0xb3c2a3, open: i === 1 });
+      at(-0.8, -6.4, 0.35, easelChart, r, A, { title: 'PAY BANDS' });
       mount('N', 3.6, wallArt, r, { w: 0.9, h: 0.65, y0: 1.45, accent: A });
       const cab = wall('N', 5.6, lowCabinet, r, { w: 2.2, h: 0.62, d: 0.45, wood: P.woodDark, doors: 3 });
       printer(cab, 0.67);
       at(7.9, -7.9, 0, bigPlant, r, { kind: 'snake', s: 1.0 });
+      // the clerks' pod: two pairs of desks back to back
+      for (const x of [3.0, 4.6]) {
+        at(x, -2.85, PI, workstation, r, A, { kind: 'ledger', chair: 0x2f8f86 });
+        at(x, -4.95, 0, workstation, r, A, { kind: 'ledger', chair: 0x2f8f86 });
+      }
+      wall('E', -3.2, bookshelf, r, { w: 1.6, h: 1.9, accent: A, wood: P.woodDark });
       mount('W', -3.6, windowUnit, r, { w: 1.7, h: 1.4, curtain });
       wall('W', 4.4, bookshelf, r, { w: 2.0, h: 1.9, accent: A });
       mount('N', -2.4, sconce, 1.95);
       mount('W', 6.8, sconce, 1.95);
+      at(-4.4, 3.8, 0.5, bigPiggy, r);
+      at(4.0, 4.6, 0, rug, r, { w: 4.0, d: 3.4, border: rugBorder, field: P.cream, motif: rugMotif, style: 'stripes', fringe: false });
+      at(4.0, 4.6, 0, meetingTable, r, { w: 2.4, d: 1.1, wood: P.woodDark, chair: 0x2f8f86 });
+      at(0.4, 6.0, 0, archiveShelf, r, { w: 1.8 });
+      mount('E', 3.0, timeClock);
+      at(-1.6, 7.8, 0, bigPlant, r, { kind: 'bush', s: 0.8, pot: P.cream });
       wall('S', -5.2, lounge, r, { w: 2.4, color: mix(A, P.sage, 0.5), pillow: P.terracotta });
       at(-8.1, 8.1, 0, floorLamp, {});
       wall('E', -5.6, waterCooler);
@@ -1460,17 +2040,28 @@ export function decorateStation(room) {
       at(8.1, 8.1, 0, smallPlant, r);
       break;
     }
-    case 'architecture': { // north-middle: tall north wall
+    case 'architecture': { // north-middle: tall north wall; doors south, west, east. Desk angled south-west.
+      deskRug(5.0, 4.0);
       mount('N', -4.6, whiteboardWall, r, A, { w: 3.4, h: 1.6, y0: 1.05, draw: drawSystemMap(A) });
       wall('N', -4.6, lowCabinet, r, { w: 2.4, h: 0.6, d: 0.42, wood: P.woodLight, doors: 3 });
-      at(4.6, -6.6, 0, draftingTable, r, A);
-      wall('N', 7.05, serverRack, r, A);
-      wall('N', 7.9, serverRack, r, A);
+      // the server corner: a row on the wall, a row facing it, cables overhead
+      for (const x of [4.6, 5.45, 6.3, 7.15, 8.0]) wall('N', x, serverRack, r, A);
+      mount('N', 6.3, cableTray, r, { w: 4.4, y: 2.35 });
+      for (const x of [5.0, 5.85, 6.7]) at(x, -5.2, 0, serverRack, r, A);
+      at(1.4, -6.9, -0.25, rollingWhiteboard, r, A, drawSystemMap(mix(A, P.terracotta, 0.5)));
       mount('N', -1.9, sconce, 1.95);
-      mount('N', 1.9, sconce, 1.95);
       at(-7.9, -7.9, 0, bigPlant, r, { kind: 'tree', s: 1.0 });
       wall('W', -5.4, bookshelf, r, { w: 1.8, h: 1.3, accent: A, wood: P.woodLight });
-      wall('W', 5.2, couch, r, { w: 2.4, color: mix(A, P.cream, 0.3), pillow: 0xd9a441 });
+      mount('W', -2.6, stickyWall, r, { w: 1.6, h: 1.0, y0: 0.95 });
+      at(-5.0, 4.6, 0, draftingTable, r, A);
+      wall('W', 5.6, couch, r, { w: 2.2, color: mix(A, P.cream, 0.3), pillow: 0xd9a441 });
+      // the dev pod: four desks, dual monitors
+      for (const x of [3.3, 4.9]) {
+        at(x, 4.6, PI, workstation, r, A, { kind: 'dev', chair: 0x3d4a6b });
+        at(x, 2.5, 0, workstation, r, A, { kind: 'dev', chair: 0x3d4a6b });
+      }
+      at(-0.6, 6.6, -0.2, dashboardScreen, r, A);
+      at(1.4, 7.6, 0, bigPlant, r, { kind: 'snake', s: 0.85, pot: P.cream });
       at(-8.1, 8.1, 0, floorLamp, {});
       wall('E', -5.2, filingCabinet, r, { h: 0.8, w: 0.55, d: 0.55, drawers: 2, color: 0xa9b8cf });
       wall('E', 5.2, planterBox, r, { w: 1.4 });
@@ -1479,61 +2070,102 @@ export function decorateStation(room) {
       at(8.1, 8.1, 0, smallPlant, r);
       break;
     }
-    case 'corner': { // NE cell: tall north wall, low east wall
+    case 'corner': { // NE cell: tall north wall, low east wall; doors west and south. The big diagonal desk.
+      at(3.5, -2.9, 0, roundRug, { R: 2.8, rings: [mix(A, P.ink, 0.3), rugField, mix(A, 0xffffff, 0.2), rugField] });
       mount('N', -4.6, windowUnit, r, { w: 2.4, h: 1.5, curtain });
       mount('N', 4.6, windowUnit, r, { w: 2.4, h: 1.5, curtain });
       mount('N', 0, trophyWall, r, A, { w: 2.6 });
       const cab = wall('N', 0, lowCabinet, r, { w: 2.6, h: 0.8, d: 0.48, wood: P.woodDark, doors: 3 });
       smallPlant(G(cab, -0.95, 0.85, 0), r, P.cream);
+      at(2.0, -7.9, 0, barCart, r);
       at(-7.9, -7.9, 0, bigPlant, r, { kind: 'tree', s: 1.1 });
       at(7.9, -7.9, 0, bigPlant, r, { kind: 'bush', s: 1.0 });
-      wall('W', -5.4, bookshelf, r, { w: 2.0, h: 1.3, accent: A, wood: P.woodDark });
+      at(6.6, -6.4, 0, floorGlobe);
+      // the boardroom table
+      at(-3.8, -4.0, 0, meetingTable, r, { w: 3.0, d: 1.2, wood: P.woodDark, chair: 0x7a4f3a });
+      mount('W', -4.2, orgChart, r, A, { w: 1.4, h: 1.0, y0: 1.25 });
+      wall('W', -6.6, bookshelf, r, { w: 1.6, h: 1.9, accent: A, wood: P.woodDark });
+      wall('W', 2.9, bookshelf, r, { w: 2.0, h: 1.9, accent: A, wood: P.woodDark });
       wall('W', 5.0, sideTable, r, { top: 'lamp' });
       at(4.4, 4.6, 0, puttingGreen, r);
-      wall('E', -4.4, lounge, r, { w: 2.4, color: 0x7a4f3a, pillow: 0xd9a441 });
-      wall('S', -5.0, couch, r, { w: 1.2, color: 0x7a4f3a, pillow: A });
-      wall('S', -6.5, sideTable, r, { top: 'books' });
+      wall('E', -4.6, lounge, r, { w: 2.4, color: 0x7a4f3a, pillow: 0xd9a441 });
+      // leather armchairs round a coffee table, by the couch
+      at(-5.0, 6.4, 0, rug, r, { w: 4.0, d: 3.2, border: mix(A, P.ink, 0.4), field: P.cream, motif: A, style: 'stripes', fringe: false });
+      at(-6.0, 5.4, 0, armchair, r, 0x7a4f3a);
+      at(-4.0, 5.4, 0, armchair, r, 0x7a4f3a);
+      at(-5.0, 6.9, 0, coffeeTable, r, { w: 1.0, d: 0.5 });
+      wall('S', -5.0, couch, r, { w: 1.8, color: 0x7a4f3a, pillow: A });
+      wall('S', -7.4, sideTable, r, { top: 'books' });
       at(-8.1, 8.1, 0, floorLamp, {});
       at(8.1, 8.1, 0, smallPlant, r);
       wall('E', 6.4, planterBox, r, { w: 1.2 });
+      wall('S', 6.2, lowCabinet, r, { w: 1.8, h: 0.7, d: 0.45, wood: P.woodDark, doors: 2 });
+      at(-2.6, 4.8, 0, floorLamp, { light: false });
+      at(0.6, -0.4, 0, bigPlant, r, { kind: 'tree', s: 0.9 });
       break;
     }
-    case 'travel': { // SW cell: tall west wall, low south wall
+    case 'travel': { // SW cell: tall west wall, low south wall; doors north and east. Check-in counter faces the lobby.
+      deskRug(5.0, 3.8);
       mount('W', -4.4, pinboard, r, A, { w: 3.6, h: 1.9, y0: 0.95 });
       mount('N', -4.8, wallClocks, r, A);
       at(-6.2, -6.4, 0, floorGlobe);
+      // the gate: departures board and two rows of seats
+      at(4.4, -6.5, 0, departuresBoard, r, A);
+      at(4.4, -3.55, PI, gateSeats, r, mix(A, P.ink, 0.25));
+      at(4.4, -2.85, 0, gateSeats, r, mix(A, P.ink, 0.25));
       const cab = wall('W', 4.6, lowCabinet, r, { w: 2.2, h: 0.62, d: 0.45, wood: P.woodLight, doors: 3 });
       miniGlobe(cab, 0.6, 0.67, 0, 1.3);
       bookStack(cab, r, -0.6, 0.67, 0);
       mount('W', 1.9, sconce, 1.95);
       mount('W', 7.4, sconce, 1.95);
-      at(7.9, -7.9, 0, bigPlant, r, { kind: 'bush', s: 0.95 });
+      at(7.8, -7.8, 0, bigPlant, r, { kind: 'palm', s: 1.0 });
+      at(-4.8, 4.2, 0, modelPlane, r, A);
+      at(2.4, -6.3, 0, checkinKiosk, r, A);
+      at(-1.6, 6.0, 0.4, luggageTrolley, r);
+      at(0.6, 7.6, 0, rug, r, { w: 3.6, d: 2.0, border: mix(A, P.ink, 0.3), field: 0xf3e6cc, motif: 0x6aaee6, style: 'checker', fringe: false });
       at(-7.2, 7.6, 0.25, suitcase, r, { color: 0xc9714f });
       at(-6.5, 7.9, -0.2, suitcase, r, { color: 0x6a86b0, w: 0.48, h: 0.62 });
       at(-5.6, 7.7, 0.1, hardCase, r, { w: 0.8, h: 0.36, d: 0.5, color: 0x9a6bd1 });
+      // a sunny corner: loungers, a laptop, a palm
+      at(3.0, 4.8, -0.35, deckChair, r, mix(A, 0xffffff, 0.3));
+      at(4.8, 4.9, 0.3, deckChair, r, 0x6aaee6);
+      at(6.6, 4.4, 0, bigPlant, r, { kind: 'palm', s: 0.9 });
       wall('S', 4.4, bench, r, { w: 1.8, cushion: A });
       wall('S', 6.6, planterBox, r, { w: 1.2 });
-      wall('N', 4.4, filingCabinet, r, { h: 0.8, w: 0.55, d: 0.55, drawers: 2, color: 0xd6b48e });
       at(-8.1, 2.8, 0, floorLamp, {});
       at(8.1, 8.1, 0, smallPlant, r);
       break;
     }
-    case 'culture': { // SE cell: low east + south walls
+    case 'culture': { // SE cell: low east + south walls; doors west and north
+      deskRug(5.0, 4.0);
       wall('N', 5.0, coffeeBar, r, { w: 3.4 });
-      mount('N', -4.2, wallArt, r, { w: 0.8, h: 0.5, y0: 0.75, accent: A });
-      mount('N', -5.4, wallArt, r, { w: 0.5, h: 0.5, y0: 0.75, accent: P.sage });
+      at(5.0, -5.6, 0, highTable, r, { w: 1.8, d: 0.6, stools: A });
+      mount('N', -4.4, photoWall, r, { w: 2.4, h: 0.85, y0: 0.4, title: 'THE TEAM' });
+      mount('N', -4.4, stringLights, r, { w: 5.6, y: 1.36 });
       at(-7.9, -7.9, 0, bigPlant, r, { kind: 'tree', s: 1.0 });
+      at(-2.3, -8.0, 0, bigPlant, r, { kind: 'bush', s: 0.75 });
       at(7.9, -7.9, 0, bigPlant, r, { kind: 'snake', s: 0.95 });
+      wall('W', -5.4, snackShelf, r, { w: 1.6, h: 1.3 });
       at(-4.4, 5.0, 0, pingPongTable, r, A);
+      at(-1.0, 5.6, 0, foosball, r, A);
       at(4.2, 4.6, 0, roundRug, { R: 2.0, rings: [mix(A, P.ink, 0.2), P.cream, A, P.cream] });
       at(3.0, 3.7, 0.6, beanbag, r, P.terracotta);
       at(5.4, 3.6, -0.6, beanbag, r, P.sage);
       at(4.2, 5.9, PI, beanbag, r, 0x6a86b0);
       at(4.2, 4.6, 0, coffeeTable, r, { w: 0.9, d: 0.5 });
       wall('E', -4.4, couch, r, { w: 2.4, color: mix(A, P.terracotta, 0.4), pillow: P.cream });
+      at(-8.4, 3.3, HALF_PI, arcade, r, A, 'HIRE-O');
+      at(-8.4, 4.2, HALF_PI, arcade, r, 0xd23b3b, 'OFFER!');
+      at(4.4, -1.4, 0, meetingTable, r, { w: 2.4, d: 1.0, wood: P.woodLight, chair: mix(A, P.terracotta, 0.3) });
+      at(7.9, -1.4, 0, bigPlant, r, { kind: 'bush', s: 0.9 });
       at(7.0, 7.3, 0.5, catBed, r, {});
+      const deck = wall('S', 1.6, lowCabinet, r, { w: 2.0, h: 0.6, d: 0.45, wood: P.woodLight, doors: 2 });
+      recordPlayer(deck, 0.3, 0.65, 0);
+      bookStack(deck, r, -0.55, 0.65, 0);
+      at(-1.4, 7.9, 0, bigPlant, r, { kind: 'bush', s: 0.85 });
+      at(7.6, 2.4, 0, bigPlant, r, { kind: 'tree', s: 0.9 });
+      at(-2.0, 3.6, 0.3, beanbag, r, 0x9a6bd1);
       wall('S', -6.8, planterBox, r, { w: 1.2 });
-      mount('W', -5.0, sconce, 1.0);
       at(-8.1, 8.1, 0, floorLamp, {});
       at(8.1, 8.1, 0, smallPlant, r);
       break;
@@ -1580,7 +2212,14 @@ export function decorateLobby(places) {
   at(-6.6, 6.9, 0.5, catBed, r, {});
   wall('E', -5.0, lowCabinet, r, { w: 2.0, h: 0.6, d: 0.45, wood: P.woodDark, doors: 2 });
   at(8.15, -2.6, 0, smallPlant, r);
-  at(8.1, 8.1, 0, smallPlant, r);
+  // waiting area: two armchairs and a magazine table
+  at(4.4, -2.7, HALF_PI, armchair, r, 0x6a86b0);
+  at(6.6, -2.7, -HALF_PI, armchair, r, 0x6a86b0);
+  at(5.5, -2.7, 0, coffeeTable, r, { w: 0.7, d: 0.5 });
+  // the mailroom's overflow
+  at(8.0, 6.3, 0, mailCart, r);
+  at(7.9, 7.95, 0, parcelStack, r);
+  at(4.0, 4.4, 0, sortingBins, r);
 
   return ctx.finish();
 }

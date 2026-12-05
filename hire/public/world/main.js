@@ -12,18 +12,13 @@
 // Throws if WebGL is unavailable, so the caller can fall back to the plain form.
 import * as THREE from 'three';
 import {
-  CELL, PALETTE, ROOMS, LINKS, SPOTS, SPAWN, LOBBY_PLACES,
-  STATION_DESK, STATION_HOST, cellCenter,
+  PALETTE, ROOMS, SPOTS, SPOT_LOOK, SPAWN, LOBBY_PLACES, STAFF_POSES, cellCenter, stationPose,
 } from './layout.js';
-import { buildDesk, DESK_ITEMS, decorateStation, decorateLobby, makeLabel, makeHeadset } from './props.js';
+import { makeLabel, makeHeadset } from './props.js';
 import { createAvatar, disposeAvatar, randomLook } from './avatar.js';
 import { screenToFloor, stepToward, nearestSpot, findPath } from './touch.js';
+import { buildOffice, officeBlocked, BOUNDS } from './office.js';
 
-const HALF = CELL / 2;
-const WALL_T = 0.3;
-const DOOR = 3.2;
-const TALL = 3.0, MID = 1.4, LOW = 0.45;
-const PLAYER_R = 0.35;
 const SPEED = 5.2;
 export const INTERACT_DIST = 1.7;
 const VIEW = 14.5; // world units visible vertically
@@ -96,90 +91,28 @@ export function startWorld({
 
   // ---------- layout ----------
   const byId = Object.fromEntries(ROOMS.map((c) => [c.id, c]));
-  const cellAt = (col, row) => ROOMS.find((c) => c.col === col && c.row === row);
   const center = (c) => { const p = cellCenter(c); return new THREE.Vector3(p.x, 0, p.z); };
-  const linked = (a, b) => !!a && !!b && LINKS.some(([x, y]) => (x === a.id && y === b.id) || (x === b.id && y === a.id));
-
-  const colliders = []; // world AABBs {minX,maxX,minZ,maxZ}
-  const addCollider = (b) => colliders.push(b);
-  const wallMat = new THREE.MeshStandardMaterial({ color: PALETTE.wall, roughness: 0.9 });
-  const trimMat = new THREE.MeshStandardMaterial({ color: PALETTE.wallTrim, roughness: 0.9 });
-
-  function wallBox(x0, x1, z0, z1, h) {
-    const w = x1 - x0, d = z1 - z0;
-    if (w <= 0.01 || d <= 0.01) return;
-    const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
-    body.position.set((x0 + x1) / 2, h / 2, (z0 + z1) / 2);
-    body.castShadow = body.receiveShadow = true;
-    const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.12, d + 0.04), trimMat);
-    trim.position.set((x0 + x1) / 2, h + 0.06, (z0 + z1) / 2);
-    trim.castShadow = true;
-    scene.add(body, trim);
-    addCollider({ minX: x0, maxX: x1, minZ: z0, maxZ: z1 });
-  }
-  // A wall along an edge, optionally with a centred doorway.
-  function edgeWall(axis, fixed, from, to, h, door) {
-    const t = WALL_T / 2;
-    const segs = door ? [[from, (from + to) / 2 - DOOR / 2], [(from + to) / 2 + DOOR / 2, to]] : [[from, to]];
-    for (const [a, b] of segs) {
-      if (axis === 'x') wallBox(a, b, fixed - t, fixed + t, h);
-      else wallBox(fixed - t, fixed + t, a, b, h);
-    }
-  }
-
-  for (const c of ROOMS) {
-    const p = center(c);
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(CELL, 0.3, CELL), new THREE.MeshStandardMaterial({ color: c.floor, roughness: 0.95 }));
-    floor.position.set(p.x, -0.15, p.z);
-    floor.receiveShadow = true;
-    scene.add(floor);
-  }
-  {
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(CELL * 3 + 0.8, 0.8, CELL * 2 + 0.8), new THREE.MeshStandardMaterial({ color: 0x5e4a3c, roughness: 1 }));
-    slab.position.set(0, -0.7, -CELL / 2);
-    slab.receiveShadow = true;
-    scene.add(slab);
-  }
-  for (let row = 0; row < 2; row++) {
-    for (let col = -1; col < 3; col++) {
-      const a = cellAt(col, row), b = cellAt(col + 1, row);
-      if (!a && !b) continue;
-      const outer = !a || !b;
-      const h = outer ? (!a ? TALL : LOW) : MID; // west outer is tall, east outer is low
-      edgeWall('z', (col - 0.5) * CELL, -row * CELL - HALF, -row * CELL + HALF, h, linked(a, b));
-    }
-  }
-  for (let col = 0; col < 3; col++) {
-    for (let row = -1; row < 2; row++) {
-      const a = cellAt(col, row), b = cellAt(col, row + 1); // a south, b north
-      if (!a && !b) continue;
-      const outer = !a || !b;
-      const h = outer ? (!b ? TALL : LOW) : MID; // north outer tall, south outer low
-      edgeWall('x', -(row + 0.5) * CELL, (col - 1) * CELL - HALF, (col - 1) * CELL + HALF, h, linked(a, b));
-    }
-  }
+  const { colliders, desks } = buildOffice(scene);
+  const blocked = officeBlocked(colliders);
 
   // ---------- rooms, staff, spots ----------
-  const placeLocal = (group, localColliders, offset) => {
-    group.position.add(offset);
-    scene.add(group);
-    for (const b of localColliders || []) addCollider({ minX: b.minX + offset.x, maxX: b.maxX + offset.x, minZ: b.minZ + offset.z, maxZ: b.maxZ + offset.z });
-  };
   const staff = []; // avatars to animate
-  const addStaff = (id, x, z, extras = []) => {
+  const addStaff = (id, extras = []) => { // where they stand (and their collider) comes from layout.js
+    const pose = STAFF_POSES[id];
     const npc = createAvatar(STAFF_LOOKS[id]);
-    npc.object3d.position.set(x, 0, z);
+    npc.object3d.position.set(pose.x, 0, pose.z);
+    npc.object3d.rotation.y = pose.ry || 0;
     for (const e of extras) npc.object3d.add(e);
     scene.add(npc.object3d);
     staff.push(npc);
-    addCollider({ minX: x - 0.3, maxX: x + 0.3, minZ: z - 0.3, maxZ: z + 0.3 });
     return npc;
   };
   const highlights = {}; // spotId -> setHighlight(on)
   const hitboxes = [];   // invisible boxes for tapping a desk or a person
-  const hitbox = (spotId, x, z, w, d, h = 2.2) => {
+  const hitbox = (spotId, x, z, w, d, h = 2.2, ry = 0) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d));
     m.position.set(x, h / 2, z);
+    m.rotation.y = ry;
     m.updateMatrixWorld(true);
     m.userData.spot = spotId;
     hitboxes.push(m);
@@ -215,12 +148,10 @@ export function startWorld({
   const lobby = byId.lobby;
   const lc = center(lobby);
   {
-    const room = decorateLobby(LOBBY_PLACES);
-    placeLocal(room.group, room.colliders, lc);
     sign('Nick Day · Reception', 0x2b2530, lc.x - 5, 4.0, lc.z - 5, 1.15);
 
     const R = LOBBY_PLACES.reception;
-    addStaff('reception', lc.x + R.host.x, lc.z + R.host.z, [makeHeadset()]);
+    addStaff('reception', [makeHeadset()]);
     sign('Reception', lobby.color, lc.x + R.desk.x, 2.25, lc.z + R.desk.z - 0.6, 0.75);
     hitbox('reception', lc.x + R.desk.x, lc.z + R.desk.z - 0.4, 3.8, 2.4);
     floorMarker('reception', lobby.color);
@@ -231,7 +162,7 @@ export function startWorld({
     floorMarker('board', 0xc9714f);
 
     const M = LOBBY_PLACES.mailroom;
-    addStaff('mailroom', lc.x + M.host.x, lc.z + M.host.z);
+    addStaff('mailroom');
     sign('Mailroom', 0x6a86b0, lc.x + M.counter.x, 2.55, lc.z + M.counter.z - 0.6, 0.75);
     hitbox('mailroom', lc.x + M.counter.x, lc.z + M.counter.z - 0.4, 2.1, 2.2);
     floorMarker('mailroom', 0x6a86b0);
@@ -240,16 +171,15 @@ export function startWorld({
   // Station rooms
   for (const room of ROOMS.filter((r) => r.kind === 'station')) {
     const c = center(room);
-    const deco = decorateStation(room);
-    placeLocal(deco.group, deco.colliders, c);
-    // up-left of the desk, so it sits centred over the room on a narrow phone screen
+    // up-left of the room's middle, so it sits centred over the room on a narrow phone screen
     sign(room.name, room.color, c.x - 3.5, 3.4, c.z - 3.5, 1.2);
 
-    const desk = buildDesk({ id: room.id, label: room.hostName || room.name, color: room.color, items: DESK_ITEMS[room.id] });
-    placeLocal(desk.group, desk.colliders, c.clone().add(new THREE.Vector3(STATION_DESK.x, 0, STATION_DESK.z)));
-    highlights[room.id] = desk.setHighlight;
-    addStaff(room.id, c.x + STATION_HOST.x, c.z + STATION_HOST.z);
-    hitbox(room.id, c.x + STATION_DESK.x, c.z + (STATION_DESK.z + STATION_HOST.z) / 2, 2.4, 2.4);
+    const pose = stationPose(room.id);
+    highlights[room.id] = desks[room.id].setHighlight;
+    addStaff(room.id);
+    // the tap target covers the desk and the host behind it
+    const back = 1.05 / 2;
+    hitbox(room.id, c.x + pose.desk.x - Math.sin(pose.desk.ry) * back, c.z + pose.desk.z - Math.cos(pose.desk.ry) * back, 2.4, 2.4, 2.2, pose.desk.ry);
   }
 
   // ---------- player ----------
@@ -267,19 +197,9 @@ export function startWorld({
     player.add(avatar.object3d);
   }
 
-  function blocked(x, z) {
-    for (const b of colliders) {
-      if (x > b.minX - PLAYER_R && x < b.maxX + PLAYER_R && z > b.minZ - PLAYER_R && z < b.maxZ + PLAYER_R) return true;
-    }
-    return false;
-  }
-
   // ---------- walking (tap-to-walk, routed around walls and furniture) ----------
   let path = [];          // waypoints {x,z}
   let pendingSpot = null; // spot to talk to on arrival
-
-  // The whole building, for path finding.
-  const BOUNDS = { minX: -1.5 * CELL, maxX: 1.5 * CELL, minZ: -1.5 * CELL, maxZ: HALF, step: 0.5 };
 
   function walkTo(x, z, spotId = null) {
     path = findPath({ x: player.position.x, z: player.position.z }, { x, z }, blocked, BOUNDS) || [{ x, z }];
@@ -289,8 +209,9 @@ export function startWorld({
   function arriveAt(spotId) {
     const s = SPOTS[spotId];
     if (!s || Math.hypot(s.x - player.position.x, s.z - player.position.z) > INTERACT_DIST) return;
-    // turn to face whoever is behind the counter (they're all to the north of their spot)
-    player.rotation.y = Math.PI;
+    // turn to face whoever is behind the counter (or the board)
+    const look = SPOT_LOOK[spotId];
+    player.rotation.y = look ? Math.atan2(look.x - player.position.x, look.z - player.position.z) : Math.PI;
     onInteract(spotId);
   }
 

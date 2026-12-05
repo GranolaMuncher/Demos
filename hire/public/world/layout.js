@@ -53,9 +53,30 @@ const roomById = (id) => ROOMS.find((r) => r.id === id);
 const local = (id, x, z) => { const c = cellCenter(roomById(id)); return { x: c.x + x, z: c.z + z }; };
 
 // Where things stand, in room-local coordinates (x east, z south; the camera looks from the south-east).
-export const STATION_DESK = { x: 0, z: -1.4 };  // centre of the host's desk
-export const STATION_HOST = { x: 0, z: -2.45 }; // host stands behind it, facing the visitor
-export const STATION_SPOT = { x: 0, z: 0.0 };   // the visitor stands here to talk
+// Each station desk has its own spot and facing. `ry` turns the desk about y: its front (the side the
+// visitor stands at) points along (sin ry, cos ry). ry = 0 faces south, PI/2 faces east. Keep every
+// facing between south and east-ish so the host, standing behind the desk, still faces the camera.
+export const STATION_POSES = {
+  payroll:      { x: -3.4, z: -1.2, ry: Math.PI / 2 },   // against the window wall, facing the east door
+  architecture: { x: -2.6, z: -3.4, ry: -0.5 },          // angled toward the south and west doors
+  corner:       { x: 3.2,  z: -3.2, ry: Math.PI / 4 },   // the big diagonal desk in the corner
+  travel:       { x: -2.6, z: -1.2, ry: 1.88 },          // check-in counter facing the lobby door
+  culture:      { x: -3.4, z: -3.0, ry: 0 },             // facing south, toward the lounge
+};
+export const DESK_TO_HOST = 1.05; // the host stands this far behind the desk centre
+export const DESK_TO_SPOT = 1.4;  // the visitor stands this far in front of it
+
+// World-free pose of one station: desk centre + facing, where the host stands, where the visitor stands.
+export function stationPose(id) {
+  const d = STATION_POSES[id] || { x: 0, z: -1.4, ry: 0 };
+  const fx = Math.sin(d.ry), fz = Math.cos(d.ry);
+  const r3 = (v) => Math.round(v * 1000) / 1000;
+  return {
+    desk: { x: d.x, z: d.z, ry: d.ry },
+    host: { x: r3(d.x - fx * DESK_TO_HOST), z: r3(d.z - fz * DESK_TO_HOST), ry: d.ry },
+    spot: { x: r3(d.x + fx * DESK_TO_SPOT), z: r3(d.z + fz * DESK_TO_SPOT) },
+  };
+}
 
 export const LOBBY_PLACES = {
   reception: { desk: { x: -3.2, z: -4.6 }, host: { x: -3.2, z: -5.6 }, spot: { x: -3.2, z: -3.3 } },
@@ -68,7 +89,25 @@ export const SPOTS = {
   reception: local('lobby', LOBBY_PLACES.reception.spot.x, LOBBY_PLACES.reception.spot.z),
   board: local('lobby', LOBBY_PLACES.board.spot.x, LOBBY_PLACES.board.spot.z),
   mailroom: local('lobby', LOBBY_PLACES.mailroom.spot.x, LOBBY_PLACES.mailroom.spot.z),
-  ...Object.fromEntries(ROOMS.filter((r) => r.kind === 'station').map((r) => [r.id, local(r.id, STATION_SPOT.x, STATION_SPOT.z)])),
+  ...Object.fromEntries(ROOMS.filter((r) => r.kind === 'station').map((r) => [r.id, local(r.id, stationPose(r.id).spot.x, stationPose(r.id).spot.z)])),
+};
+
+// Where the visitor looks on arriving at a spot (the host, or the board), in world coordinates.
+export const SPOT_LOOK = {
+  reception: local('lobby', LOBBY_PLACES.reception.host.x, LOBBY_PLACES.reception.host.z),
+  board: local('lobby', LOBBY_PLACES.board.at.x, LOBBY_PLACES.board.at.z),
+  mailroom: local('lobby', LOBBY_PLACES.mailroom.host.x, LOBBY_PLACES.mailroom.host.z),
+  ...Object.fromEntries(ROOMS.filter((r) => r.kind === 'station').map((r) => [r.id, local(r.id, stationPose(r.id).host.x, stationPose(r.id).host.z)])),
+};
+
+// Everyone who works here, in world coordinates (ry: which way they face). Each one is a collider.
+export const STAFF_POSES = {
+  reception: { ...local('lobby', LOBBY_PLACES.reception.host.x, LOBBY_PLACES.reception.host.z), ry: 0 },
+  mailroom: { ...local('lobby', LOBBY_PLACES.mailroom.host.x, LOBBY_PLACES.mailroom.host.z), ry: 0 },
+  ...Object.fromEntries(ROOMS.filter((r) => r.kind === 'station').map((r) => {
+    const h = stationPose(r.id).host;
+    return [r.id, { ...local(r.id, h.x, h.z), ry: h.ry }];
+  })),
 };
 
 export const SPAWN = local('lobby', 0, 3.2);
