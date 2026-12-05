@@ -65,4 +65,5 @@ export const DEMOS = [
   d("abridge-15052f", "sales", "Commercial workspace", "Every AI suggestion shows its source"),
   d("brillio-9f71ce", "fde", "Embedded in a pharmacy help desk", "From first shadow shift to a scale-or-stop decision"),
   d("eliza-6560af", "fde", "AI deployment hub", "Contract and quote triage, from discovery to adoption"),
+  d("forus-e3c0d4", "fde", "Patient access operations", "Prescription to first dose: where AI acts, where people decide"),
 ];
