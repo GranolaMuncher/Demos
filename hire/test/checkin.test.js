@@ -3,6 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { listOutbox } from '../worker/store.js';
 import { verifySession, signSession } from '../worker/session.js';
 import { sendEmail } from '../worker/email.js';
+import { checkinStart } from '../worker/checkin.js';
 import { escapeHtml } from '../worker/templates.js';
 import { uniq, lc, base, post, codeFor } from './helpers.js';
 
@@ -101,7 +102,7 @@ describe('checkin', () => {
     expect(escapeHtml(`a&"'<`)).toBe('a&amp;&quot;&#39;&lt;');
   });
 
-  it('EMAIL_MODE=resend with Resend 500: outbox failed, route still 200', async () => {
+  it('EMAIL_MODE=resend with Resend 500: outbox failed, sendEmail reports not ok', async () => {
     const calls = [];
     vi.stubGlobal('fetch', async (url, init) => { calls.push([String(url), JSON.parse(init.body)]); return new Response('err', { status: 500 }); });
     const b = base();
@@ -111,9 +112,27 @@ describe('checkin', () => {
     expect(calls[0][1].from).toBe("Nick's Reception <reception@hire.nick.day>");
     const row = (await listOutbox(env.DB, { status: 'failed' })).find((x) => x.id === r.outboxId);
     expect(row.status).toBe('failed');
-    // also through the route
-    const res = await SELF.fetch('https://hire.test/api/checkin/start', { method: 'POST', headers: { 'content-type': 'application/json', 'CF-Connecting-IP': '9.9.9.9' }, body: JSON.stringify(base()) });
-    expect(res.status).toBe(200);
+  });
+
+  it('/start with a failed code email is 503 email_unavailable, not sent:true, and refunds the rate limit', async () => {
+    vi.stubGlobal('fetch', async () => new Response('err', { status: 500 }));
+    const b = base();
+    const live = { ...env, EMAIL_MODE: 'resend' };
+    const req = () => new Request('https://hire.test/api/checkin/start', { method: 'POST',
+      headers: { 'content-type': 'application/json', 'CF-Connecting-IP': '9.9.9.9' }, body: JSON.stringify(b) });
+    for (let i = 0; i < 4; i++) {
+      const res = await checkinStart(req(), live);
+      expect(res.status).toBe(503);
+      const j = await res.json();
+      expect(j.sent).toBeUndefined();
+      expect(j.error.code).toBe('email_unavailable');
+      expect(j.error.message).toMatch(/try again/);
+    }
+    // Four failures did not use up the 3-per-15-minutes allowance: once Resend is back, it sends.
+    vi.stubGlobal('fetch', async () => new Response('{}', { status: 200 }));
+    const ok = await checkinStart(req(), live);
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toEqual({ sent: true });
   });
 
   it('sendEmail marks sent on success and never throws', async () => {

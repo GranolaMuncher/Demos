@@ -288,6 +288,7 @@ function startErrorCopy(e) {
     case 'turnstile': return "The robot check didn't go through. Mind trying once more?";
     case 'turnstile_unavailable': return 'The robot checker is having a moment. Try again in a few seconds?';
     case 'slow_down': return 'Lots of codes lately! Give it a few minutes, then try again. ☕';
+    case 'email_unavailable': return "Our mail cart got stuck on the way out, so no code was sent. Give it a minute, then tap Send my code again. 📮";
     case 'network': return e.message;
     default: return 'Something went sideways at the front desk. Mind trying again?';
   }

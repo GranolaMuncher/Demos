@@ -14,3 +14,8 @@ export async function hit(env, key, limit, windowSec, now = Date.now()) {
   }
   return { allowed: true, retryAfter: 0 };
 }
+
+// Gives back one hit (e.g. when the work it paid for failed on our side). Never below zero.
+export async function refund(env, key) {
+  await env.DB.prepare('UPDATE rate_limits SET count = MAX(count - 1, 0) WHERE key=?').bind(key).run();
+}

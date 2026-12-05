@@ -119,6 +119,28 @@ describe('retries and housekeeping', () => {
     await runScheduled(live, 5 * DAY);
     expect((await listOutbox(env.DB)).find((x) => x.id === id)).toMatchObject({ status: 'failed', attempts: 1 });
   });
+  it('never retries a failed code email (a late code is a wrong code)', async () => {
+    const live = { ...env, EMAIL_MODE: 'resend' };
+    const id = await insertOutbox(env.DB, { to: 'x@y.com', subject: 'code', text: '123456', kind: 'code', status: 'failed' }, 5 * DAY - 60_000);
+    const f = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', f);
+    expect((await runScheduled(live, 5 * DAY)).retried).toBe(0);
+    expect(f).not.toHaveBeenCalled();
+    expect((await listOutbox(env.DB)).find((x) => x.id === id)).toMatchObject({ status: 'failed', attempts: 0 });
+  });
+  it('prunes outbox rows older than 30 days, and code rows once the code has expired', async () => {
+    const now = 60 * DAY;
+    const old = await insertOutbox(env.DB, { to: 'a@x.com', subject: 'old', kind: 'recruiter_confirm', status: 'sent' }, now - 31 * DAY);
+    const recent = await insertOutbox(env.DB, { to: 'a@x.com', subject: 'recent', kind: 'recruiter_confirm', status: 'sent' }, now - 29 * DAY);
+    const staleCode = await insertOutbox(env.DB, { to: 'a@x.com', subject: 'c1', text: '111111', kind: 'code', status: 'sent' }, now - 16 * 60_000);
+    const liveCode = await insertOutbox(env.DB, { to: 'a@x.com', subject: 'c2', text: '222222', kind: 'code', status: 'logged' }, now - 5 * 60_000);
+    await runScheduled(env, now);
+    const ids = (await listOutbox(env.DB)).map((r) => r.id);
+    expect(ids).not.toContain(old);
+    expect(ids).not.toContain(staleCode);
+    expect(ids).toContain(recent);
+    expect(ids).toContain(liveCode);
+  });
   it('prunes rate_limits windows that ended over a day ago', async () => {
     const now = 50 * DAY;
     await hit(env, 'old', 5, 60, now - 2 * DAY);

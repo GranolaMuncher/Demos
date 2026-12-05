@@ -5,6 +5,8 @@ import { day2, nickDigest } from './templates.js';
 
 const DAY = 24 * 3600 * 1000;
 const MAX_ATTEMPTS = 5;
+const OUTBOX_KEEP = 30 * DAY;
+const CODE_TTL = 15 * 60 * 1000;
 
 function localHour(now, tz) {
   const h = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(new Date(now));
@@ -46,9 +48,11 @@ async function sendDigest(env, now) {
   return rows.length;
 }
 
+// Code emails are never retried: by the time cron runs the code may have expired or been replaced,
+// and /start already told the recruiter it failed (503) so they can ask again.
 async function retryFailed(env) {
   const { results } = await env.DB.prepare(
-    `SELECT * FROM outbox WHERE status='failed' AND attempts < ? ORDER BY id LIMIT 50`
+    `SELECT * FROM outbox WHERE status='failed' AND kind IS NOT 'code' AND attempts < ? ORDER BY id LIMIT 50`
   ).bind(MAX_ATTEMPTS).all();
   for (const row of results) await deliverOutboxRow(env, row);
   return results.length;
@@ -63,6 +67,10 @@ export async function runScheduled(env, now = Date.now()) {
   try {
     // Windows are at most a day long, so anything started 2+ days ago ended over a day ago.
     await env.DB.prepare('DELETE FROM rate_limits WHERE window_start <= ?').bind(now - 2 * DAY).run();
+    // The outbox holds plaintext bodies (codes, answers, contact details): keep 30 days at most,
+    // and drop code emails as soon as the code they carry has expired.
+    await env.DB.prepare(`DELETE FROM outbox WHERE created_at < ? OR (kind = 'code' AND created_at < ?)`)
+      .bind(now - OUTBOX_KEEP, now - CODE_TTL).run();
   } catch (e) { console.error('cron prune failed', e); }
   return out;
 }

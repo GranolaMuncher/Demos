@@ -1,6 +1,6 @@
 import { HttpError, json, readJson, requestNow, clientIp } from './http.js';
 import { str, line } from './text.js';
-import { hit } from './ratelimit.js';
+import { hit, refund } from './ratelimit.js';
 import { verifyTurnstile } from './turnstile.js';
 import { signSession } from './session.js';
 import { sendEmail } from './email.js';
@@ -57,7 +57,14 @@ export async function checkinStart(request, env) {
   const profile = { first_name, last_name, linkedin, recruiter_type, agency: agency || null };
   const code = newCode();
   await saveCode(env.DB, email, await sha256Hex(code), now + CODE_TTL, JSON.stringify(profile));
-  await sendEmail(env, { to: email, ...codeEmail({ firstName: first_name, code }), kind: 'code', ref: email });
+  const sent = await sendEmail(env, { to: email, ...codeEmail({ firstName: first_name, code }), kind: 'code', ref: email });
+  if (!sent.ok) {
+    // Never claim a code went out when it did not. The cron never retries code emails (a late code is
+    // a wrong code), so give back the rate-limit hits and let them try again.
+    await refund(env, `code:email:${email}`);
+    await refund(env, `code:ip:${ip}`);
+    return json({ error: { code: 'email_unavailable', message: "The code email didn't make it out just now, please try again in a minute" } }, 503);
+  }
   return json({ sent: true });
 }
 
