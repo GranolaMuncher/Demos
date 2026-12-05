@@ -166,3 +166,9 @@ export async function playerIdentity(db, email) {
 
 export const latestSubmissionFor = (db, email) =>
   db.prepare('SELECT * FROM submissions WHERE email=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1').bind(email).first();
+
+// A recruiter's live (non-deleted) submissions, newest first.
+export const listSubmissionsFor = async (db, email) => (await db.prepare(
+  `SELECT id, tier, disqualifiers_json, hiring_company, role_title, created_at FROM submissions
+   WHERE email=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 50`
+).bind(email).all()).results;

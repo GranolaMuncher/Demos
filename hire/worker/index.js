@@ -1,6 +1,8 @@
 import { checkinStart, checkinVerify } from './checkin.js';
 import { draftGet, draftPut } from './drafts.js';
 import { submit } from './submit.js';
+import { meGet, configGet } from './me.js';
+import { handleDev } from './dev.js';
 import { notesGet, notesPut, notesDelete } from './notes.js';
 import { handleAdmin } from './admin.js';
 import { runScheduled } from './cron.js';
@@ -22,6 +24,9 @@ async function route(request, env, ctx) {
   const { pathname } = url;
   if (pathname === '/admin' || pathname.startsWith('/admin/') || pathname.startsWith('/api/admin/')) return handleAdmin(request, env);
   if (pathname === '/api/health') return json({ ok: true });
+  if (pathname === '/api/config' && request.method === 'GET') return configGet(request, env);
+  if (pathname === '/api/me' && request.method === 'GET') return meGet(request, env);
+  if (pathname.startsWith('/api/dev/')) return handleDev(request, env);
   if (pathname === '/api/checkin/start' && request.method === 'POST') return checkinStart(request, env);
   if (pathname === '/api/checkin/verify' && request.method === 'POST') return checkinVerify(request, env);
   if (pathname === '/api/draft' && request.method === 'GET') return draftGet(request, env);
