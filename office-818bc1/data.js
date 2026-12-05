@@ -63,4 +63,5 @@ export const DEMOS = [
   d("hyperbound-2plluw", "revops", "Inbound lead router", "Every inbound lead scored and routed in seconds"),
   d("arcade-9aa436", "sales", "Self-serve to enterprise", "Finding the self-serve teams ready for enterprise"),
   d("abridge-15052f", "sales", "Commercial workspace", "Every AI suggestion shows its source"),
+  d("brillio-9f71ce", "fde", "Embedded in a pharmacy help desk", "From first shadow shift to a scale-or-stop decision"),
 ];
