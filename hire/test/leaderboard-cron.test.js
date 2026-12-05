@@ -73,6 +73,57 @@ describe('day-2', () => {
   });
 });
 
+describe('day-2 counts', () => {
+  it('counts distinct recruiters, not roles', async () => {
+    const t0 = Date.UTC(2026, 0, 12, 12, 0);
+    await add({ created_at: t0, email: 'solo@x.com', score: 60 });
+    await add({ created_at: t0 + 1, email: 'multi@x.com', score: 70, day2_sent_at: 1 });
+    await add({ created_at: t0 + 2, email: 'multi@x.com', score: 80, day2_sent_at: 1 });
+    expect((await runScheduled(env, t0 + 25 * H)).day2).toBe(1);
+    const m = (await listOutbox(env.DB)).find((o) => o.kind === 'day2');
+    expect(m.to_addr).toBe('solo@x.com');
+    expect(m.text).toContain('#3 of 3 in the running, from 2 recruiters competing for Nick');
+    expect(m.html).toContain('from 2 recruiters');
+    expect(m.text).not.toMatch(/of 3 recruiters/);
+  });
+});
+
+describe('un-notified good fits (submit cut off before its emails)', () => {
+  const t0 = Date.UTC(2026, 2, 3, 10, 0);
+  const M = 60_000;
+  it('sends the instant notice once, only after 10 minutes, only for front-runners and contenders', async () => {
+    const fr = await add({ tier: 'front_runner', nick_notified_at: null, created_at: t0, hiring_company: 'LostCo', role_title: 'Head of X' });
+    const ct = await add({ tier: 'contender', nick_notified_at: null, created_at: t0 });
+    const ls = await add({ tier: 'long_shot', nick_notified_at: null, created_at: t0 });
+    const gone = await add({ tier: 'front_runner', nick_notified_at: null, created_at: t0, deleted_at: t0 + M });
+    const done = await add({ tier: 'front_runner', created_at: t0 }); // nick_notified_at already set
+    const nick = async () => (await listOutbox(env.DB)).filter((o) => o.kind === 'nick_instant');
+
+    expect((await runScheduled(env, t0 + 9 * M)).notified).toBe(0);
+    expect(await nick()).toHaveLength(0);
+
+    expect((await runScheduled(env, t0 + 11 * M)).notified).toBe(2);
+    const out = await nick();
+    expect(out.map((o) => o.ref).sort()).toEqual([fr.id, ct.id].sort());
+    expect(out.every((o) => o.to_addr === env.NICK_EMAIL)).toBe(true);
+    expect(out.find((o) => o.ref === fr.id).subject).toContain('LostCo');
+    expect((await getSubmission(env.DB, fr.id)).nick_notified_at).toBe(t0 + 11 * M);
+    expect((await getSubmission(env.DB, ls.id)).nick_notified_at).toBeNull();
+    expect((await getSubmission(env.DB, gone.id)).nick_notified_at).toBeNull();
+    expect((await getSubmission(env.DB, done.id)).nick_notified_at).toBe(1);
+
+    expect((await runScheduled(env, t0 + 71 * M)).notified).toBe(0);
+    expect(await nick()).toHaveLength(2);
+  });
+  it('a row whose notice already went out (mark lost) is only marked, not re-sent', async () => {
+    const fr = await add({ tier: 'front_runner', nick_notified_at: null, created_at: t0 });
+    await insertOutbox(env.DB, { to: env.NICK_EMAIL, subject: 's', kind: 'nick_instant', ref: fr.id, status: 'logged' });
+    expect((await runScheduled(env, t0 + 20 * M)).notified).toBe(0);
+    expect((await listOutbox(env.DB)).filter((o) => o.kind === 'nick_instant')).toHaveLength(1);
+    expect((await getSubmission(env.DB, fr.id)).nick_notified_at).toBe(t0 + 20 * M);
+  });
+});
+
 describe('digest', () => {
   const day = Date.UTC(2026, 0, 10);
   // 18:00 America/Los_Angeles in January = 02:00 UTC next day (PST, UTC-8)

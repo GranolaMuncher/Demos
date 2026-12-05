@@ -127,10 +127,13 @@ ${dq.length ? `<p>Disqualifiers: ${escapeHtml(dq.join(', '))}</p>` : ''}
   return { subject, html, text };
 }
 
-export function day2({ firstName, rank, of, top, ownId }) {
+// rank/of count roles in the running; recruiters counts the distinct people behind them.
+export function day2({ firstName, rank, of, recruiters, top, ownId }) {
   const name = String(firstName || '').trim() || 'there';
   const ownTier = (top.find((r) => r.id === ownId) || {}).tier;
-  const subject = `You're #${rank} of ${of} right now`;
+  const subject = `Your role is #${rank} of ${of} right now`;
+  const people = recruiters ?? of;
+  const from = `from ${people} recruiter${people === 1 ? '' : 's'} competing for Nick right now`;
   const gentle = {
     front_runner: "That is a very good place to be standing. Nick has noticed.",
     contender: "Respectable company up there. Nick is keeping an eye on things.",
@@ -143,7 +146,7 @@ export function day2({ firstName, rank, of, top, ownId }) {
   const text = [
     `Hello ${name},`,
     '',
-    `You're #${rank} of ${of} recruiters competing for Nick right now.`,
+    `Your role is #${rank} of ${of} in the running, ${from}.`,
     '',
     ...rows.map(lineText),
     ...(ownOutside ? ['...', lineText(own, rank - 1)] : []),
@@ -153,7 +156,7 @@ export function day2({ firstName, rank, of, top, ownId }) {
     "Nick's Reception",
   ].join('\n');
   const html = WRAP(`<p>Hello ${escapeHtml(name)},</p>
-<p>You're <b>#${rank} of ${of}</b> recruiters competing for Nick right now.</p>
+<p>Your role is <b>#${rank} of ${of}</b> in the running, ${from}.</p>
 <ol style="list-style:none;padding:0;margin:0 0 12px">${rows.map((r) => `<li style="padding:4px 8px;${r.id === ownId ? 'background:#fff3c4;border-radius:6px;font-weight:700' : ''}">#${r.rank} ${r.emoji} ${escapeHtml(r.company_display)}${r.id === ownId ? ' (you)' : ''}</li>`).join('')}${ownOutside ? `<li style="padding:4px 8px;color:#999">...</li><li style="padding:4px 8px;background:#fff3c4;border-radius:6px;font-weight:700">#${own.rank} ${own.emoji} ${escapeHtml(own.company_display)} (you)</li>` : ''}</ol>
 <p>${escapeHtml(gentle)}</p>
 <p>Nick's Reception</p>`);

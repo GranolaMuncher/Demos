@@ -23,3 +23,12 @@ export async function rankOf(env, id, now = Date.now()) {
   const i = pool.findIndex((p) => p.id === id);
   return i < 0 ? null : { rank: i + 1, of: pool.length };
 }
+
+// How many different recruiters are behind the pool (one recruiter can rank several roles).
+export async function recruiterCount(env, now = Date.now()) {
+  const row = await env.DB.prepare(
+    `SELECT COUNT(DISTINCT email) AS n FROM submissions
+     WHERE deleted_at IS NULL AND tier != 'not_this_time' AND created_at >= ?`
+  ).bind(now - POOL_MS).first();
+  return row ? row.n : 0;
+}

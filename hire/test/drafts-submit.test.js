@@ -1,5 +1,6 @@
 import { env, SELF } from 'cloudflare:test';
 import { describe, it, expect } from 'vitest';
+import { submit } from '../worker/submit.js';
 import { listOutbox, getSubmission } from '../worker/store.js';
 import { STATIONS } from '../public/shared/criteria.js';
 import { IDEAL } from './fixtures.js';
@@ -22,6 +23,16 @@ async function fillDraft(token, a = IDEAL, skip = []) {
     first = false;
   }
   return draft_id;
+}
+// Submit's emails run under ctx.waitUntil, after the response: wait for them to land.
+async function emailsDone(submissionId) {
+  for (let i = 0; i < 100; i++) {
+    const sub = await getSubmission(env.DB, submissionId);
+    const rc = await env.DB.prepare("SELECT 1 FROM outbox WHERE kind='recruiter_confirm' AND ref=?").bind(submissionId).first();
+    if (sub && rc && (!['front_runner', 'contender'].includes(sub.tier) || sub.nick_notified_at)) return;
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  throw new Error(`emails for ${submissionId} never landed`);
 }
 const mail = async (to, kind) => (await listOutbox(env.DB)).filter((r) => r.to_addr === to && r.kind === kind);
 
@@ -98,6 +109,7 @@ describe('submit', () => {
     expect(j).toMatchObject({ tier: 'front_runner', stamp: 'FAST-TRACKED' });
     expect(j.line).toContain('top of Nick');
     expect(Object.keys(j).sort()).toEqual(['line', 'stamp', 'submission_id', 'tier']);
+    await emailsDone(j.submission_id);
     const rc = await mail(email, 'recruiter_confirm');
     expect(rc).toHaveLength(1);
     expect(rc[0].text).toContain('leaderboard drops tomorrow');
@@ -126,6 +138,7 @@ describe('submit', () => {
     const rows = await env.DB.prepare('SELECT id FROM submissions WHERE draft_id=?').bind(draft_id).all();
     expect(rows.results).toHaveLength(1);
     expect(rows.results[0].id).toBe(js[0].submission_id);
+    await emailsDone(js[0].submission_id);
     expect(await mail(email, 'recruiter_confirm')).toHaveLength(1);
     expect((await env.DB.prepare("SELECT id FROM outbox WHERE kind='nick_instant' AND ref=?").bind(js[0].submission_id).all()).results).toHaveLength(1);
     // and a later repeat is the same
@@ -140,6 +153,7 @@ describe('submit', () => {
     const draft_id = await fillDraft(token, weak);
     const j = await (await call('POST', '/api/submit', token, { draft_id })).json();
     expect(j.tier).toBe('long_shot');
+    await emailsDone(j.submission_id);
     expect(await mail(email, 'recruiter_confirm')).toHaveLength(1);
     expect((await env.DB.prepare("SELECT id FROM outbox WHERE kind='nick_instant' AND ref=?").bind(j.submission_id).all()).results).toHaveLength(0);
     expect((await getSubmission(env.DB, j.submission_id)).nick_notified_at).toBeNull();
@@ -173,6 +187,7 @@ describe('submit', () => {
     expect((await call('POST', '/api/submit', b.token, { draft_id })).status).toBe(403);
     const j = await (await call('POST', '/api/submit', a.token, { draft_id })).json();
     expect(j.submission_id).toBeTruthy();
+    await emailsDone(j.submission_id);
     const m = (await env.DB.prepare("SELECT * FROM outbox WHERE kind='nick_instant' AND ref=?").bind(j.submission_id).first());
     expect(m.html).not.toContain('<script>');
     expect(m.html).toContain('&lt;script&gt;');
@@ -187,5 +202,43 @@ describe('submit rate limit', () => {
     let last;
     for (let i = 0; i < 11; i++) last = await call('POST', '/api/submit', token, { draft_id: crypto.randomUUID() }, ip);
     expect(last.status).toBe(429);
+  });
+});
+
+describe('submit emails survive a disconnect', () => {
+  it('the emails are handed to ctx.waitUntil and land after the response', async () => {
+    const { token, email } = await checkin();
+    const draft_id = await fillDraft(token);
+    const pending = [];
+    const ctx = { waitUntil: (p) => pending.push(p) };
+    const req = new Request('https://hire.test/api/submit', { method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, 'CF-Connecting-IP': `6.6.${uniq()}.1` },
+      body: JSON.stringify({ draft_id }) });
+    const res = await submit(req, env, ctx);
+    expect(res.status).toBe(200);
+    const j = await res.json();
+    expect(j.tier).toBe('front_runner');
+    expect(pending).toHaveLength(1);
+    await Promise.all(pending);
+    expect(await mail(email, 'recruiter_confirm')).toHaveLength(1);
+    expect((await env.DB.prepare("SELECT id FROM outbox WHERE kind='nick_instant' AND ref=?").bind(j.submission_id).all()).results).toHaveLength(1);
+    expect((await getSubmission(env.DB, j.submission_id)).nick_notified_at).toBeTruthy();
+  });
+});
+
+describe('submit repeat vs rate limit', () => {
+  it('a repeat of a stored submission returns its result even when the IP is out of submits', async () => {
+    const { token } = await checkin();
+    const ip = { 'CF-Connecting-IP': `5.5.${uniq()}.${uniq()}` };
+    const draft_id = await fillDraft(token);
+    const first = await call('POST', '/api/submit', token, { draft_id }, ip);
+    expect(first.status).toBe(200);
+    const j = await first.json();
+    await emailsDone(j.submission_id);
+    for (let i = 0; i < 10; i++) await call('POST', '/api/submit', token, { draft_id: crypto.randomUUID() }, ip);
+    expect((await call('POST', '/api/submit', token, { draft_id: crypto.randomUUID() }, ip)).status).toBe(429);
+    const again = await call('POST', '/api/submit', token, { draft_id }, ip);
+    expect(again.status).toBe(200);
+    expect(await again.json()).toEqual(j);
   });
 });

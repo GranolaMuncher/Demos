@@ -31,7 +31,7 @@ async function route(request, env, ctx) {
   if (pathname === '/api/checkin/verify' && request.method === 'POST') return checkinVerify(request, env);
   if (pathname === '/api/draft' && request.method === 'GET') return draftGet(request, env);
   if (pathname === '/api/draft' && request.method === 'PUT') return draftPut(request, env);
-  if (pathname === '/api/submit' && request.method === 'POST') return submit(request, env);
+  if (pathname === '/api/submit' && request.method === 'POST') return submit(request, env, ctx);
   if (pathname === '/api/notes' && request.method === 'GET') return notesGet(request, env);
   if (pathname === '/api/notes' && request.method === 'PUT') return notesPut(request, env);
   if (pathname === '/api/notes' && request.method === 'DELETE') return notesDelete(request, env);
