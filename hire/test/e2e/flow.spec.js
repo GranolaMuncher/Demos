@@ -215,6 +215,33 @@ async function flatFlow(page, person = PERSON, url = '/') {
 }
 
 test.describe('another device', () => {
+  test('a code email that fails to send says so, and Send my code works again', async ({ page }) => {
+    await page.goto('/?flat');
+    const r = page.locator('[data-card="reception"]');
+    const email = uniqEmail('mailfail');
+    await r.getByLabel('First name').fill(PERSON.first);
+    await r.getByLabel('Last name').fill(PERSON.last);
+    await r.getByLabel('Work email').fill(email);
+    await r.getByLabel('LinkedIn profile').fill(PERSON.linkedin);
+    await r.getByText('In-house', { exact: true }).click();
+    await r.getByLabel('Hiring company').fill(PERSON.company);
+    await r.getByLabel('Role title').fill(PERSON.role);
+    // Resend is down: the server answers 503 email_unavailable (as worker/checkin.js does).
+    await page.route('**/api/checkin/start', (route) => route.fulfill({ status: 503, contentType: 'application/json',
+      body: JSON.stringify({ error: { code: 'email_unavailable', message: "The code email didn't make it out just now, please try again in a minute" } }) }));
+    const devPass = () => page.locator('input[name="turnstile"]').evaluate((el) => { el.value = 'dev-pass'; });
+    await devPass();
+    await r.getByRole('button', { name: 'Send my code' }).click();
+    await expect(r.getByText(/mail cart got stuck/)).toBeVisible();
+    await expect(r.getByLabel('Your 6-digit code')).toHaveCount(0);
+    // Resend is back: the same button now sends the code.
+    await page.unroute('**/api/checkin/start');
+    await devPass();
+    await r.getByRole('button', { name: 'Send my code' }).click();
+    await expect(r.getByLabel('Your 6-digit code')).toBeVisible();
+    expect(await readCode(page.request, email)).toMatch(/^\d{6}$/);
+  });
+
   test('checking in with a different role asks before touching the open folder', async ({ browser, baseURL }) => {
     const email = uniqEmail('device');
     const payroll = SCORED[0];
