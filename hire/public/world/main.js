@@ -1,8 +1,11 @@
 // The 3D office: renderer, camera, lights, walls, rooms, player, input and the frame loop.
 // Copied and adapted from the demo office (d/office-7c41e2/main.js).
 //
-// startWorld({ onInteract(spotId), onMove(x, z, ry, moving), canvas })
-//   -> { scene, camera, player, colliders, setLook(look), addObject(obj), walkTo(x, z), spotNear() }
+// startWorld({ onInteract(spotId), onMove(x, z, ry, moving), canvas, inputBlocked() })
+//   -> { scene, camera, player, colliders, setLook(look), addObject(obj), walkTo(x, z, spotId?),
+//        spotNear(), setPaused(on) }
+// inputBlocked() is asked before any key or tap moves the player or interacts (true while a dialog is open).
+// setPaused(true) stops drawing frames, e.g. while a dialog covers the screen.
 // Throws if WebGL is unavailable, so the caller can fall back to the plain form.
 import * as THREE from 'three';
 import {
@@ -10,7 +13,7 @@ import {
   STATION_DESK, STATION_HOST, cellCenter,
 } from './layout.js';
 import { buildDesk, DESK_ITEMS, decorateStation, decorateLobby, makeLabel, makeHeadset } from './props.js';
-import { createAvatar, randomLook } from './avatar.js';
+import { createAvatar, disposeAvatar, randomLook } from './avatar.js';
 import { screenToFloor, stepToward, nearestSpot, findPath } from './touch.js';
 
 const HALF = CELL / 2;
@@ -37,7 +40,9 @@ const STAFF_LOOKS = {
 
 const isTyping = (el) => !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(el.tagName));
 
-export function startWorld({ onInteract = () => {}, onMove = () => {}, canvas = document.getElementById('world') } = {}) {
+export function startWorld({
+  onInteract = () => {}, onMove = () => {}, canvas = document.getElementById('world'), inputBlocked = () => false,
+} = {}) {
   // ---------- renderer / scene ----------
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -51,8 +56,14 @@ export function startWorld({ onInteract = () => {}, onMove = () => {}, canvas = 
   scene.background = new THREE.Color(PALETTE.night);
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
 
+  let paused = false;
   function resize() {
-    const w = window.innerWidth, h = window.innerHeight;
+    // Size from the canvas's CSS box (100dvh on phones), not the window, so the drawing buffer
+    // matches what is shown when browser chrome or the keyboard changes the viewport.
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width || window.innerWidth));
+    const h = Math.max(1, Math.round(rect.height || window.innerHeight));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
     const aspect = w / h;
     const view = aspect < 1 ? VIEW * 1.55 : VIEW; // portrait phones: pull back so the room fits
@@ -61,8 +72,11 @@ export function startWorld({ onInteract = () => {}, onMove = () => {}, canvas = 
     camera.top = view / 2;
     camera.bottom = -view / 2;
     camera.updateProjectionMatrix();
+    if (paused) renderer.render(scene, camera); // resizing clears the canvas
   }
   window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', resize);
+  window.visualViewport?.addEventListener('resize', resize);
   resize();
 
   // ---------- lights ----------
@@ -244,6 +258,7 @@ export function startWorld({ onInteract = () => {}, onMove = () => {}, canvas = 
 
   function setLook(look = {}) {
     player.remove(avatar.object3d);
+    disposeAvatar(avatar.object3d);
     avatar = createAvatar({ ...look, mug: false });
     player.add(avatar.object3d);
   }
@@ -278,7 +293,9 @@ export function startWorld({ onInteract = () => {}, onMove = () => {}, canvas = 
   // ---------- input ----------
   const keys = new Set();
   const onKeyDown = (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return; // browser shortcuts, not walking
     if (isTyping(e.target)) return;
+    if (inputBlocked()) { keys.clear(); return; }
     const k = e.key.toLowerCase();
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
     if (k === 'e' || k === 'enter' || k === ' ') {
@@ -296,6 +313,7 @@ export function startWorld({ onInteract = () => {}, onMove = () => {}, canvas = 
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     e.preventDefault();
+    if (inputBlocked()) return;
     const rect = canvas.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     const ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -340,7 +358,10 @@ export function startWorld({ onInteract = () => {}, onMove = () => {}, canvas = 
   const clock = new THREE.Clock();
 
   function tick() {
+    requestAnimationFrame(tick);
     const dt = Math.min(clock.getDelta(), 0.05);
+    if (paused) return;
+    if (inputBlocked() && keys.size) keys.clear();
     const p = player.position;
 
     move.set(0, 0, 0);
@@ -393,16 +414,26 @@ export function startWorld({ onInteract = () => {}, onMove = () => {}, canvas = 
     sun.target.position.copy(camTarget);
 
     renderer.render(scene, camera);
-    requestAnimationFrame(tick);
   }
   tick();
 
   const addObject = (obj) => { scene.add(obj); return obj; };
-  const api = { scene, camera, player, colliders, setLook, addObject, walkTo: (x, z) => walkTo(x, z), spotNear };
-  // Test hooks (used by the screenshot and e2e scripts).
-  window.__world = {
-    ...api, SPOTS,
-    teleport: (x, z) => { player.position.set(x, 0, z); path = []; snapCamera(); },
-  };
+  const setPaused = (on) => { paused = !!on; if (!paused) clock.getDelta(); };
+  const api = { scene, camera, player, colliders, setLook, addObject, walkTo: (x, z, spotId = null) => walkTo(x, z, spotId), spotNear, setPaused };
+  // Test hooks for the screenshot and e2e scripts, only with ?debug in the URL.
+  if (new URLSearchParams(location.search).has('debug')) {
+    window.__world = {
+      ...api, SPOTS,
+      teleport: (x, z) => { player.position.set(x, 0, z); path = []; pendingSpot = null; snapCamera(); },
+      // Where a spot is on screen, in CSS pixels.
+      screenOf: (spotId) => {
+        const s = SPOTS[spotId];
+        camera.updateMatrixWorld();
+        const v = new THREE.Vector3(s.x, 0, s.z).project(camera);
+        const r = canvas.getBoundingClientRect();
+        return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+      },
+    };
+  }
   return api;
 }
