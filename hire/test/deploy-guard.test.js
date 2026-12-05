@@ -4,6 +4,8 @@ import { stripJsonc, parseWranglerConfig, checkProdConfig } from '../scripts/dep
 
 const REAL_ID = '3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
 const safe = (o = {}) => ({
+  main: 'main' in o ? o.main : 'worker/prod.js',
+  ...(o.assets ? { assets: o.assets } : {}),
   vars: { TURNSTILE_SITEKEY: '0x4AAAAAAAbcdEFghIJklMNo', EMAIL_MODE: 'resend', NICK_EMAIL: 'me@nick.day', ...(o.vars || {}) },
   d1_databases: o.d1_databases || [{ binding: 'DB', database_name: 'hire', database_id: REAL_ID }],
   env: o.env || { test: { d1_databases: [{ binding: 'DB', database_name: 'hire-test-local', database_id: '00000000-0000-0000-0000-000000000000' }] } },
@@ -23,6 +25,10 @@ describe('stripJsonc', () => {
 describe('checkProdConfig', () => {
   it('a safe config passes', () => {
     expect(checkProdConfig(safe())).toEqual([]);
+  });
+  it('refuses a production entry that does not bundle public/', () => {
+    expect(checkProdConfig(safe({ main: 'worker/index.js' })).join()).toMatch(/main/);
+    expect(checkProdConfig(safe({ assets: { directory: './public' } })).join()).toMatch(/assets/);
   });
   it('refuses DEV in top-level vars', () => {
     expect(checkProdConfig(safe({ vars: { DEV: '1' } })).join()).toMatch(/DEV/);
@@ -49,15 +55,15 @@ describe('checkProdConfig', () => {
 });
 
 describe('the committed wrangler.jsonc', () => {
-  it('production vars are safe apart from the deploy-time placeholders', () => {
+  it('production config passes the deploy guard', () => {
     const cfg = repoConfig();
     expect(cfg.vars.EMAIL_MODE).toBe('resend');
     expect(cfg.vars.DEV).toBeUndefined();
     const problems = checkProdConfig(cfg);
-    // Only the two values Nick fills in at deploy remain, and the guard catches both.
-    expect(problems).toHaveLength(2);
-    expect(problems.join()).toMatch(/TURNSTILE_SITEKEY/);
-    expect(problems.join()).toMatch(/database_id/);
+    expect(problems).toEqual([]);
+    expect(cfg.vars.ACCESS_TEAM_DOMAIN).toMatch(/\.cloudflareaccess\.com$/);
+    expect(cfg.vars.ACCESS_AUD).toMatch(/^[0-9a-f]{64}$/);
+    expect(cfg.routes).toEqual([{ pattern: 'hire.nick.day', custom_domain: true }]);
   });
   it('env.test is local only: fake D1, no workers.dev, no routes', () => {
     const t = repoConfig().env.test;

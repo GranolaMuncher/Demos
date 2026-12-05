@@ -3,3 +3,4 @@ hire/node_modules/
 hire/.wrangler/
 hire/test-results/
 hire/playwright-report/
+hire/worker/generated/

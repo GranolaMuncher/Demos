@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { embedAssets } from './embed-assets.mjs';
 import path from 'node:path';
 
 // Removes // and /* */ comments and trailing commas outside strings, so JSON.parse can read JSONC.
@@ -56,6 +57,8 @@ export function checkProdConfig(cfg) {
   if (db && testDb && testDb.database_id === db.database_id) {
     problems.push('env.test DB shares the production database_id: the test env must stay local-only');
   }
+  if (cfg.main !== 'worker/prod.js') problems.push('main must be worker/prod.js (bundles public/ into the script)');
+  if (cfg.assets) problems.push('top-level "assets" must be absent: production serves public/ from the bundled script');
   return problems;
 }
 
@@ -80,7 +83,7 @@ function main() {
     for (const p of problems) console.error(`  - ${p}`);
     process.exit(1);
   }
-  console.log('deploy-guard: production config looks safe, running wrangler deploy');
+  console.log(`deploy-guard: production config looks safe; embedded ${embedAssets(root).length} files; running wrangler deploy`);
   // CLOUDFLARE_ENV would also select a wrangler environment; drop it so only the top level deploys.
   const { CLOUDFLARE_ENV, ...childEnv } = process.env;
   const r = spawnSync('npx', ['wrangler', 'deploy', ...extra], { cwd: root, stdio: 'inherit', env: childEnv });

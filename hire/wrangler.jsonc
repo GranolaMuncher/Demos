@@ -1,25 +1,25 @@
 {
   "name": "hire-nick-day",
-  "main": "worker/index.js",
+  // Production entry: worker/index.js plus the public/ files bundled into the script
+  // (scripts/embed-assets.mjs, run by `npm run deploy`). No "assets" block in production:
+  // the cloud deploy path can't use Cloudflare's separate asset upload. env.test keeps real ASSETS.
+  "main": "worker/prod.js",
   "compatibility_date": "2026-08-22",
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
-  },
   // PRODUCTION database. Put the real id here only; env.test below has its own fake local database.
   "d1_databases": [
-    { "binding": "DB", "database_name": "hire", "database_id": "<filled at deploy>", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "hire", "database_id": "2f288650-c66b-48d3-b59b-97d2b607ebf2", "migrations_dir": "migrations" }
   ],
   "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
   "triggers": { "crons": ["0 * * * *"] },
+  "routes": [{ "pattern": "hire.nick.day", "custom_domain": true }],
+  "workers_dev": false,
   // Production vars. Deploy only with `npm run deploy`: scripts/deploy-guard.mjs refuses while DEV is set,
   // EMAIL_MODE is not "resend", the sitekey is a placeholder or a Turnstile test key, or the D1 id is a placeholder.
   "vars": {
-    "TURNSTILE_SITEKEY": "REPLACE_AT_DEPLOY", // the real Turnstile sitekey for hire.nick.day
-    "ACCESS_TEAM_DOMAIN": "", // filled at deploy
-    "ACCESS_AUD": "", // filled at deploy
+    "TURNSTILE_SITEKEY": "0x4AAAAAAGg3ewEgl_wshU4j", // Turnstile widget "hire.nick.day" (public sitekey)
+    "ACCESS_TEAM_DOMAIN": "nickday-hire.cloudflareaccess.com",
+    "ACCESS_AUD": "19cfbf7328eadc0f0c5ba7e845f268744f3c77688b048b986209c5905a109455", // Access app "hire.nick.day admin"
     "NICK_EMAIL": "me@nick.day",
     "DIGEST_TZ": "America/Los_Angeles",
     "EMAIL_MODE": "resend"
@@ -29,6 +29,7 @@
   // its D1 is a separate, obviously fake database, and it has no workers.dev URL and no routes.
   "env": {
     "test": {
+      "main": "worker/index.js",
       "workers_dev": false,
       "assets": {
         "directory": "./public",

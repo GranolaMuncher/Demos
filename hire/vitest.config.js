@@ -12,6 +12,7 @@ export const NODE_TESTS = [
   'test/api.test.js',
   'test/net.test.js',
   'test/deploy-guard.test.js',
+  'test/static.test.js',
 ];
 
 const migrations = await readD1Migrations(path.resolve('migrations'));
