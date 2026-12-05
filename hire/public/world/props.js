@@ -125,6 +125,7 @@ function vertexMat(rough, metal) {
 }
 // Merge every static mesh under root into one mesh per (material, shadow) pair.
 const _m4 = new THREE.Matrix4();
+const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _yAxis = new THREE.Vector3(0, 1, 0);
 const SMALL_CASTER = 0.2;
 const _v3 = new THREE.Vector3();
 function bake(root) {
@@ -1184,6 +1185,9 @@ export function buildDesk({ id, label: text, color, items = null }) {
       fillMat.opacity = t * (0.22 + 0.06 * Math.sin(time * 5));
       const s = 1 + 0.04 * Math.sin(time * 5);
       marker.scale.set(s, 1, s);
+      // Billboard about y: face the camera (yaw PI/4) whatever way the desk is turned.
+      group.getWorldQuaternion(_q1);
+      arrow.quaternion.copy(_q1.invert()).multiply(_q2.setFromAxisAngle(_yAxis, PI / 4));
       arrow.position.y = 3.0 + 0.12 * t + Math.sin(time * 3.2) * 0.09;
       arrow.scale.setScalar(t);
     }
@@ -2016,7 +2020,7 @@ export function decorateStation(room) {
       deskRug();
       at(-7.55, -7.6, 0, safe, r);
       piggyBank(G(ctx.group, -6.3, 0, -8.2), 0, 0, 0, 0.4);
-      at(-7.7, -5.6, HALF_PI, cashPallet, r);
+      at(-7.7, -1.2, HALF_PI, cashPallet, r); // under the window, out from behind the room sign
       for (let i = 0; i < 3; i++) wall('N', -4.6 + i * 0.58, filingCabinet, r, { h: 1.25, w: 0.56, d: 0.6, drawers: 3, color: i % 2 ? 0x9fb48f : 0xb3c2a3, open: i === 1 });
       at(-0.8, -6.4, 0.35, easelChart, r, A, { title: 'PAY BANDS' });
       mount('N', 3.6, wallArt, r, { w: 0.9, h: 0.65, y0: 1.45, accent: A });
@@ -2067,8 +2071,8 @@ export function decorateStation(room) {
         at(x, 4.6, PI, workstation, r, A, { kind: 'dev', chair: 0x3d4a6b });
         at(x, 2.5, 0, workstation, r, A, { kind: 'dev', chair: 0x3d4a6b });
       }
-      at(-0.6, 6.6, -0.2, dashboardScreen, r, A);
-      at(1.4, 7.6, 0, bigPlant, r, { kind: 'snake', s: 0.85, pot: P.cream });
+      at(-6.4, 6.6, 0, dashboardScreen, r, A); // by the drafting table, clear of the lobby doorway
+      at(-3.2, 8.0, 0, bigPlant, r, { kind: 'snake', s: 0.85, pot: P.cream });
       at(-8.1, 8.1, 0, floorLamp, {});
       wall('E', -5.2, filingCabinet, r, { h: 0.8, w: 0.55, d: 0.55, drawers: 2, color: 0xa9b8cf });
       wall('E', 5.2, planterBox, r, { w: 1.4 });
@@ -2115,7 +2119,7 @@ export function decorateStation(room) {
       deskRug(5.0, 3.8);
       mount('W', -4.4, pinboard, r, A, { w: 3.6, h: 1.9, y0: 0.95 });
       mount('N', -4.8, wallClocks, r, A);
-      at(-6.2, -6.4, 0, floorGlobe);
+      at(-5.6, 0.6, 0, floorGlobe); // out from behind the room sign
       // the gate: departures board and two rows of seats
       at(4.4, -6.5, 0, departuresBoard, r, A);
       at(4.4, -3.55, PI, gateSeats, r, mix(A, P.ink, 0.25));
