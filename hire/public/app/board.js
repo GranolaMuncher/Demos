@@ -75,6 +75,9 @@ export function createBoard({ api, flow }) {
       if (msg.t === 'note' && validNote(msg.note)) {
         setNotes([msg.note, ...board.notes.filter((n) => n.noteId !== msg.note.noteId)]);
       } else if (msg.t === 'note_removed' && typeof msg.noteId === 'string') {
+        // Mine was taken down (by Nick, or by me on another device): forget it, even if it was
+        // older than the 50 notes shown.
+        if (msg.noteId === board.mineId) flow.setMyNote(null);
         if (!board.notes.some((n) => n.noteId === msg.noteId)) return false;
         setNotes(board.notes.filter((n) => n.noteId !== msg.noteId));
       } else return false;

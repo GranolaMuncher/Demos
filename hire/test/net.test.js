@@ -118,7 +118,7 @@ describe('board store', () => {
 
   it('loads, then keeps live notes newest first, replacing a recruiter\'s old note', async () => {
     const api = { getNotes: vi.fn(async () => ({ notes: [note('a', 2), note('b', 1)] })) };
-    const board = createBoard({ api, flow, storage: null });
+    const board = createBoard({ api, flow });
     const seen = vi.fn();
     board.on(seen);
     await board.load();
@@ -133,7 +133,7 @@ describe('board store', () => {
   });
 
   it('keeps at most 50 notes', () => {
-    const board = createBoard({ api: {}, flow, storage: null });
+    const board = createBoard({ api: {}, flow });
     for (let i = 0; i < 60; i++) board.apply({ t: 'note', note: note(`n${i}`, i) });
     expect(board.notes).toHaveLength(50);
     expect(board.notes[0].noteId).toBe('n59');
@@ -142,7 +142,7 @@ describe('board store', () => {
   it('a note that arrives live while the board is loading is kept', async () => {
     let resolve;
     const api = { getNotes: () => new Promise((r) => { resolve = r; }) };
-    const board = createBoard({ api, flow, storage: null });
+    const board = createBoard({ api, flow });
     const p = board.load();
     board.apply({ t: 'note', note: note('live', 5) });
     resolve({ notes: [note('old', 1)] });
@@ -175,6 +175,19 @@ describe('board store', () => {
     expect(f.myNote).toBeNull();
     expect(board.notes.find((n) => n.noteId === 'n1')).toBeUndefined();
     f.signOut();
+    expect(board.mine).toBeNull();
+  });
+
+  it('a live note_removed for my own note (admin, or another device) forgets it', () => {
+    const f = { canPin: true, submissions: [], myNote: { noteId: 'n1', text: 'hi', show_tier: false },
+      setMyNote: vi.fn((n) => { f.myNote = n; }) };
+    const board = createBoard({ api: {}, flow: f });
+    board.apply({ t: 'note', note: note('n1', 1) });
+    board.apply({ t: 'note', note: note('n2', 2) });
+    board.apply({ t: 'note_removed', noteId: 'n2' }); // someone else's: mine stays
+    expect(f.setMyNote).not.toHaveBeenCalled();
+    board.apply({ t: 'note_removed', noteId: 'n1' });
+    expect(f.setMyNote).toHaveBeenCalledWith(null);
     expect(board.mine).toBeNull();
   });
 
