@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Fluency Program · interactive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- Theme: change --accent to suit the company ---------- */
+:root{
+  --accent:#5b3fd6;--accent-ink:#fff;--accent-soft:#eeeafd;
+  --bg:#f6f5f1;--panel:#fff;--ink:#17181c;--mute:#5f626b;--edge:#e2e0d8;--soft:#efeee8;
+  --ok:#1d7a4f;--okbg:#e3f3ea;--warn:#9a6200;--warnbg:#fbf0d6;--hi:#b4321f;--hibg:#fae3de;
+  --radius:12px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --accent:#b1a2ff;--accent-ink:#14102b;--accent-soft:#262143;
+  --bg:#121316;--panel:#1b1c20;--ink:#eeeff2;--mute:#a2a5ae;--edge:#2c2e34;--soft:#22242a;
+  --ok:#5fd39a;--okbg:#173327;--warn:#f0bb52;--warnbg:#3a2d12;--hi:#ff8a75;--hibg:#3d1d18;
+}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.12}
+h1{font-size:clamp(28px,4.2vw,44px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;text-wrap:balance}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+h1:focus,h2:focus{outline:none}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.app{max-width:1100px;margin:0 auto;padding:clamp(20px,3.5vw,44px) max(5vw,16px) 64px}
+.kicker{font:500 13px/1.3 "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.lede{color:var(--mute);margin-top:12px;max-width:66ch;font-size:17px}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:var(--radius);padding:clamp(14px,2vw,20px)}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);font:600 16px/1.2 "Inter Tight",system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--mute)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{filter:brightness(1.08);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default;filter:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* setup */
+.setup-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plan li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:baseline}
+.plan .n{font:500 13px "IBM Plex Mono",monospace;color:var(--mute)}
+.meta{margin-top:14px;font-size:14px;color:var(--mute)}
+
+/* rail */
+.rail{margin:0 0 22px;overflow-x:auto;scrollbar-width:thin}
+.rail ol{list-style:none;margin:0;padding:2px;display:flex;gap:8px;min-width:max-content}
+.rail button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);color:var(--mute);font:600 14px/1.2 "Inter Tight",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.rail .dot{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);font:500 12px "IBM Plex Mono",monospace;color:var(--ink)}
+.rail button[data-done="true"] .dot{background:var(--okbg);color:var(--ok)}
+.rail button[aria-current="step"]{border-color:var(--accent);color:var(--ink);box-shadow:0 0 0 1px var(--accent)}
+.rail button[aria-current="step"] .dot{background:var(--accent);color:var(--accent-ink)}
+
+/* step */
+.stephead{margin-bottom:18px}
+.stephead .frame{color:var(--mute);margin-top:8px;max-width:70ch}
+.after{margin-top:16px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 var(--radius) var(--radius) 0;padding:14px 16px}
+.after b{display:block;font-size:13px;font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:4px}
+.stepnav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+/* closing */
+.points{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.points li{padding-left:22px;position:relative}
+.points li::before{content:"";position:absolute;left:0;top:.6em;width:10px;height:10px;border-radius:3px;background:var(--accent)}
+
+@media (max-width:760px){.setup-grid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Block styles ---------- */
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:12px 0 0}
+.facts dt{color:var(--mute);font-size:14px}
+.facts dd{margin:0;font-weight:600}
+@media(max-width:520px){.facts{grid-template-columns:minmax(0,1fr);gap:2px}.facts dd{margin-bottom:8px}}
+.call-choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.call-choice[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
+.call-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.call-rec{border-color:var(--accent)}
+.lever-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+.lever-panel{display:grid;gap:16px}
+.lever-top{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.lever input[type=range]{width:100%;margin-top:6px;accent-color:var(--accent);min-height:28px}
+.lever-out{display:grid;gap:10px}
+.tile{display:grid;gap:2px}
+.tile b{font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1}
+@media (max-width:760px){.call-compare,.lever-grid{grid-template-columns:minmax(0,1fr)}}
+.runbox{display:grid;gap:12px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.log:empty{display:none}
+.log li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:8px;background:var(--soft);animation:logIn .25s ease-out}
+.log .at{color:var(--mute);font-size:13px;padding-top:2px}
+.checkpoint{margin-top:12px;border-color:var(--warn);background:var(--warnbg)}
+.checkpoint .kicker{color:var(--warn)}
+.checkpoint [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
+@keyframes logIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.tally{display:flex;gap:24px;flex-wrap:wrap;margin:0 0 12px}
+.tally b{font-size:20px;margin-left:4px}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.qitem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:6px 16px;align-items:center}
+.qitem[data-decision="accept"]{border-color:var(--ok)}
+.qitem[data-decision="override"]{border-color:var(--warn)}
+.qitem [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.qnote{grid-column:1/-1;color:var(--mute)}
+.qsuggest .kicker{font-size:11px}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.bgrid [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.bgrid [data-tried="true"]::after{content:"tried";font:500 11px "IBM Plex Mono",monospace;color:var(--mute);margin-left:6px}
+.binput{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--soft);white-space:pre-wrap;word-break:break-word;font-size:13px}
+.bresult.caught{border-color:var(--ok);background:var(--okbg)}
+.bresult.caught .kicker{color:var(--ok)}
+@media (max-width:760px){.qitem,.bgrid{grid-template-columns:minmax(0,1fr)}}
+/* BLOCK-CSS */
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<main class="app">
+  <section data-screen="setup" aria-labelledby="setup-title"></section>
+  <section data-screen="step" hidden></section>
+  <section data-screen="closing" hidden aria-labelledby="closing-title"></section>
+</main>
+<script>
+/* =====================================================================
+   DEMO: everything a copy of this starter changes lives here.
+   - steps: 2 to 4 is the sweet spot. Each step names one block:
+     call | levers | run | queue | break  (see BLOCKS below for data shapes)
+   - hasOriginal: true when this demo sits in d/<slug>/v2/ next to an
+     original dashboard at d/<slug>/ (new-demo-v2.sh sets it).
+   ===================================================================== */
+// Program model (sample data for a fictional insurer, not Workera's or a customer's).
+// Completion today by role; teams whose manager finished complete at 1.4x the rate.
+const ROLES = [
+  { role: 'Claims adjusters', n: 900, done: 690 },
+  { role: 'Underwriters', n: 620, done: 505 },
+  { role: 'Customer service leads', n: 430, done: 240 },
+];
+const MANAGERS = 450, TOTAL = 2400, MGR_NOW = 0.4;
+const num = (v) => Math.round(v).toLocaleString('en-US');
+
+const DEMO = {
+  hasOriginal: true,
+  setup: {
+    kicker: 'Skills Strategy · an interactive demo for Workera',
+    title: 'You run an AI fluency program for a large insurer. Week 6 of 12.',
+    body: "The COO is sponsoring an AI fluency program for 2,400 people in four roles: claims adjusters, underwriters, customer service leads and people managers. At week 12 your readout decides where next year's $4M training budget goes, and whether claims can roll out AI. Make the calls a Skills Strategist makes on the way there. The insurer, people and numbers are made up.",
+    duration: 'About 6 minutes',
+    cta: 'Open the program →',
+  },
+  steps: [
+    {
+      title: 'Is claims ready for AI?',
+      frame: "Claims wants to start its AI rollout this quarter. The COO asks for your view before the vendor licences are signed.",
+      block: 'call',
+      data: {
+        situation: {
+          title: 'Claims AI rollout · go or hold?',
+          facts: [
+            ['The plan', 'AI writes each claim summary, including fraud flags; 900 adjusters review them'],
+            ['Adjusters proficient at judging AI output', '34%, up from 22% at baseline'],
+            ['Adjusters proficient at redesigning their work', '22%'],
+            ['Custom claims scenarios', 'Built for this program, because nothing off the shelf tests fraud flags in AI summaries'],
+          ],
+        },
+        choices: [
+          { id: 'go', label: 'Go now, with training alongside' },
+          { id: 'hold', label: 'Hold one quarter, with a 60% bar' },
+          { id: 'check', label: 'Go, with every summary double-checked' },
+        ],
+        recommended: 'hold',
+        why: "The rollout's value depends on adjusters catching what the AI gets wrong, and at 34% most can't yet. A hold with a stated bar turns \"not yet\" into a date: if adjusters reach 60% on judging AI output next quarter, the rollout goes.",
+        outcomes: {
+          go: 'Licences start, and two in three adjusters approve AI summaries they cannot reliably check. The first missed fraud flag sets the rollout back further than a quarter.',
+          hold: 'The COO holds the rollout one quarter and moves training money to output-review practice. Go or no-go is decided next quarter against the 60% bar.',
+          check: 'Safer, but checking every summary by hand removes the time saving the rollout was for, and it never shows when adjusters are ready.',
+        },
+      },
+      after: 'A skills program earns its budget by changing a decision. "Hold, and here is the bar to go" is more useful to a sponsor than "people are learning".',
+    },
+    {
+      title: 'Close the gaps before the readout',
+      frame: 'Six weeks to the readout. The goal is 75% of people assessed, and the claims rollout needs adjusters at 60%. Move the levers to see what it takes.',
+      block: 'levers',
+      data: {
+        levers: [
+          { id: 'mgr', label: 'People managers who finish', min: 20, max: 100, step: 5, value: 40, unit: '%' },
+          { id: 'shift', label: 'Budget moved to output-review practice', min: 0, max: 1500, step: 100, value: 600, format: (v) => '$' + v + 'K' },
+          { id: 'expand', label: 'Phase 2: people added in IT and finance', min: 0, max: 1800, step: 300, value: 1800, format: (v) => num(v) },
+        ],
+        compute: (v) => {
+          const m = v.mgr / 100;
+          // Each role's rate without the manager effect, so today's numbers hold at 40%.
+          const others = ROLES.reduce((n, r) => n + r.n * Math.min(1, (r.done / r.n) / (1 + 0.4 * MGR_NOW) * (1 + 0.4 * m)), 0);
+          const assessed = others + MANAGERS * m, pct = Math.round(assessed / TOTAL * 100);
+          const judging = Math.round(34 + 6 + v.shift * 0.035);
+          return [
+            { label: 'People assessed (goal 75%)', value: `${num(assessed)} of 2,400 · ${pct}%` + (pct >= 75 ? ' ✓' : ' ✗') },
+            { label: 'Adjusters judging AI output, next quarter', value: `${judging}% · ` + (judging >= 60 ? 'claims rollout goes' : 'below the 60% bar') },
+            { label: "Next year's program", value: `${num(TOTAL + v.expand)} people in ${v.expand ? 6 : 4} roles` },
+          ];
+        },
+        note: 'Sample model: teams whose manager finished complete at 1.4 times the rate, and each $100K of output-review practice adds about 3.5 points for adjusters, as in the pilot region.',
+      },
+      after: "Managers are the cheapest lever: each one who finishes pulls their team along. The budget shift is what gets adjusters over the rollout bar, and the expansion is what the Account Manager takes into the renewal.",
+    },
+    {
+      title: 'Draft the readout',
+      frame: 'Readout prep used to take two days. Press play to watch the workflow pull the data, run the checks and draft. It stops once, where a person has to decide.',
+      block: 'run',
+      data: {
+        tickMs: 800,
+        events: [
+          { at: '9:00', text: 'Pulled 4 roles, 1,615 completed assessments, 4 skills, baseline and current.' },
+          { at: '9:01', text: 'Privacy check: manager views grouped into teams of 8 or more; no individual scores shown. ✓' },
+          { at: '9:01', text: 'Change check: no result moved more than 15 points since last month. ✓' },
+          { at: '9:02', text: 'Size check: "Customer service leads · Northeast" has 24 people, under the 30-person floor.' },
+        ],
+        checkpoint: {
+          afterEvent: 4,
+          question: 'The VP of Talent Development asked to see the Northeast by name. The rule hides groups under 30. What goes in the readout?',
+          options: [
+            { id: 'rule', label: 'Show it only inside the East total, and tell the VP why', continueWith: [
+              { at: '9:05', text: 'Northeast counted in the East region total (112 people).' },
+              { at: '9:06', text: 'Note for the VP: the floor stops anyone being identified, and the East view answers the same question.' },
+              { at: '9:10', text: 'Draft: summary, 3 gaps, 4 recommendations, every claim linked to a table cell.' },
+              { at: '9:11', text: 'One claim removed: "adjusters are ready for rollout" had no supporting number.' },
+            ] },
+            { id: 'show', label: 'Show it this once: the VP asked', continueWith: [
+              { at: '9:05', text: 'Northeast shown: 24 people, 3 of them under 20% on safe use of data.' },
+              { at: 'Day 2', text: 'A team lead works out who the three are from their start dates.' },
+              { at: 'Day 3', text: 'HR asks for the slide to be pulled. Fewer people start the next assessment.' },
+            ] },
+            { id: 'drop', label: 'Leave the Northeast out of the readout', continueWith: [
+              { at: '9:05', text: 'The readout reports 1,591 assessed. The learning system says 1,615.' },
+              { at: 'Week 12', text: "The VP's analyst spots the gap, and the meeting starts with questions about the numbers." },
+            ] },
+          ],
+        },
+      },
+      after: "The checks and the draft took minutes. The one decision a person had to make was a privacy call, and a rule agreed before launch had already settled it. The strategist's time goes into the conversation with the sponsor, not the slides.",
+    },
+    {
+      title: 'Check the draft',
+      frame: 'The draft cites a number for every claim. Read four of its claims with the checker\'s note, and accept the note or edit the claim yourself.',
+      block: 'queue',
+      data: {
+        aiMinutes: 2,
+        items: [
+          { id: 'gap', title: '"Judging AI output is under 50% proficient for three of four roles."', detail: 'Cites: adjusters 34%, underwriters 51%, service leads 41%, managers 29%', suggestion: 'Keep it. The numbers match the table', manualMinutes: 20, overrideNote: 'Fine to reword it, as long as the four numbers stay with it.' },
+          { id: 'fast', title: '"Underwriters improved fastest, by 15 points."', detail: 'Cites: underwriters 40% → 55% on average, against 12 to 15 points for the other roles', suggestion: 'Keep it. It supports the expansion to IT and finance', manualMinutes: 20, overrideNote: 'Fair: a 15-point lead over 14 points is close. You soften it to "underwriters improved as fast as anyone".' },
+          { id: 'mgr', title: '"Teams complete 1.4 times as often when their manager has finished."', detail: 'Cites: completion by manager status', suggestion: 'Keep it, and add that this is a link, not proof that managers cause it', manualMinutes: 20 },
+          { id: 'ready', title: '"Customer service leads are ready for AI tools."', detail: 'Cites: safe use of data, 64%', suggestion: 'Rewrite it: one skill at 64% isn\'t readiness, and judging AI output is at 41%. Suggested: "Service leads use data safely (64%) but need practice judging AI output (41%)"', manualMinutes: 20 },
+        ],
+      },
+      after: 'Because the draft had to cite a number for every claim, checking it took minutes. You still rewrote the one claim the numbers did not support. The strategist owns every sentence that reaches the sponsor.',
+    },
+    {
+      title: 'Try to misuse the results',
+      frame: 'Skills data is personal. Try the requests a strategist actually gets, and see which agreed rule answers each one.',
+      block: 'break',
+      data: {
+        cleanRun: "Results feed each person's skills profile in the HR system. Managers see team views, the sponsor sees roles and regions, and no one sees another person's score.",
+        inputs: [
+          { id: 'perf', label: 'Use the scores in performance reviews', input: 'HR: "Can we pull each adjuster\'s score into their review?"', caughtBy: 'Development only, agreed in discovery', whatTheySee: 'The data agreement signed with HR and Legal says results are for development, never for ratings. People were told that when they were invited, and it is part of why 1,615 of them took part.' },
+          { id: 'small', label: 'A manager wants their team of 5', input: 'Team view requested · 5 people', caughtBy: 'Teams of 8 or more', whatTheySee: 'Teams under 8 roll up to the next level. With 5 people, a team average is close to an individual score.' },
+          { id: 'spin', label: 'Make the readout sound better', input: 'Sponsor: "Can we say adjusters are ready?"', caughtBy: 'Every claim cites a number', whatTheySee: 'The readout can only say what a table supports: adjusters are at 34% on judging AI output, against a 60% bar. It says "not yet, and here is when".' },
+          { id: 'jump', label: 'A result that jumps', input: 'Underwriters · prompting: up 31 points in a month', caughtBy: 'The 15-point flag', whatTheySee: 'Held out of the draft until the strategist checks it. Here a pilot group had been counted twice, and the duplicate results were removed.' },
+        ],
+      },
+      after: 'The rules that protect people were written down before launch and are checked by the workflow, so the answer to a tempting request is already agreed, not argued in the moment.',
+    },
+  ],
+  closing: {
+    kicker: 'Week 12: the readout',
+    title: "The recommendation for the COO and Workera's account team",
+    body: 'Shift training toward judging AI output, hold the claims AI rollout one quarter, fix manager adoption, and propose expanding to IT and finance.',
+    points: [
+      'Judging AI output is under 50% proficient for three of four roles. Claims adjusters, who would review AI claim summaries, are at 34%.',
+      'The claims rollout waits one quarter, with a stated bar: 60% on judging AI output.',
+      'Managers finish least (40%), and their teams follow them: a 20-minute manager track and a note from the COO.',
+      'The readout is drafted in hours with every claim cited, and the strategist owns every recommendation.',
+    ],
+    cta: "This is how I'd run an AI fluency program as a Skills Strategist at Workera. Sample data only: the customer, roles, skills, numbers and budget are made up to show the approach; none of it is Workera or customer data. Not affiliated with Workera.",
+  },
+};
+
+/* ---------- Small helpers ---------- */
+function h(tag, attrs, children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of [].concat(children ?? [])) if (c != null && c !== false) e.append(c);
+  return e;
+}
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Blocks ----------
+   BLOCKS[name](root, data, done, prev) builds into root.
+   - call done(result) when the reader has finished the interaction
+   - prev is the earlier result (or unfinished draft) when the reader comes back: show it
+   - call save(draft) to keep unfinished work if the reader leaves mid-way
+   - may return a cleanup function, called when the reader leaves      */
+const BLOCKS = {
+  /* Make the call. data: { situation: { title, facts: [[label, value]] },
+     choices: [{ id, label }], recommended: id, why, outcomes: { [id]: text } }
+     result: { choice } */
+  call(root, data, done, prev) {
+    const label = (id) => data.choices.find((c) => c.id === id)?.label || id;
+    const reveal = h('div', { class: 'call-reveal', 'aria-live': 'polite' });
+    const buttons = data.choices.map((c) => h('button', {
+      class: 'btn call-choice', type: 'button', 'data-choice': c.id, 'aria-pressed': 'false',
+      onclick: () => choose(c.id),
+    }, c.label));
+    function choose(id) {
+      for (const b of buttons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.choice === id)); }
+      const same = id === data.recommended;
+      reveal.replaceChildren(h('div', { class: 'call-compare' }, [
+        h('div', { class: 'panel call-side' }, [
+          h('p', { class: 'kicker', text: 'Your call' }),
+          h('h3', { style: 'margin-top:6px', text: label(id) }),
+          h('p', { class: 'muted', style: 'margin-top:6px', text: data.outcomes?.[id] || '' }),
+        ]),
+        h('div', { class: 'panel call-side call-rec' }, [
+          h('p', { class: 'kicker', text: same ? "The evidence agrees" : "What the evidence says" }),
+          h('h3', { style: 'margin-top:6px', text: label(data.recommended) }),
+          same ? null : h('p', { class: 'muted', style: 'margin-top:6px', text: data.outcomes?.[data.recommended] || '' }),
+          h('p', { style: 'margin-top:8px', text: data.why }),
+        ]),
+      ]));
+      done({ choice: id });
+    }
+    const s = data.situation || {};
+    root.append(
+      h('div', { class: 'panel call-card' }, [
+        h('h3', { text: s.title }),
+        h('dl', { class: 'facts' }, (s.facts || []).flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])),
+      ]),
+      h('div', { class: 'call-choices', role: 'group', 'aria-label': 'Your call' }, buttons),
+      reveal,
+    );
+    if (prev) choose(prev.choice);
+  },
+
+  /* Pull the levers. data: { levers: [{ id, label, min, max, step, value, unit }],
+     compute: (values) => [{ label, value }], note }
+     result: the values object */
+  levers(root, data, done, prev, save) {
+    const values = Object.fromEntries(data.levers.map((l) => [l.id, prev?.[l.id] ?? l.value]));
+    const out = h('div', { class: 'lever-out', 'data-output': true, 'aria-live': 'polite' });
+    const fmt = (l, v) => (l.format ? l.format(v) : `${v}${l.unit || ''}`);
+    function update() {
+      out.replaceChildren(...data.compute({ ...values }).map((o) =>
+        h('div', { class: 'panel tile' }, [h('span', { class: 'muted small', text: o.label }), h('b', { text: o.value })])));
+    }
+    const controls = data.levers.map((l) => {
+      const id = 'lever-' + l.id;
+      const shown = h('span', { class: 'mono lever-val', text: fmt(l, values[l.id]) });
+      const input = h('input', {
+        type: 'range', id, min: l.min, max: l.max, step: l.step ?? 1, value: values[l.id], 'data-lever': l.id,
+        oninput: (e) => { values[l.id] = Number(e.target.value); shown.textContent = fmt(l, values[l.id]); update(); save({ ...values }); },
+      });
+      return h('div', { class: 'lever' }, [h('div', { class: 'lever-top' }, [h('label', { for: id, text: l.label }), shown]), input]);
+    });
+    root.append(h('div', { class: 'lever-grid' }, [
+      h('div', { class: 'panel lever-panel' }, [
+        ...controls,
+        data.note ? h('p', { class: 'muted small', text: data.note }) : null,
+        h('div', { class: 'row' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => done({ ...values }) }, 'Use these numbers')),
+      ]),
+      out,
+    ]));
+    update();
+  },
+  /* Watch it run. data: { events: [{ at, text }], tickMs (default 700),
+     checkpoint: { afterEvent, question, options: [{ id, label, continueWith: [{ at, text }] }] } }
+     Plays events[0..afterEvent), pauses for the reader's sign-off, then plays the
+     chosen option's continueWith followed by any remaining events.
+     result: { option } */
+  run(root, data, done, prev, save) {
+    const cp = data.checkpoint || null;
+    const cut = cp ? (cp.afterEvent ?? data.events.length) : data.events.length;
+    const before = data.events.slice(0, cut), rest = data.events.slice(cut);
+    const tick = data.tickMs ?? 700;
+    let timer = null, queue = [], onEmpty = null;
+    const log = h('ol', { class: 'log', 'aria-live': 'polite' });
+    const play = h('button', { class: 'btn btn-primary', type: 'button', 'data-play': true, onclick: start }, '▶ Play');
+    const skip = h('button', { class: 'btn', type: 'button', 'data-skip': true, hidden: true, onclick: flush }, 'Skip ahead');
+    const optButtons = cp ? cp.options.map((o) => h('button', {
+      class: 'btn', type: 'button', 'data-option': o.id, 'aria-pressed': 'false', onclick: () => decide(o.id),
+    }, o.label)) : [];
+    const checkpoint = cp ? h('div', { class: 'panel checkpoint', 'data-checkpoint': true, hidden: true }, [
+      h('p', { class: 'kicker', text: 'Needs you' }),
+      h('h3', { style: 'margin-top:6px', text: cp.question }),
+      h('div', { class: 'row', style: 'margin-top:12px' }, optButtons),
+    ]) : null;
+
+    const line = (ev) => h('li', {}, [h('span', { class: 'mono at', text: ev.at }), h('span', { text: ev.text })]);
+    const stop = () => { clearTimeout(timer); timer = null; };
+    function stepQueue() {
+      if (!queue.length) { stop(); skip.hidden = true; const f = onEmpty; onEmpty = null; f?.(); return; }
+      log.append(line(queue.shift()));
+      timer = setTimeout(stepQueue, tick);
+    }
+    function playList(list, then) {
+      queue = list.slice(); onEmpty = then;
+      if (reducedMotion()) { flush(); return; }
+      skip.hidden = false;
+      stepQueue();
+    }
+    function flush() { stop(); for (const ev of queue) log.append(line(ev)); queue = []; stepQueue(); }
+    function atCheckpoint() { if (checkpoint) checkpoint.hidden = false; else done({ option: null }); }
+    function start() { play.hidden = true; playList(before, atCheckpoint); }
+    function decide(id) {
+      for (const b of optButtons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.option === id)); }
+      save({ option: id });
+      const opt = cp.options.find((o) => o.id === id);
+      playList([...(opt?.continueWith || []), ...rest], () => done({ option: id }));
+    }
+
+    root.append(
+      h('div', { class: 'panel runbox' }, [
+        h('div', { class: 'row' }, [play, skip]),
+        log,
+      ]),
+      checkpoint,
+    );
+    if (prev) {
+      play.hidden = true;
+      for (const ev of before) log.append(line(ev));
+      if (checkpoint) {
+        checkpoint.hidden = false;
+        const opt = cp.options.find((o) => o.id === prev.option);
+        for (const b of optButtons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.option === prev.option)); }
+        for (const ev of [...(opt?.continueWith || []), ...rest]) log.append(line(ev));
+      }
+      done(prev); // a sign-off made before leaving counts as finished
+    }
+    return stop;
+  },
+  /* Clear the queue. data: { aiMinutes, items: [{ id, title, detail, suggestion,
+     manualMinutes, overrideNote? }] }. Accept takes the AI suggestion; Override
+     keeps it with a person. Minutes saved = manualMinutes - aiMinutes per accepted item.
+     result: { [id]: 'accept' | 'override' } */
+  queue(root, data, done, prev, save) {
+    const decisions = { ...(prev || {}) };
+    const ai = data.aiMinutes ?? 0;
+    const tally = h('p', { class: 'panel tally', 'data-tally': true, 'aria-live': 'polite' });
+    function updateTally() {
+      const ids = Object.keys(decisions);
+      const saved = data.items.filter((it) => decisions[it.id] === 'accept').reduce((n, it) => n + Math.max(0, (it.manualMinutes || 0) - ai), 0);
+      tally.replaceChildren(
+        h('span', {}, ['Cleared ', h('b', { text: `${ids.length} / ${data.items.length}` })]),
+        h('span', {}, ['Time saved ', h('b', { text: `${saved} min` })]),
+      );
+    }
+    const cards = data.items.map((it) => {
+      const note = h('p', { class: 'small qnote', hidden: true });
+      const card = h('li', { class: 'panel qitem', 'data-item': it.id });
+      const btn = (kind, text) => h('button', { class: 'btn', type: 'button', 'data-kind': kind, 'aria-pressed': 'false', onclick: () => decide(kind) }, text);
+      const accept = btn('accept', "\u2713 Accept the note"), override = btn('override', "Edit it myself");
+      function decide(kind, silent) {
+        decisions[it.id] = kind;
+        card.dataset.decision = kind;
+        accept.setAttribute('aria-pressed', String(kind === 'accept'));
+        override.setAttribute('aria-pressed', String(kind === 'override'));
+        note.hidden = false;
+        note.textContent = kind === 'accept' ? `Accepted. ${it.suggestion}.` : (it.overrideNote || "You'd handle this one yourself.");
+        updateTally();
+        if (silent) return;
+        save({ ...decisions });
+        if (Object.keys(decisions).length === data.items.length) done({ ...decisions });
+      }
+      card.append(
+        h('div', { class: 'qmain' }, [h('h3', { text: it.title }), h('p', { class: 'muted small', text: it.detail })]),
+        h('p', { class: 'qsuggest small' }, [h('span', { class: 'kicker', text: "Checker " }), it.suggestion]),
+        h('div', { class: 'row' }, [accept, override]),
+        note,
+      );
+      if (decisions[it.id]) decide(decisions[it.id], true);
+      return card;
+    });
+    root.append(tally, h('ul', { class: 'qlist' }, cards));
+    updateTally();
+  },
+
+  /* Break it. data: { cleanRun, inputs: [{ id, label, input, caughtBy, whatTheySee }] }
+     result: ids tried, in order */
+  break(root, data, done, prev) {
+    const tried = [...(prev || [])];
+    let selected = null;
+    const result = h('div', { class: 'panel bresult', 'data-result': true, 'aria-live': 'polite' }, [
+      h('p', { class: 'kicker', text: 'Normal run' }), h('p', { style: 'margin-top:6px', text: data.cleanRun || '' }),
+    ]);
+    const preview = h('pre', { class: 'mono binput', hidden: true });
+    const run = h('button', { class: 'btn btn-primary', type: 'button', 'data-run': true, disabled: true, onclick: () => fire(selected) }, '▶ Run it');
+    const buttons = data.inputs.map((inp) => h('button', {
+      class: 'btn', type: 'button', 'data-input': inp.id, 'aria-pressed': 'false', 'data-tried': tried.includes(inp.id) ? 'true' : null,
+      onclick: () => select(inp.id),
+    }, inp.label));
+    function select(id) {
+      selected = id;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.input === id));
+      preview.hidden = false;
+      preview.textContent = data.inputs.find((i) => i.id === id).input;
+      run.disabled = false;
+    }
+    function show(id) {
+      const inp = data.inputs.find((i) => i.id === id);
+      result.replaceChildren(
+        h('p', { class: 'kicker', text: 'Caught by' }),
+        h('h3', { style: 'margin-top:6px', text: inp.caughtBy }),
+        h('p', { class: 'muted', style: 'margin-top:8px', text: 'What the person sees' }),
+        h('p', { text: inp.whatTheySee }),
+      );
+      result.classList.add('caught');
+    }
+    function fire(id) {
+      if (!id) return;
+      if (!tried.includes(id)) tried.push(id);
+      buttons.find((b) => b.dataset.input === id).dataset.tried = 'true';
+      show(id);
+      done([...tried]);
+    }
+    root.append(h('div', { class: 'bgrid' }, [
+      h('div', { class: 'panel' }, [
+        h('p', { class: 'kicker', text: 'Pick something messy' }),
+        h('div', { class: 'row', style: 'margin-top:10px' }, buttons),
+        preview,
+        h('div', { class: 'row', style: 'margin-top:12px' }, run),
+      ]),
+      result,
+    ]));
+    if (tried.length) { select(tried[tried.length - 1]); show(tried[tried.length - 1]); }
+  },
+  /* BLOCK-JS */
+};
+
+/* ---------- Shell ---------- */
+const state = { results: [], drafts: [], current: -1, cleanup: null };
+const screens = Object.fromEntries([...document.querySelectorAll('[data-screen]')].map((s) => [s.dataset.screen, s]));
+
+function show(name) {
+  if (state.cleanup) { try { state.cleanup(); } catch {} state.cleanup = null; }
+  for (const [k, s] of Object.entries(screens)) s.hidden = k !== name;
+  window.scrollTo({ top: 0 });
+}
+function focusHeading(screen) {
+  const hd = screen.querySelector('h1,h2');
+  if (hd) { hd.tabIndex = -1; try { hd.focus({ preventScroll: true }); } catch {} }
+}
+
+function showSetup() {
+  state.current = -1;
+  const s = DEMO.setup, el = screens.setup;
+  el.replaceChildren(
+    h('p', { class: 'kicker', text: s.kicker }),
+    h('h1', { id: 'setup-title', style: 'margin-top:10px', text: s.title }),
+    h('div', { class: 'setup-grid' }, [
+      h('div', {}, [
+        h('p', { class: 'lede', style: 'margin-top:0', text: s.body }),
+        h('p', { class: 'meta', text: `${DEMO.steps.length} steps · ${s.duration}` }),
+        h('div', { class: 'row', style: 'margin-top:20px' },
+          h('button', { class: 'btn btn-primary', type: 'button', 'data-start': true, onclick: () => goToStep(0) }, s.cta || 'Start')),
+      ]),
+      h('div', { class: 'panel' }, [
+        h('h3', { text: "What you'll do" }),
+        h('ol', { class: 'plan', style: 'margin-top:12px' }, DEMO.steps.map((st, i) =>
+          h('li', {}, [h('span', { class: 'n', text: String(i + 1).padStart(2, '0') }), h('span', { text: st.title })]))),
+      ]),
+    ]),
+  );
+  show('setup');
+  focusHeading(el);
+}
+
+function rail() {
+  return h('nav', { class: 'rail', 'data-rail': true, 'aria-label': 'Steps' },
+    h('ol', {}, DEMO.steps.map((st, i) => h('li', {},
+      h('button', {
+        type: 'button', 'data-step-index': i,
+        'aria-current': i === state.current ? 'step' : null,
+        'data-done': state.results[i] !== undefined ? 'true' : null,
+        onclick: () => goToStep(i),
+      }, [h('span', { class: 'dot', text: String(i + 1) }), st.title])))));
+}
+
+function goToStep(i) {
+  const st = DEMO.steps[i];
+  if (!st) return;
+  show('step');
+  state.current = i;
+  const el = screens.step;
+  const last = i === DEMO.steps.length - 1;
+  const after = h('div', { class: 'after', 'data-after': true, hidden: true }, [h('b', { text: 'What just happened' }), h('p', { text: st.after })]);
+  const root = h('div', { class: 'block', 'data-block': st.block });
+  const nav = rail();
+  el.replaceChildren(
+    nav,
+    h('div', { class: 'stephead' }, [
+      h('p', { class: 'kicker', text: `Step ${i + 1} of ${DEMO.steps.length}` }),
+      h('h2', { style: 'margin-top:8px', text: st.title }),
+      st.frame ? h('p', { class: 'frame', text: st.frame }) : null,
+    ]),
+    root,
+    after,
+    h('div', { class: 'stepnav' }, [
+      h('button', { class: 'btn', type: 'button', 'data-back': true, onclick: () => (i === 0 ? showSetup() : goToStep(i - 1)) }, '← Back'),
+      h('button', { class: 'btn btn-primary', type: 'button', 'data-next': true, onclick: () => (last ? showClosing() : goToStep(i + 1)) }, last ? 'Finish →' : 'Next step →'),
+    ]),
+  );
+  const markDone = () => {
+    after.hidden = false;
+    nav.querySelector(`[data-step-index="${i}"]`)?.setAttribute('data-done', 'true');
+  };
+  const done = (result) => {
+    if (state.current !== i) return;
+    state.results[i] = result;
+    markDone();
+  };
+  const save = (draft) => { if (state.current === i) state.drafts[i] = draft; };
+  const prev = state.results[i] ?? state.drafts[i];
+  const render = BLOCKS[st.block];
+  if (!render) root.append(h('p', { class: 'muted', text: `Unknown block "${st.block}".` }));
+  else {
+    const cleanup = render(root, st.data || {}, done, prev, save);
+    state.cleanup = typeof cleanup === 'function' ? cleanup : null;
+  }
+  if (state.results[i] !== undefined) markDone();
+  nav.querySelector('[aria-current="step"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  focusHeading(el);
+}
+
+function showClosing() {
+  state.current = -1;
+  const c = DEMO.closing, el = screens.closing;
+  el.replaceChildren(
+    h('p', { class: 'kicker', text: c.kicker }),
+    h('h1', { id: 'closing-title', style: 'margin-top:10px', text: c.title }),
+    c.body ? h('p', { class: 'lede', text: c.body }) : null,
+    c.points?.length ? h('ul', { class: 'points' }, c.points.map((p) => h('li', { text: p }))) : null,
+    c.cta ? h('p', { class: 'panel', style: 'margin-top:22px', text: c.cta }) : null,
+    h('div', { class: 'row', style: 'margin-top:22px' }, [
+      h('button', { class: 'btn', type: 'button', 'data-restart': true, onclick: () => { state.results = []; state.drafts = []; showSetup(); } }, '↺ Start over'),
+      DEMO.hasOriginal ? h('a', { class: 'btn', href: '../' }, 'See the original dashboard') : null,
+    ]),
+  );
+  show('closing');
+  focusHeading(el);
+}
+
+showSetup();
+</script>
+</body>
+</html>
