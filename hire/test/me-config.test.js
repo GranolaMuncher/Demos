@@ -40,7 +40,7 @@ describe('GET /api/me', () => {
     me = await (await get('/api/me', token)).json();
     expect(me.submissions.map((s) => s.id)).toEqual(['new1', 'old1']);
     expect(me.submissions[0]).toEqual({ id: 'new1', tier: 'contender', stamp: 'UNDER REVIEW',
-      line: expect.stringContaining('Lots here Nick will like'), hiring_company: 'Acme', role_title: 'Head of RevOps', created_at: 20 });
+      line: expect.stringContaining('Lots here Nick will like'), hiring_company: 'Acme', role_title: 'Head of RevOps', created_at: 20, has_message: false });
     expect(me.submissions[1].line).toContain('a sales quota and a couple of other things');
     // Never the score.
     expect(JSON.stringify(me)).not.toContain('score');

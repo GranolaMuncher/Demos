@@ -170,11 +170,43 @@ export function nickDigest({ rows, now }) {
     const co = `${r.hiring_company}${r.confidential ? ' (confidential)' : ''}`;
     return { t, co, line: `${t.emoji} ${t.name} · ${co} · ${r.role_title || ''} · score ${r.score} · ${r.first_name || ''} <${r.email}>` };
   };
-  const items = rows.map(item);
+  // r.message is read when the digest runs, so a note left in the Mailroom after The Verdict rides along.
+  const items = rows.map((r) => ({ ...item(r), message: r.message || '' }));
   const ADMIN = 'https://hire.nick.day/admin';
-  const text = [subject, '', ...items.map((i) => `  ${i.line}`), '', `Admin: ${ADMIN}`].join('\n');
+  const text = [subject, '', ...items.flatMap((i) => [`  ${i.line}`, ...(i.message ? [`    📮 ${i.message.replace(/\n/g, '\n       ')}`] : [])]), '', `Admin: ${ADMIN}`].join('\n');
   const html = WRAP(`<h2>${escapeHtml(subject)}</h2>
-<ul>${items.map((i) => `<li>${escapeHtml(i.line)}</li>`).join('')}</ul>
+<ul>${items.map((i) => `<li>${escapeHtml(i.line)}${i.message ? `<div style="white-space:pre-wrap;color:#444;margin:4px 0 8px">📮 ${escapeHtml(i.message)}</div>` : ''}</li>`).join('')}</ul>
+<p><a href="${ADMIN}">${ADMIN}</a></p>`);
+  return { subject, html, text };
+}
+
+// A note left with Milo after The Verdict, for a submission Nick has already heard about.
+// Like Nick's other emails, it shows the real company (marked if confidential).
+export function lateNoteEmail({ submission, recruiter, message }) {
+  const t = TIERS[submission.tier] || { emoji: '', name: submission.tier, stamp: '' };
+  const r = recruiter || {};
+  const first = String(r.first_name || submission.first_name || '').trim() || 'a recruiter';
+  const co = `${submission.hiring_company}${submission.confidential ? ' (confidential)' : ''}`;
+  const subject = `📮 Late note from ${first} (${co} — ${submission.role_title || ''})`;
+  const tier = `${t.emoji} ${t.name}${t.stamp ? ` · ${t.stamp}` : ''}`;
+  const who = `${`${r.first_name || submission.first_name || ''} ${r.last_name || ''}`.trim()} <${submission.email}>`;
+  const ADMIN = 'https://hire.nick.day/admin';
+  const text = [
+    subject,
+    '',
+    `${first} stopped by the Mailroom after The Verdict and left this for you:`,
+    '',
+    message,
+    '',
+    `${tier} · ${co} · ${submission.role_title || ''}`,
+    `From: ${who}`,
+    '',
+    `Admin: ${ADMIN}`,
+  ].join('\n');
+  const html = WRAP(`<h2 style="margin-bottom:4px">${escapeHtml(subject)}</h2>
+<p>${escapeHtml(first)} stopped by the Mailroom after The Verdict and left this for you:</p>
+<p style="white-space:pre-wrap;background:#f4f1ea;padding:12px 16px;border-radius:8px">${escapeHtml(message)}</p>
+<p>${escapeHtml(tier)} · ${escapeHtml(co)} · ${escapeHtml(submission.role_title || '')}<br>From: ${escapeHtml(who)}</p>
 <p><a href="${ADMIN}">${ADMIN}</a></p>`);
   return { subject, html, text };
 }

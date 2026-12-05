@@ -10,6 +10,7 @@ import { createHud } from './hud.js';
 import { checkinView, roleView, helloView, readyView } from './reception.js';
 import { stationView } from './station.js';
 import { verdictView } from './verdict.js';
+import { lateNoteView } from './mailroom.js';
 import { start as startFallback } from './fallback.js';
 import { createBoard } from './board.js';
 import { connectRoom } from './net.js';
@@ -147,6 +148,7 @@ async function startOffice() {
       case 'ready': dialogs.open(readyView(ctx)); break;
       case 'verdict': if (v.verdict) dialogs.open(verdictView(ctx, v.verdict)); break;
       case 'station': dialogs.open(stationView(ctx, v.station, { onSaved })); break;
+      case 'late_note': dialogs.open(lateNoteView(ctx, { hasMessage: v.hasMessage })); break;
       case 'board': views.board(ctx); break;
       case 'nudge':
         hud.say(v.text, flow.phase === 'visitor' ? { label: 'Take me there', run: () => goTo('reception') } : null);

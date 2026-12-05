@@ -201,6 +201,8 @@ async function flatFlow(page, person = PERSON, url = '/') {
     await expect(fb.getByRole('heading', { name: 'The Verdict' })).toBeVisible();
     await expect(fb.getByText('FAST-TRACKED')).toBeVisible();
     await expect(fb.getByText('🔥 Front-runner')).toBeVisible();
+    // The note left on the way in: Milo's card says it's already in the tray.
+    await expect(mail.getByText(/already in Nick's tray/)).toBeVisible();
 
     // The plain version has the headcount and the rivals board too.
     await expect(page.locator('[data-count]')).toHaveText(/Just you so far 👀|👥 \d+ recruiters in the office/);
@@ -390,6 +392,42 @@ test.describe.serial('multiplayer and the rivals board', () => {
     await expect(bd.locator('.sticky b')).toHaveCount(0);
     expect(A.errors).toEqual([]);
     expect(B.errors).toEqual([]);
+  });
+
+  // A's visit went in without a Mailroom note (answers saved straight through the flow above).
+  // Reusing A keeps the run inside the per-IP code limit.
+  test('after The Verdict, Milo still takes a note, once', async () => {
+    const page = A.page;
+    await dialog(page).getByRole('button', { name: 'Back to the office' }).click();
+    await expect(dialog(page)).toHaveCount(0);
+
+    // Other stations are wrapped up; Milo invites a note.
+    await tapSpot(page, 'payroll');
+    await expect(page.getByText(/You're all wrapped up here/)).toBeVisible();
+    await tapSpot(page, 'mailroom');
+    const d = dialog(page);
+    await expect(d.getByRole('heading', { name: 'Mailroom' })).toBeVisible();
+    await expect(d.getByText(/Didn't catch you on the way in!/)).toBeVisible();
+    await d.getByLabel('A note for Nick').fill('Sorry I rushed past! <b>Happy</b> to share the full JD.');
+    await d.getByRole('button', { name: /Send to Nick/ }).click();
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(page.getByText("Got it, it's in Nick's tray ✓")).toBeVisible();
+
+    // Talking to Milo again: the note is already in the tray, no second one.
+    await tapSpot(page, 'mailroom');
+    await expect(dialog(page).getByText(/already in Nick's tray/)).toBeVisible();
+    await expect(dialog(page).getByLabel('A note for Nick')).toHaveCount(0);
+    await dialog(page).getByRole('button', { name: 'Thanks, Milo' }).click();
+    await expect(dialog(page)).toHaveCount(0);
+
+    // Still so after a reload (from /api/me).
+    await page.reload();
+    await page.waitForFunction(() => window.__app && window.__app.ready);
+    await dialog(page).getByRole('button', { name: 'Leave the building' }).click();
+    await tapSpot(page, 'mailroom');
+    await expect(dialog(page).getByText(/already in Nick's tray/)).toBeVisible();
+    await dialog(page).getByRole('button', { name: 'Thanks, Milo' }).click();
+    expect(A.errors).toEqual([]);
   });
 
   test('on a new device, the same recruiter finds their note marked as theirs and can take it down', async ({ browser, baseURL }) => {

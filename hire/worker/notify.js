@@ -18,7 +18,8 @@ export async function notifyNick(env, row, now, recruiter) {
   const who = recruiter === undefined ? await getRecruiter(env.DB, row.email) : recruiter;
   const result = { score: row.score, breakdown: parse(row.breakdown_json, {}), disqualifiers: parse(row.disqualifiers_json, []) };
   await sendEmail(env, {
-    to: env.NICK_EMAIL, ...nickInstant({ submission: row, answers: parse(row.answers_json, {}), result, recruiter: who, line: tierLine(row) }),
+    // submissions.message wins over the scored answers: it also holds a note left after The Verdict.
+    to: env.NICK_EMAIL, ...nickInstant({ submission: row, answers: { ...parse(row.answers_json, {}), ...(row.message ? { message: row.message } : {}) }, result, recruiter: who, line: tierLine(row) }),
     kind: 'nick_instant', ref: row.id,
   });
   await markSubmission(env.DB, row.id, { nick_notified_at: now });

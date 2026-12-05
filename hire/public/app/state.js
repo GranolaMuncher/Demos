@@ -6,6 +6,7 @@
 //   flow.draftId, flow.meta, flow.answers, flow.recruiter, flow.submissions, flow.verdict
 //   flow.myNote           own board note {noteId, text, show_tier} or null, from /api/me (any device)
 //   flow.open(spotId)     decides what talking to a spot shows; returns and emits 'open' {view, ...}
+//   flow.sendLateNote(t)  after The Verdict, leaves Milo a note for the latest submission (once)
 //   flow.on('change' | 'open', fn)
 // Draft PUTs are serialised: one request in flight; while it runs, only the latest body per
 // station (or for the role details) waits in the queue.
@@ -136,7 +137,8 @@ export function createFlow(api, { storage = safeStorage(), uuid = () => crypto.r
           const draftId = flow.draftId;
           const r = await api.submit(draftId);
           const verdict = { id: r.submission_id, tier: r.tier, stamp: r.stamp, line: r.line,
-            hiring_company: flow.meta?.hiring_company ?? '', role_title: flow.meta?.role_title ?? '', created_at: Date.now() };
+            hiring_company: flow.meta?.hiring_company ?? '', role_title: flow.meta?.role_title ?? '', created_at: Date.now(),
+            has_message: typeof flow.answers.message === 'string' && flow.answers.message.trim() !== '' };
           flow.submissions = [verdict, ...flow.submissions.filter((s) => s.id !== verdict.id)];
           flow.verdict = verdict;
           flow.phase = 'submitted';
@@ -147,6 +149,19 @@ export function createFlow(api, { storage = safeStorage(), uuid = () => crypto.r
         }
       })();
       return submitting;
+    },
+
+    // The Mailroom after The Verdict: one note for the latest submission. A 409 already_sent means
+    // Milo already holds one (another tab or device), so the flow learns that too, then rethrows.
+    async sendLateNote(message) {
+      const id = flow.verdict?.id;
+      try {
+        await api.lateNote(id, message);
+      } catch (e) {
+        if (e && e.code === 'already_sent') markHasMessage(id);
+        throw e;
+      }
+      markHasMessage(id);
     },
 
     // After pinning or taking down the note (null).
@@ -204,6 +219,8 @@ export function createFlow(api, { storage = safeStorage(), uuid = () => crypto.r
     }
     if (flow.phase === 'submitted') {
       if (spotId === 'reception') return { view: 'verdict', verdict: flow.verdict };
+      // Milo still takes a note after The Verdict, if the visit went in without one.
+      if (spotId === 'mailroom' && flow.verdict?.id) return { view: 'late_note', submission: flow.verdict.id, hasMessage: !!flow.verdict.has_message };
       if (isStation) return { view: 'nudge', spot: spotId, text: NUDGE_DONE };
       return { view: 'none' };
     }
@@ -213,6 +230,13 @@ export function createFlow(api, { storage = safeStorage(), uuid = () => crypto.r
     }
     if (isStation) return { view: 'station', station: spotId };
     return { view: 'none' };
+  }
+
+  function markHasMessage(id) {
+    const mark = (s) => (s && s.id === id ? { ...s, has_message: true } : s);
+    flow.verdict = mark(flow.verdict);
+    flow.submissions = flow.submissions.map(mark);
+    flow.changed();
   }
 
   function applyDraft(d) {

@@ -57,6 +57,7 @@ export function createApi({ fetch = (...a) => globalThis.fetch(...a), storage = 
     getDraft: () => call('GET', '/api/draft'),
     putDraft: (body) => call('PUT', '/api/draft', body),
     submit: (draftId) => call('POST', '/api/submit', { draft_id: draftId }),
+    lateNote: (submissionId, message) => call('POST', `/api/submissions/${encodeURIComponent(submissionId)}/message`, { message }),
     getNotes: () => call('GET', '/api/notes'),
     putNote: (body) => call('PUT', '/api/notes', body),
     deleteNote: () => call('DELETE', '/api/notes'),

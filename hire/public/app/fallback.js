@@ -6,6 +6,7 @@ import { createChecklist } from './hud.js';
 import { checkinView, roleView, readyView } from './reception.js';
 import { stationView, STATION_COLORS } from './station.js';
 import { verdictView } from './verdict.js';
+import { lateNoteView } from './mailroom.js';
 import { NUDGE_FIRST } from './state.js';
 import { createCount } from './hud.js';
 import { connectRoom } from './net.js';
@@ -96,10 +97,14 @@ export async function start({ ui, flow, views, board, ...base }) {
   function renderRest(phaseKey) {
     for (const s of STATIONS) {
       const c = cards[s.id];
-      const key = flow.phase === 'checked_in' ? `open:${phaseKey}` : `locked:${flow.phase}`;
+      // After The Verdict, the Mailroom card is Milo's late-note view (the same one as in the office).
+      const late = flow.phase === 'submitted' && s.id === 'mailroom' && flow.verdict?.id ? flow.verdict : null;
+      const key = flow.phase === 'checked_in' ? `open:${phaseKey}` : late ? `late:${late.id}:${!!late.has_message}` : `locked:${flow.phase}`;
       if (c.key === key) continue;
       c.key = key;
-      if (flow.phase === 'checked_in') {
+      if (late) {
+        c.panel.show(lateNoteView(c.ctx, { hasMessage: !!late.has_message }));
+      } else if (flow.phase === 'checked_in') {
         c.panel.show(stationView(c.ctx, s.id, { onSaved: () => toast(`Thanks! ${s.host.split(' ')[0]} has it ✓`) }));
       } else {
         const text = flow.phase === 'visitor' ? NUDGE_FIRST : "All wrapped up here, thank you!";

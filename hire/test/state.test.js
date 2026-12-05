@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createFlow, REQUIRED } from '../public/app/state.js';
+import { createFlow, REQUIRED, NUDGE_DONE } from '../public/app/state.js';
 
 const memStorage = () => {
   const m = new Map();
@@ -149,6 +149,49 @@ describe('flow state', () => {
     expect(flow.canPin).toBe(true);
     expect(flow.open('reception')).toEqual({ view: 'verdict', verdict: latest });
     expect(flow.open('payroll').view).toBe('nudge');
+  });
+
+  it("after The Verdict, Milo still takes a note; the other stations stay wrapped up", async () => {
+    const api = fakeApi({ lateNote: vi.fn(async () => ({ ok: true, has_message: true })) });
+    const flow = createFlow(api, opts());
+    flow.draftId = 'd-7';
+    flow.phase = 'checked_in';
+    flow.meta = META;
+    await flow.submit();
+    expect(flow.verdict.has_message).toBe(false); // no Mailroom answer on the way in
+    expect(flow.open('mailroom')).toEqual({ view: 'late_note', submission: 's1', hasMessage: false });
+    for (const id of REQUIRED) expect(flow.open(id)).toEqual({ view: 'nudge', spot: id, text: NUDGE_DONE });
+    expect(flow.open('reception').view).toBe('verdict');
+
+    await flow.sendLateNote('Thanks for the tour');
+    expect(api.lateNote).toHaveBeenCalledWith('s1', 'Thanks for the tour');
+    expect(flow.open('mailroom')).toEqual({ view: 'late_note', submission: 's1', hasMessage: true });
+    expect(flow.submissions[0].has_message).toBe(true);
+  });
+
+  it('a submit that carried a Mailroom note, or a note restored from /api/me, opens the already-sent view', async () => {
+    const flow = createFlow(fakeApi(), opts());
+    flow.draftId = 'd-8';
+    flow.phase = 'checked_in';
+    flow.meta = META;
+    flow.answers = { message: 'Hi Nick' };
+    await flow.submit();
+    expect(flow.open('mailroom')).toMatchObject({ view: 'late_note', hasMessage: true });
+
+    const latest = { id: 's9', tier: 'contender', stamp: 'UNDER REVIEW', line: 'Lots', has_message: true };
+    const restored = createFlow(fakeApi({ me: vi.fn(async () => ({ recruiter: null, submissions: [latest] })) }), opts());
+    await restored.restore();
+    expect(restored.open('mailroom')).toEqual({ view: 'late_note', submission: 's9', hasMessage: true });
+  });
+
+  it('a late note that Milo already holds (409 already_sent) marks the submission and rethrows', async () => {
+    const err = Object.assign(new Error('dup'), { status: 409, code: 'already_sent' });
+    const latest = { id: 's9', tier: 'contender', has_message: false };
+    const api = fakeApi({ me: vi.fn(async () => ({ recruiter: null, submissions: [latest] })), lateNote: vi.fn(async () => { throw err; }) });
+    const flow = createFlow(api, opts());
+    await flow.restore();
+    await expect(flow.sendLateNote('Hi')).rejects.toBe(err);
+    expect(flow.open('mailroom').hasMessage).toBe(true);
   });
 
   it('a stale token falls back to visitor', async () => {
