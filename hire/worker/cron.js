@@ -1,5 +1,5 @@
 import { rankedPool, recruiterCount } from './leaderboard.js';
-import { markSubmission } from './store.js';
+import { markSubmission, claimForNick } from './store.js';
 import { sendEmail, deliverOutboxRow } from './email.js';
 import { day2, nickDigest } from './templates.js';
 import { notifyNick } from './notify.js';
@@ -61,13 +61,11 @@ async function sweepUnnotified(env, now) {
 
 async function sendDigest(env, now) {
   if (localHour(now, env.DIGEST_TZ || 'America/Los_Angeles') !== 18) return 0;
-  const { results: rows } = await env.DB.prepare(
-    `SELECT * FROM submissions WHERE tier IN ('long_shot','not_this_time') AND nick_notified_at IS NULL
-     AND deleted_at IS NULL ORDER BY created_at`
-  ).all();
+  // Claim first: a note posted while the email goes out sees a stamped row and mails itself.
+  // sendEmail writes the outbox row before sending, so a failed send is retried by retryFailed.
+  const rows = await claimForNick(env.DB, "tier IN ('long_shot','not_this_time')", [], now);
   if (!rows.length) return 0;
   await sendEmail(env, { to: env.NICK_EMAIL, ...nickDigest({ rows, now }), kind: 'nick_digest' });
-  for (const r of rows) await markSubmission(env.DB, r.id, { nick_notified_at: now });
   return rows.length;
 }
 

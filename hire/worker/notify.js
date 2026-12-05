@@ -1,7 +1,7 @@
 // The emails that follow a stored submission. Shared by /api/submit (run under ctx.waitUntil) and
 // the cron sweep that catches any good-fit submission whose instant notice never went out.
 import { TIERS, formatTierLine } from '../public/shared/criteria.js';
-import { getRecruiter, markSubmission } from './store.js';
+import { getRecruiter, claimForNick } from './store.js';
 import { sendEmail } from './email.js';
 import { recruiterConfirm, nickInstant } from './templates.js';
 
@@ -11,10 +11,14 @@ const parse = (s, fallback) => { try { return s ? JSON.parse(s) : fallback; } ca
 
 export const tierLine = (row) => formatTierLine(row.tier, parse(row.disqualifiers_json, []));
 
-// Sends Nick the instant notice for a stored row and marks it notified. The outbox row is retried
-// by cron if Resend hiccups, so once it is recorded the notice counts as handed off.
-export async function notifyNick(env, row, now, recruiter) {
-  if (!INSTANT_TIERS.includes(row.tier) || !env.NICK_EMAIL || !TIERS[row.tier]) return false;
+// Sends Nick the instant notice for a stored row. It claims the row first (nick_notified_at set where
+// still NULL) and builds the email from the claimed, fresh row, so a late note landing during the send
+// gets its own late_note email instead of being lost. Returns false if someone else already claimed it.
+// sendEmail records the outbox row before the network call, so a failed send is retried by cron.
+export async function notifyNick(env, stored, now, recruiter) {
+  if (!INSTANT_TIERS.includes(stored.tier) || !env.NICK_EMAIL || !TIERS[stored.tier]) return false;
+  const [row] = await claimForNick(env.DB, 'id=?', [stored.id], now);
+  if (!row) return false;
   const who = recruiter === undefined ? await getRecruiter(env.DB, row.email) : recruiter;
   const result = { score: row.score, breakdown: parse(row.breakdown_json, {}), disqualifiers: parse(row.disqualifiers_json, []) };
   await sendEmail(env, {
@@ -22,7 +26,6 @@ export async function notifyNick(env, row, now, recruiter) {
     to: env.NICK_EMAIL, ...nickInstant({ submission: row, answers: { ...parse(row.answers_json, {}), ...(row.message ? { message: row.message } : {}) }, result, recruiter: who, line: tierLine(row) }),
     kind: 'nick_instant', ref: row.id,
   });
-  await markSubmission(env.DB, row.id, { nick_notified_at: now });
   return true;
 }
 

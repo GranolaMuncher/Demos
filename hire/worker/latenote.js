@@ -2,7 +2,7 @@
 // Verdict, for a submission that went in without one. One note per submission, never edited.
 import { json, readJson, requestNow, HttpError } from './http.js';
 import { requireSession } from './session.js';
-import { hit } from './ratelimit.js';
+import { hit, refund } from './ratelimit.js';
 import { multiline } from './text.js';
 import { validateStation } from '../public/shared/criteria.js';
 import { getSubmission, getRecruiter } from './store.js';
@@ -37,7 +37,7 @@ export async function lateNote(request, env, ctx, id) {
   const row = await env.DB.prepare(
     'UPDATE submissions SET message=? WHERE id=? AND email=? AND message IS NULL AND deleted_at IS NULL RETURNING nick_notified_at'
   ).bind(message, id, email).first();
-  if (!row) throw alreadySent();
+  if (!row) { await refund(env, `late_note:${email}`); throw alreadySent(); }
 
   // Not yet announced: the digest (or the instant notice's cron sweep) reads submissions.message
   // when it runs, so the note goes out with it. Already announced: Nick gets a short follow-up.

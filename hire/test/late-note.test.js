@@ -1,6 +1,7 @@
 // POST /api/submissions/:id/message: Milo takes a note after The Verdict.
 import { env, SELF } from 'cloudflare:test';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { notifyNick } from '../worker/notify.js';
 import { insertSubmission, getSubmission, listOutbox, markSubmission } from '../worker/store.js';
 import { runScheduled } from '../worker/cron.js';
 import { LIMITS } from '../public/shared/criteria.js';
@@ -139,6 +140,76 @@ describe('POST /api/submissions/:id/message', () => {
     expect(instant).toHaveLength(1);
     expect(instant[0].text).toContain('MESSAGE\nCaught you late');
     expect(await lateMail(s.id)).toHaveLength(0);
+  });
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('claim before send (a note landing while the notice goes out)', () => {
+  // Live mode for the cron/notify side only; the worker under SELF keeps its own (logged) mail mode.
+  const live = () => ({ ...env, EMAIL_MODE: 'resend' });
+
+  it('digest: a note stored after the claim but before the email completes gets its own late_note', async () => {
+    const { token, email } = await checkin({ first_name: 'Dana' });
+    const s = await sub(email, { tier: 'long_shot', score: 40, hiring_company: `Race Digest ${uniq()}` });
+    let status = null;
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      status = (await send(token, s.id, 'Posted mid-send')).status; // the Resend round trip is in flight
+      return new Response('{}', { status: 200 });
+    }));
+    const at18 = Date.UTC(2026, 0, 11, 2, 0);
+    await runScheduled(live(), at18);
+    expect(status).toBe(200);
+    expect((await getSubmission(env.DB, s.id)).nick_notified_at).toBe(at18);
+    const [m] = await waitForLateMail(s.id);
+    expect(m.text).toContain('Posted mid-send');
+    expect(await lateMail(s.id)).toHaveLength(1);
+  });
+
+  it('instant notice: a note stored mid-send gets its own late_note; one stored before is in the notice only', async () => {
+    const { token, email } = await checkin({ first_name: 'Ira' });
+    const s = await sub(email);
+    let status = null;
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      status = (await send(token, s.id, 'Mid-send note')).status;
+      return new Response('{}', { status: 200 });
+    }));
+    expect(await notifyNick(live(), s, 777)).toBe(true);
+    expect(status).toBe(200);
+    expect((await waitForLateMail(s.id))[0].text).toContain('Mid-send note');
+
+    // A second call (e.g. the cron sweep) finds it already claimed: no second notice.
+    expect(await notifyNick(live(), s, 888)).toBe(false);
+    expect((await getSubmission(env.DB, s.id)).nick_notified_at).toBe(777);
+
+    const b = await sub(email);
+    await send(token, b.id, 'Before the claim');
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 200 })));
+    expect(await notifyNick(live(), b, 999)).toBe(true); // stale row object: the notice reads the fresh one
+    const inst = (await listOutbox(env.DB)).find((o) => o.kind === 'nick_instant' && o.ref === b.id);
+    expect(inst.text).toContain('Before the claim');
+    await new Promise((r) => setTimeout(r, 100));
+    expect(await lateMail(b.id)).toHaveLength(0);
+  });
+
+  it('a double POST gives one 200, one 409 and one late_note email', async () => {
+    const { token, email } = await checkin();
+    const s = await sub(email, { nick_notified_at: 123 });
+    const rs = await Promise.all([send(token, s.id, 'Same note'), send(token, s.id, 'Same note')]);
+    expect(rs.map((r) => r.status).sort()).toEqual([200, 409]);
+    await waitForLateMail(s.id);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(await lateMail(s.id)).toHaveLength(1);
+  });
+
+  it('the loser of a double POST does not keep its rate-limit hit', async () => {
+    const { token, email } = await checkin();
+    const s = await sub(email, { nick_notified_at: 123 });
+    const rs = await Promise.all([send(token, s.id, 'A'), send(token, s.id, 'B')]);
+    expect(rs.map((r) => r.status).sort()).toEqual([200, 409]);
+    // Only the winner keeps a hit, whichever way the loser was turned away (early check or lost UPDATE).
+    const row = await env.DB.prepare('SELECT count FROM rate_limits WHERE key=?').bind(`late_note:${email}`).first();
+    expect(row.count).toBe(1);
   });
 });
 

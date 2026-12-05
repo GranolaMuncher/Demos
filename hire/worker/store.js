@@ -87,6 +87,16 @@ export async function markSubmission(db, id, fields) {
     .bind(...cols.map((c) => fields[c]), id).run();
 }
 
+// Atomically claims un-announced submissions for Nick: stamps nick_notified_at where it is still NULL and
+// returns the rows as they are NOW (message included). A note stored after this sees a non-null stamp and
+// sends its own late_note email; one stored before is in the returned row. Claim first, then email.
+export async function claimForNick(db, where, binds, now) {
+  const { results } = await db.prepare(
+    `UPDATE submissions SET nick_notified_at=? WHERE nick_notified_at IS NULL AND deleted_at IS NULL AND ${where} RETURNING *`
+  ).bind(now, ...binds).all();
+  return results.sort((a, b) => a.created_at - b.created_at);
+}
+
 export const getNote = (db, email) => db.prepare('SELECT * FROM notes WHERE email=?').bind(email).first();
 
 export async function upsertNote(db, n) {
