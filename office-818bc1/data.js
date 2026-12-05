@@ -60,4 +60,5 @@ export const DEMOS = [
   d("ethena-29ed95", "revops", "Pipeline review, automated", "Monday's pipeline review, done before anyone logs in"),
   d("gc-ai-a23b86", "revops", "Revenue engine model", "One revenue model everyone agrees on"),
   d("backstory-18207b", "revops", "GTM metrics layer", "One set of GTM numbers anyone can trust"),
+  d("hyperbound-2plluw", "revops", "Inbound lead router", "Every inbound lead scored and routed in seconds"),
 ];

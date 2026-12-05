@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead Router · interactive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- Theme: change --accent to suit the company ---------- */
+:root{
+  --accent:#3b4fd8;--accent-ink:#fff;--accent-soft:#e8ebfc;
+  --bg:#f6f5f1;--panel:#fff;--ink:#17181c;--mute:#5f626b;--edge:#e2e0d8;--soft:#efeee8;
+  --ok:#1d7a4f;--okbg:#e3f3ea;--warn:#9a6200;--warnbg:#fbf0d6;--hi:#b4321f;--hibg:#fae3de;
+  --radius:12px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --accent:#8f9dff;--accent-ink:#0b1433;--accent-soft:#1a2350;
+  --bg:#121316;--panel:#1b1c20;--ink:#eeeff2;--mute:#a2a5ae;--edge:#2c2e34;--soft:#22242a;
+  --ok:#5fd39a;--okbg:#173327;--warn:#f0bb52;--warnbg:#3a2d12;--hi:#ff8a75;--hibg:#3d1d18;
+}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.12}
+h1{font-size:clamp(28px,4.2vw,44px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;text-wrap:balance}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+h1:focus,h2:focus{outline:none}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.app{max-width:1100px;margin:0 auto;padding:clamp(20px,3.5vw,44px) max(5vw,16px) 64px}
+.kicker{font:500 13px/1.3 "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.lede{color:var(--mute);margin-top:12px;max-width:66ch;font-size:17px}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:var(--radius);padding:clamp(14px,2vw,20px)}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);font:600 16px/1.2 "Inter Tight",system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--mute)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{filter:brightness(1.08);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default;filter:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* setup */
+.setup-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plan li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:baseline}
+.plan .n{font:500 13px "IBM Plex Mono",monospace;color:var(--mute)}
+.meta{margin-top:14px;font-size:14px;color:var(--mute)}
+
+/* rail */
+.rail{margin:0 0 22px;overflow-x:auto;scrollbar-width:thin}
+.rail ol{list-style:none;margin:0;padding:2px;display:flex;gap:8px;min-width:max-content}
+.rail button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);color:var(--mute);font:600 14px/1.2 "Inter Tight",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.rail .dot{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);font:500 12px "IBM Plex Mono",monospace;color:var(--ink)}
+.rail button[data-done="true"] .dot{background:var(--okbg);color:var(--ok)}
+.rail button[aria-current="step"]{border-color:var(--accent);color:var(--ink);box-shadow:0 0 0 1px var(--accent)}
+.rail button[aria-current="step"] .dot{background:var(--accent);color:var(--accent-ink)}
+
+/* step */
+.stephead{margin-bottom:18px}
+.stephead .frame{color:var(--mute);margin-top:8px;max-width:70ch}
+.after{margin-top:16px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 var(--radius) var(--radius) 0;padding:14px 16px}
+.after b{display:block;font-size:13px;font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:4px}
+.stepnav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+/* closing */
+.points{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.points li{padding-left:22px;position:relative}
+.points li::before{content:"";position:absolute;left:0;top:.6em;width:10px;height:10px;border-radius:3px;background:var(--accent)}
+
+@media (max-width:760px){.setup-grid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Block styles ---------- */
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:12px 0 0}
+.facts dt{color:var(--mute);font-size:14px}
+.facts dd{margin:0;font-weight:600}
+@media(max-width:520px){.facts{grid-template-columns:minmax(0,1fr);gap:2px}.facts dd{margin-bottom:8px}}
+.call-choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.call-choice[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
+.call-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.call-rec{border-color:var(--accent)}
+.lever-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+.lever-panel{display:grid;gap:16px}
+.lever-top{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.lever input[type=range]{width:100%;margin-top:6px;accent-color:var(--accent);min-height:28px}
+.lever-out{display:grid;gap:10px}
+.tile{display:grid;gap:2px}
+.tile b{font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1}
+@media (max-width:760px){.call-compare,.lever-grid{grid-template-columns:minmax(0,1fr)}}
+.runbox{display:grid;gap:12px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.log:empty{display:none}
+.log li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:8px;background:var(--soft);animation:logIn .25s ease-out}
+.log .at{color:var(--mute);font-size:13px;padding-top:2px}
+.checkpoint{margin-top:12px;border-color:var(--warn);background:var(--warnbg)}
+.checkpoint .kicker{color:var(--warn)}
+.checkpoint [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
+@keyframes logIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.tally{display:flex;gap:24px;flex-wrap:wrap;margin:0 0 12px}
+.tally b{font-size:20px;margin-left:4px}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.qitem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:6px 16px;align-items:center}
+.qitem[data-decision="accept"]{border-color:var(--ok)}
+.qitem[data-decision="override"]{border-color:var(--warn)}
+.qitem [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.qnote{grid-column:1/-1;color:var(--mute)}
+.qsuggest .kicker{font-size:11px}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.bgrid [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.bgrid [data-tried="true"]::after{content:"tried";font:500 11px "IBM Plex Mono",monospace;color:var(--mute);margin-left:6px}
+.binput{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--soft);white-space:pre-wrap;word-break:break-word;font-size:13px}
+.bresult.caught{border-color:var(--ok);background:var(--okbg)}
+.bresult.caught .kicker{color:var(--ok)}
+@media (max-width:760px){.qitem,.bgrid{grid-template-columns:minmax(0,1fr)}}
+/* BLOCK-CSS */
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<main class="app">
+  <section data-screen="setup" aria-labelledby="setup-title"></section>
+  <section data-screen="step" hidden></section>
+  <section data-screen="closing" hidden aria-labelledby="closing-title"></section>
+</main>
+<script>
+/* =====================================================================
+   DEMO: everything a copy of this starter changes lives here.
+   - steps: 2 to 4 is the sweet spot. Each step names one block:
+     call | levers | run | queue | break  (see BLOCKS below for data shapes)
+   - hasOriginal: true when this demo sits in d/<slug>/v2/ next to an
+     original dashboard at d/<slug>/ (new-demo-v2.sh sets it).
+   ===================================================================== */
+// Today's inbound leads, scored by fit (of 60) + intent (of 40). Made up, not Hyperbound's.
+const LEADS = [
+  { name: 'Larkspur', reps: 420, score: 95 }, { name: 'Cobalt', reps: 85, score: 88 },
+  { name: 'Tidewater', reps: 120, score: 75 }, { name: 'Quarry', reps: 260, score: 75 },
+  { name: 'Harbor', reps: 60, score: 70 }, { name: 'Brightfold', reps: 35, score: 56 },
+  { name: 'Northpine', reps: 12, score: 24 }, { name: 'Meadowlane', reps: 8, score: 16 },
+];
+const names = (ls) => (ls.length ? ls.map((l) => `${l.name} ${l.score}`).join(', ') : 'none');
+
+const DEMO = {
+  hasOriginal: true,
+  setup: {
+    kicker: 'Revenue Operations · an interactive demo for Hyperbound',
+    title: "You're the founding RevOps lead. Inbound is growing faster than anyone can triage.",
+    body: 'Hyperbound helps sales teams ramp reps faster with AI roleplay. Demo requests, free-plan signups and webinar leads all land in HubSpot. Make the calls: where the routing bars sit, what to do when a big account scores low, which AI-drafted openers go out, what the first 30 days say, and how the router could be fooled. Every company and person is made up.',
+    duration: 'About 6 minutes',
+    cta: "Open today's leads →",
+  },
+  steps: [
+    {
+      title: 'Set the routing bars',
+      frame: 'Eight leads came in today. Each is scored for fit and intent, out of 100. Move the bars and watch where each lead goes.',
+      block: 'levers',
+      data: {
+        levers: [
+          { id: 'ent', label: 'Enterprise AE: score at least', min: 50, max: 95, step: 1, value: 75 },
+          { id: 'reps', label: 'Enterprise: sales reps at least', min: 50, max: 500, step: 25, value: 200 },
+          { id: 'mm', label: 'Mid-market AE: score at least', min: 40, max: 85, step: 1, value: 60 },
+          { id: 'sdr', label: 'SDR follow-up: score at least', min: 20, max: 70, step: 1, value: 40 },
+        ],
+        compute: (v) => {
+          const lane = (l) => (l.score >= v.ent && l.reps >= v.reps ? 'ent' : l.score >= v.mm ? 'mm' : l.score >= v.sdr ? 'sdr' : 'nur');
+          const by = (k) => LEADS.filter((l) => lane(l) === k);
+          return [
+            { label: 'Enterprise AE · call within 1 hour', value: names(by('ent')) },
+            { label: 'Mid-market AE · call within 4 hours', value: names(by('mm')) },
+            { label: 'SDR · sequence within 24 hours', value: names(by('sdr')) },
+            { label: 'Nurture · email track', value: names(by('nur')) },
+          ];
+        },
+        note: 'Open SDR and AE roles score highest for intent: a company hiring reps is the clearest buyer for faster ramp. Every score is written to HubSpot with its reasons.',
+      },
+      after: 'Fit and intent are scored separately, so every routing decision can show why. The bars are a starting point, to be tuned on what each lane actually converts.',
+    },
+    {
+      title: 'A big account scores low',
+      frame: 'Press play to watch a new lead go through the router, from form to lane, in seconds. It stops when the result looks wrong.',
+      block: 'run',
+      data: {
+        tickMs: 800,
+        events: [
+          { at: '10:14:02', text: 'Webinar attendee: Morgan Diaz, Senior Director of Sales at Oakridge Insurance Tech.' },
+          { at: '10:14:05', text: 'Clay: 540 sales reps, 7 open SDR and AE roles, Salesforce, uses call recording, no recent funding.' },
+          { at: '10:14:06', text: 'Fit 57 of 60: a big B2B sales team and a director buyer. Intent 15 of 40: a webinar and some open roles.' },
+          { at: '10:14:06', text: 'Score 72, under the enterprise bar of 75, so it goes to the mid-market AE lane.' },
+        ],
+        checkpoint: {
+          afterEvent: 4,
+          question: "Oakridge has the biggest sales team on the board, but its intent is low, so the score keeps it out of the enterprise lane. What do you do?",
+          options: [
+            { id: 'rule', label: 'Let the rule stand: mid-market, call within 4 hours', continueWith: [
+              { at: '11:30', text: "The mid-market AE calls. Morgan is researching for next year's budget." },
+              { at: 'Day 2', text: 'Tagged for an enterprise handoff when intent rises.' },
+              { at: 'Week 4', text: 'One lead is not enough to change a rule. The lane review goes ahead as planned.' },
+            ] },
+            { id: 'manual', label: 'Move it to enterprise by hand', continueWith: [
+              { at: '10:20', text: 'An enterprise AE takes it and books discovery.' },
+              { at: 'Week 2', text: 'Hand overrides on 9 more leads, each for a different reason.' },
+              { at: 'Week 4', text: 'Nobody can tell whether the rules or the overrides drove conversion.' },
+            ] },
+            { id: 'test', label: 'Propose a rule: 500+ reps goes to enterprise. Test it first', continueWith: [
+              { at: '10:30', text: 'Replayed on the last 90 days: 22 leads from teams of 500+ reps.' },
+              { at: '10:45', text: 'Those that reached an enterprise AE became opportunities 31% of the time, against 18% in mid-market.' },
+              { at: 'Week 1', text: 'The rule goes live for half of new leads, to be compared after 30 days.' },
+            ] },
+          ],
+        },
+      },
+      after: 'The router makes the routine call in seconds and shows its reasons. When a case looks wrong, change the rule with evidence rather than the lead by hand, so the lanes keep measuring something.',
+    },
+    {
+      title: 'The first-touch drafts',
+      frame: "For each hot lead, a first line is drafted from the enrichment, ready for the AE. Send it, or rewrite it.",
+      block: 'queue',
+      data: {
+        aiMinutes: 1,
+        items: [
+          { id: 'lark', title: 'Larkspur Data · Dana Ortiz, VP Sales Enablement · 95', detail: '420 reps · 14 open SDR and AE roles · demo request', suggestion: '"You\'re hiring 14 SDRs and AEs this quarter. Hyperbound can get them call-ready before their first live prospect."', manualMinutes: 10 },
+          { id: 'cobalt', title: 'Cobalt Payroll · Jordan Ellis, CRO · 88', detail: '85 reps · 11 open roles · raised a round this year', suggestion: '"Hiring 11 reps after a new round is when ramp time matters most. Let\'s look at a 30-day ramp plan."', manualMinutes: 10 },
+          { id: 'harbor', title: 'Harbor Analytics · Taylor Nguyen, Director of Sales Development · 70', detail: '60 reps · 4 open roles · pricing page visit · no recent funding', suggestion: '"Congrats on the Series B. As your SDR team grows, cold-call practice bots lift connect-to-meeting rates."', manualMinutes: 10, overrideNote: 'Right call: Clay shows no funding for Harbor. The Series B belongs to a company with a similar name. Drafts now use only the enrichment fields on the record.' },
+          { id: 'tide', title: 'Tidewater Health Cloud · Marcus Lee, Director of Sales · 75', detail: '120 reps · 6 open roles · pricing page visit', suggestion: '"With 6 open sales roles, a faster ramp is worth real pipeline. Happy to show how teams your size cut onboarding time."', manualMinutes: 10 },
+        ],
+      },
+      after: "Most drafts were ready to send. One quoted a funding round that isn't on the record, which is why a person reads every draft and why drafts may use only enriched fields.",
+    },
+    {
+      title: 'The 30-day review',
+      frame: 'A month of routing data is in. The VP of Sales asks whether to change the lanes.',
+      block: 'call',
+      data: {
+        situation: {
+          title: 'First 30 days, by lane and source',
+          facts: [
+            ['Enterprise AE lane', '38 leads · 24% became opportunities · first call in 1.2 hours'],
+            ['Mid-market AE lane', '71 leads · 23% became opportunities · first call in 3.1 hours'],
+            ['Demo requests scoring 60+', '33% became opportunities'],
+            ['Free-plan signups scoring 60+', '40 leads · 3 bought (7.5%)'],
+          ],
+        },
+        choices: [
+          { id: 'merge', label: 'Merge the two AE lanes, and cut the points free-plan signups earn' },
+          { id: 'keep', label: "Keep everything: it's only 30 days" },
+          { id: 'add', label: 'Add a third AE lane for teams of 500+' },
+        ],
+        recommended: 'merge',
+        why: "The rule set before launch was: if enterprise leads don't convert better than mid-market after 30 days, merge the lanes. They don't (24% vs 23%). And free-plan signups score high but rarely buy, so that source is worth fewer points.",
+        outcomes: {
+          merge: 'One AE lane with a 1-hour target, and free-plan signups need more intent to reach an AE. Re-checked in another 30 days.',
+          keep: 'Two lanes that convert the same, and AEs keep spending calls on free-plan signups that rarely buy.',
+          add: 'A third lane splits 109 leads even thinner, so no lane has enough data to tell anything.',
+        },
+      },
+      after: 'Decide before launch what result would change the rules, then follow it when the data arrives.',
+    },
+    {
+      title: 'Try to fool the router',
+      frame: 'Forms, enrichment and existing accounts all have gaps. Try the leads that break a naive router.',
+      block: 'break',
+      data: {
+        cleanRun: 'Each lead is enriched in Clay, scored for fit (out of 60) and intent (out of 40) in HubSpot, and routed to a lane with a response target.',
+        inputs: [
+          { id: 'title', label: 'Claim a big title on the form', input: '"VP Sales" · personal email · no company found', caughtBy: 'Seniority comes from enrichment', whatTheySee: 'With no company match, the title earns nothing on its own. It goes to the SDR lane marked "enrichment missing", so a person checks it.' },
+          { id: 'empty', label: 'Clay finds nothing', input: 'Company domain unknown to Clay', caughtBy: 'Missing data goes to a person', whatTheySee: 'A blank isn\'t scored as a zero. The lead goes to the SDR lane with the gap flagged, instead of sinking into nurture.' },
+          { id: 'customer', label: 'An existing customer signs up again', input: 'Free-plan signup from a company that already pays', caughtBy: 'Account match before routing', whatTheySee: "It goes to the account's CSM as a possible expansion, not to an AE as a new lead." },
+          { id: 'rival', label: 'A competitor asks for a demo', input: 'Demo request from a rival roleplay vendor', caughtBy: 'Competitor domain list', whatTheySee: 'Routed to nurture with no Slack alert, and the sales lead is told quietly.' },
+        ],
+      },
+      after: 'A router is trusted when its edge cases are handled on purpose: enrichment over self-reported fields, gaps flagged instead of scored as zero, and accounts matched before anything is routed.',
+    },
+  ],
+  closing: {
+    kicker: 'End of the first month',
+    title: 'The recommendation for sales leadership',
+    body: 'Route every inbound lead by a fit score and an intent score, weighting companies that are hiring SDRs and AEs highest.',
+    points: [
+      'Hyperbound sells faster rep ramp, so open SDR and AE roles are the clearest buying signal.',
+      'Fit (out of 60) and intent (out of 40) are scored separately, so every routing decision shows its reasons.',
+      'Rules change with evidence, replayed on past leads and tested on half of new ones, never by hand-moving leads.',
+      "If enterprise leads don't convert better than mid-market after 30 days, merge the lanes. If high-scoring free-plan signups rarely buy, cut the points that source earns.",
+    ],
+    cta: "This is how I'd run inbound routing as Hyperbound's founding RevOps lead. Sample data only: every company and person is fictional; none of it is Hyperbound data. Not affiliated with Hyperbound.",
+  },
+};
+
+/* ---------- Small helpers ---------- */
+function h(tag, attrs, children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of [].concat(children ?? [])) if (c != null && c !== false) e.append(c);
+  return e;
+}
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Blocks ----------
+   BLOCKS[name](root, data, done, prev) builds into root.
+   - call done(result) when the reader has finished the interaction
+   - prev is the earlier result (or unfinished draft) when the reader comes back: show it
+   - call save(draft) to keep unfinished work if the reader leaves mid-way
+   - may return a cleanup function, called when the reader leaves      */
+const BLOCKS = {
+  /* Make the call. data: { situation: { title, facts: [[label, value]] },
+     choices: [{ id, label }], recommended: id, why, outcomes: { [id]: text } }
+     result: { choice } */
+  call(root, data, done, prev) {
+    const label = (id) => data.choices.find((c) => c.id === id)?.label || id;
+    const reveal = h('div', { class: 'call-reveal', 'aria-live': 'polite' });
+    const buttons = data.choices.map((c) => h('button', {
+      class: 'btn call-choice', type: 'button', 'data-choice': c.id, 'aria-pressed': 'false',
+      onclick: () => choose(c.id),
+    }, c.label));
+    function choose(id) {
+      for (const b of buttons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.choice === id)); }
+      const same = id === data.recommended;
+      reveal.replaceChildren(h('div', { class: 'call-compare' }, [
+        h('div', { class: 'panel call-side' }, [
+          h('p', { class: 'kicker', text: 'Your call' }),
+          h('h3', { style: 'margin-top:6px', text: label(id) }),
+          h('p', { class: 'muted', style: 'margin-top:6px', text: data.outcomes?.[id] || '' }),
+        ]),
+        h('div', { class: 'panel call-side call-rec' }, [
+          h('p', { class: 'kicker', text: same ? "The launch rule agrees" : "What the launch rule says" }),
+          h('h3', { style: 'margin-top:6px', text: label(data.recommended) }),
+          same ? null : h('p', { class: 'muted', style: 'margin-top:6px', text: data.outcomes?.[data.recommended] || '' }),
+          h('p', { style: 'margin-top:8px', text: data.why }),
+        ]),
+      ]));
+      done({ choice: id });
+    }
+    const s = data.situation || {};
+    root.append(
+      h('div', { class: 'panel call-card' }, [
+        h('h3', { text: s.title }),
+        h('dl', { class: 'facts' }, (s.facts || []).flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])),
+      ]),
+      h('div', { class: 'call-choices', role: 'group', 'aria-label': 'Your call' }, buttons),
+      reveal,
+    );
+    if (prev) choose(prev.choice);
+  },
+
+  /* Pull the levers. data: { levers: [{ id, label, min, max, step, value, unit }],
+     compute: (values) => [{ label, value }], note }
+     result: the values object */
+  levers(root, data, done, prev, save) {
+    const values = Object.fromEntries(data.levers.map((l) => [l.id, prev?.[l.id] ?? l.value]));
+    const out = h('div', { class: 'lever-out', 'data-output': true, 'aria-live': 'polite' });
+    const fmt = (l, v) => (l.format ? l.format(v) : `${v}${l.unit || ''}`);
+    function update() {
+      out.replaceChildren(...data.compute({ ...values }).map((o) =>
+        h('div', { class: 'panel tile' }, [h('span', { class: 'muted small', text: o.label }), h('b', { text: o.value })])));
+    }
+    const controls = data.levers.map((l) => {
+      const id = 'lever-' + l.id;
+      const shown = h('span', { class: 'mono lever-val', text: fmt(l, values[l.id]) });
+      const input = h('input', {
+        type: 'range', id, min: l.min, max: l.max, step: l.step ?? 1, value: values[l.id], 'data-lever': l.id,
+        oninput: (e) => { values[l.id] = Number(e.target.value); shown.textContent = fmt(l, values[l.id]); update(); save({ ...values }); },
+      });
+      return h('div', { class: 'lever' }, [h('div', { class: 'lever-top' }, [h('label', { for: id, text: l.label }), shown]), input]);
+    });
+    root.append(h('div', { class: 'lever-grid' }, [
+      h('div', { class: 'panel lever-panel' }, [
+        ...controls,
+        data.note ? h('p', { class: 'muted small', text: data.note }) : null,
+        h('div', { class: 'row' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => done({ ...values }) }, 'Use these numbers')),
+      ]),
+      out,
+    ]));
+    update();
+  },
+  /* Watch it run. data: { events: [{ at, text }], tickMs (default 700),
+     checkpoint: { afterEvent, question, options: [{ id, label, continueWith: [{ at, text }] }] } }
+     Plays events[0..afterEvent), pauses for the reader's sign-off, then plays the
+     chosen option's continueWith followed by any remaining events.
+     result: { option } */
+  run(root, data, done, prev, save) {
+    const cp = data.checkpoint || null;
+    const cut = cp ? (cp.afterEvent ?? data.events.length) : data.events.length;
+    const before = data.events.slice(0, cut), rest = data.events.slice(cut);
+    const tick = data.tickMs ?? 700;
+    let timer = null, queue = [], onEmpty = null;
+    const log = h('ol', { class: 'log', 'aria-live': 'polite' });
+    const play = h('button', { class: 'btn btn-primary', type: 'button', 'data-play': true, onclick: start }, '▶ Play');
+    const skip = h('button', { class: 'btn', type: 'button', 'data-skip': true, hidden: true, onclick: flush }, 'Skip ahead');
+    const optButtons = cp ? cp.options.map((o) => h('button', {
+      class: 'btn', type: 'button', 'data-option': o.id, 'aria-pressed': 'false', onclick: () => decide(o.id),
+    }, o.label)) : [];
+    const checkpoint = cp ? h('div', { class: 'panel checkpoint', 'data-checkpoint': true, hidden: true }, [
+      h('p', { class: 'kicker', text: 'Needs you' }),
+      h('h3', { style: 'margin-top:6px', text: cp.question }),
+      h('div', { class: 'row', style: 'margin-top:12px' }, optButtons),
+    ]) : null;
+
+    const line = (ev) => h('li', {}, [h('span', { class: 'mono at', text: ev.at }), h('span', { text: ev.text })]);
+    const stop = () => { clearTimeout(timer); timer = null; };
+    function stepQueue() {
+      if (!queue.length) { stop(); skip.hidden = true; const f = onEmpty; onEmpty = null; f?.(); return; }
+      log.append(line(queue.shift()));
+      timer = setTimeout(stepQueue, tick);
+    }
+    function playList(list, then) {
+      queue = list.slice(); onEmpty = then;
+      if (reducedMotion()) { flush(); return; }
+      skip.hidden = false;
+      stepQueue();
+    }
+    function flush() { stop(); for (const ev of queue) log.append(line(ev)); queue = []; stepQueue(); }
+    function atCheckpoint() { if (checkpoint) checkpoint.hidden = false; else done({ option: null }); }
+    function start() { play.hidden = true; playList(before, atCheckpoint); }
+    function decide(id) {
+      for (const b of optButtons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.option === id)); }
+      save({ option: id });
+      const opt = cp.options.find((o) => o.id === id);
+      playList([...(opt?.continueWith || []), ...rest], () => done({ option: id }));
+    }
+
+    root.append(
+      h('div', { class: 'panel runbox' }, [
+        h('div', { class: 'row' }, [play, skip]),
+        log,
+      ]),
+      checkpoint,
+    );
+    if (prev) {
+      play.hidden = true;
+      for (const ev of before) log.append(line(ev));
+      if (checkpoint) {
+        checkpoint.hidden = false;
+        const opt = cp.options.find((o) => o.id === prev.option);
+        for (const b of optButtons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.option === prev.option)); }
+        for (const ev of [...(opt?.continueWith || []), ...rest]) log.append(line(ev));
+      }
+      done(prev); // a sign-off made before leaving counts as finished
+    }
+    return stop;
+  },
+  /* Clear the queue. data: { aiMinutes, items: [{ id, title, detail, suggestion,
+     manualMinutes, overrideNote? }] }. Accept takes the AI suggestion; Override
+     keeps it with a person. Minutes saved = manualMinutes - aiMinutes per accepted item.
+     result: { [id]: 'accept' | 'override' } */
+  queue(root, data, done, prev, save) {
+    const decisions = { ...(prev || {}) };
+    const ai = data.aiMinutes ?? 0;
+    const tally = h('p', { class: 'panel tally', 'data-tally': true, 'aria-live': 'polite' });
+    function updateTally() {
+      const ids = Object.keys(decisions);
+      const saved = data.items.filter((it) => decisions[it.id] === 'accept').reduce((n, it) => n + Math.max(0, (it.manualMinutes || 0) - ai), 0);
+      tally.replaceChildren(
+        h('span', {}, ['Cleared ', h('b', { text: `${ids.length} / ${data.items.length}` })]),
+        h('span', {}, ['Time saved ', h('b', { text: `${saved} min` })]),
+      );
+    }
+    const cards = data.items.map((it) => {
+      const note = h('p', { class: 'small qnote', hidden: true });
+      const card = h('li', { class: 'panel qitem', 'data-item': it.id });
+      const btn = (kind, text) => h('button', { class: 'btn', type: 'button', 'data-kind': kind, 'aria-pressed': 'false', onclick: () => decide(kind) }, text);
+      const accept = btn('accept', "\u2713 Send"), override = btn('override', "Rewrite");
+      function decide(kind, silent) {
+        decisions[it.id] = kind;
+        card.dataset.decision = kind;
+        accept.setAttribute('aria-pressed', String(kind === 'accept'));
+        override.setAttribute('aria-pressed', String(kind === 'override'));
+        note.hidden = false;
+        note.textContent = kind === 'accept' ? `Sent: ${it.suggestion}.` : (it.overrideNote || "You'd handle this one yourself.");
+        updateTally();
+        if (silent) return;
+        save({ ...decisions });
+        if (Object.keys(decisions).length === data.items.length) done({ ...decisions });
+      }
+      card.append(
+        h('div', { class: 'qmain' }, [h('h3', { text: it.title }), h('p', { class: 'muted small', text: it.detail })]),
+        h('p', { class: 'qsuggest small' }, [h('span', { class: 'kicker', text: "Draft " }), it.suggestion]),
+        h('div', { class: 'row' }, [accept, override]),
+        note,
+      );
+      if (decisions[it.id]) decide(decisions[it.id], true);
+      return card;
+    });
+    root.append(tally, h('ul', { class: 'qlist' }, cards));
+    updateTally();
+  },
+
+  /* Break it. data: { cleanRun, inputs: [{ id, label, input, caughtBy, whatTheySee }] }
+     result: ids tried, in order */
+  break(root, data, done, prev) {
+    const tried = [...(prev || [])];
+    let selected = null;
+    const result = h('div', { class: 'panel bresult', 'data-result': true, 'aria-live': 'polite' }, [
+      h('p', { class: 'kicker', text: 'Normal run' }), h('p', { style: 'margin-top:6px', text: data.cleanRun || '' }),
+    ]);
+    const preview = h('pre', { class: 'mono binput', hidden: true });
+    const run = h('button', { class: 'btn btn-primary', type: 'button', 'data-run': true, disabled: true, onclick: () => fire(selected) }, '▶ Run it');
+    const buttons = data.inputs.map((inp) => h('button', {
+      class: 'btn', type: 'button', 'data-input': inp.id, 'aria-pressed': 'false', 'data-tried': tried.includes(inp.id) ? 'true' : null,
+      onclick: () => select(inp.id),
+    }, inp.label));
+    function select(id) {
+      selected = id;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.input === id));
+      preview.hidden = false;
+      preview.textContent = data.inputs.find((i) => i.id === id).input;
+      run.disabled = false;
+    }
+    function show(id) {
+      const inp = data.inputs.find((i) => i.id === id);
+      result.replaceChildren(
+        h('p', { class: 'kicker', text: 'Caught by' }),
+        h('h3', { style: 'margin-top:6px', text: inp.caughtBy }),
+        h('p', { class: 'muted', style: 'margin-top:8px', text: 'What the person sees' }),
+        h('p', { text: inp.whatTheySee }),
+      );
+      result.classList.add('caught');
+    }
+    function fire(id) {
+      if (!id) return;
+      if (!tried.includes(id)) tried.push(id);
+      buttons.find((b) => b.dataset.input === id).dataset.tried = 'true';
+      show(id);
+      done([...tried]);
+    }
+    root.append(h('div', { class: 'bgrid' }, [
+      h('div', { class: 'panel' }, [
+        h('p', { class: 'kicker', text: 'Pick something messy' }),
+        h('div', { class: 'row', style: 'margin-top:10px' }, buttons),
+        preview,
+        h('div', { class: 'row', style: 'margin-top:12px' }, run),
+      ]),
+      result,
+    ]));
+    if (tried.length) { select(tried[tried.length - 1]); show(tried[tried.length - 1]); }
+  },
+  /* BLOCK-JS */
+};
+
+/* ---------- Shell ---------- */
+const state = { results: [], drafts: [], current: -1, cleanup: null };
+const screens = Object.fromEntries([...document.querySelectorAll('[data-screen]')].map((s) => [s.dataset.screen, s]));
+
+function show(name) {
+  if (state.cleanup) { try { state.cleanup(); } catch {} state.cleanup = null; }
+  for (const [k, s] of Object.entries(screens)) s.hidden = k !== name;
+  window.scrollTo({ top: 0 });
+}
+function focusHeading(screen) {
+  const hd = screen.querySelector('h1,h2');
+  if (hd) { hd.tabIndex = -1; try { hd.focus({ preventScroll: true }); } catch {} }
+}
+
+function showSetup() {
+  state.current = -1;
+  const s = DEMO.setup, el = screens.setup;
+  el.replaceChildren(
+    h('p', { class: 'kicker', text: s.kicker }),
+    h('h1', { id: 'setup-title', style: 'margin-top:10px', text: s.title }),
+    h('div', { class: 'setup-grid' }, [
+      h('div', {}, [
+        h('p', { class: 'lede', style: 'margin-top:0', text: s.body }),
+        h('p', { class: 'meta', text: `${DEMO.steps.length} steps · ${s.duration}` }),
+        h('div', { class: 'row', style: 'margin-top:20px' },
+          h('button', { class: 'btn btn-primary', type: 'button', 'data-start': true, onclick: () => goToStep(0) }, s.cta || 'Start')),
+      ]),
+      h('div', { class: 'panel' }, [
+        h('h3', { text: "What you'll do" }),
+        h('ol', { class: 'plan', style: 'margin-top:12px' }, DEMO.steps.map((st, i) =>
+          h('li', {}, [h('span', { class: 'n', text: String(i + 1).padStart(2, '0') }), h('span', { text: st.title })]))),
+      ]),
+    ]),
+  );
+  show('setup');
+  focusHeading(el);
+}
+
+function rail() {
+  return h('nav', { class: 'rail', 'data-rail': true, 'aria-label': 'Steps' },
+    h('ol', {}, DEMO.steps.map((st, i) => h('li', {},
+      h('button', {
+        type: 'button', 'data-step-index': i,
+        'aria-current': i === state.current ? 'step' : null,
+        'data-done': state.results[i] !== undefined ? 'true' : null,
+        onclick: () => goToStep(i),
+      }, [h('span', { class: 'dot', text: String(i + 1) }), st.title])))));
+}
+
+function goToStep(i) {
+  const st = DEMO.steps[i];
+  if (!st) return;
+  show('step');
+  state.current = i;
+  const el = screens.step;
+  const last = i === DEMO.steps.length - 1;
+  const after = h('div', { class: 'after', 'data-after': true, hidden: true }, [h('b', { text: 'What just happened' }), h('p', { text: st.after })]);
+  const root = h('div', { class: 'block', 'data-block': st.block });
+  const nav = rail();
+  el.replaceChildren(
+    nav,
+    h('div', { class: 'stephead' }, [
+      h('p', { class: 'kicker', text: `Step ${i + 1} of ${DEMO.steps.length}` }),
+      h('h2', { style: 'margin-top:8px', text: st.title }),
+      st.frame ? h('p', { class: 'frame', text: st.frame }) : null,
+    ]),
+    root,
+    after,
+    h('div', { class: 'stepnav' }, [
+      h('button', { class: 'btn', type: 'button', 'data-back': true, onclick: () => (i === 0 ? showSetup() : goToStep(i - 1)) }, '← Back'),
+      h('button', { class: 'btn btn-primary', type: 'button', 'data-next': true, onclick: () => (last ? showClosing() : goToStep(i + 1)) }, last ? 'Finish →' : 'Next step →'),
+    ]),
+  );
+  const markDone = () => {
+    after.hidden = false;
+    nav.querySelector(`[data-step-index="${i}"]`)?.setAttribute('data-done', 'true');
+  };
+  const done = (result) => {
+    if (state.current !== i) return;
+    state.results[i] = result;
+    markDone();
+  };
+  const save = (draft) => { if (state.current === i) state.drafts[i] = draft; };
+  const prev = state.results[i] ?? state.drafts[i];
+  const render = BLOCKS[st.block];
+  if (!render) root.append(h('p', { class: 'muted', text: `Unknown block "${st.block}".` }));
+  else {
+    const cleanup = render(root, st.data || {}, done, prev, save);
+    state.cleanup = typeof cleanup === 'function' ? cleanup : null;
+  }
+  if (state.results[i] !== undefined) markDone();
+  nav.querySelector('[aria-current="step"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  focusHeading(el);
+}
+
+function showClosing() {
+  state.current = -1;
+  const c = DEMO.closing, el = screens.closing;
+  el.replaceChildren(
+    h('p', { class: 'kicker', text: c.kicker }),
+    h('h1', { id: 'closing-title', style: 'margin-top:10px', text: c.title }),
+    c.body ? h('p', { class: 'lede', text: c.body }) : null,
+    c.points?.length ? h('ul', { class: 'points' }, c.points.map((p) => h('li', { text: p }))) : null,
+    c.cta ? h('p', { class: 'panel', style: 'margin-top:22px', text: c.cta }) : null,
+    h('div', { class: 'row', style: 'margin-top:22px' }, [
+      h('button', { class: 'btn', type: 'button', 'data-restart': true, onclick: () => { state.results = []; state.drafts = []; showSetup(); } }, '↺ Start over'),
+      DEMO.hasOriginal ? h('a', { class: 'btn', href: '../' }, 'See the original dashboard') : null,
+    ]),
+  );
+  show('closing');
+  focusHeading(el);
+}
+
+showSetup();
+</script>
+</body>
+</html>
