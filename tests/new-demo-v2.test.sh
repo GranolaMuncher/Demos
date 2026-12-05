@@ -15,6 +15,8 @@ ok()   { passes=$((passes+1)); echo "ok - $1"; }
 fail() { fails=$((fails+1)); echo "not ok - $1"; }
 check() { local name="$1"; shift; if "$@"; then ok "$name"; else fail "$name"; fi; }
 desks() { grep -c '^  d(' office-818bc1/data.js; }
+# Undo a published v2 in the throwaway copy, so a case can use a real slug that already has one.
+unv2() { rm -rf "d/$1/v2"; sed -i "/^  d(\"$1\"/d" office-818bc1/data.js; }
 
 # 1. A new company gets its own folder holding only v2, and a desk in the new office.
 fresh
@@ -32,6 +34,7 @@ check "new company: old office unchanged" cmp -s d/office-7c41e2/data.js "$ROOT/
 
 # 2. An existing slug with no label or blurb takes them from the original office.
 fresh
+unv2 retell-ai-2c746c
 ./new-demo-v2.sh retell-ai-2c746c >/dev/null 2>&1
 check "existing slug: v2 page created" test -f d/retell-ai-2c746c/v2/index.html
 check "existing slug: hasOriginal true" grep -q "hasOriginal: true" d/retell-ai-2c746c/v2/index.html
@@ -79,12 +82,14 @@ check "prefix match: no desk" test "$(desks)" -eq "$before"
 
 # 8. The shorthand works even when the original label shares a word with the slug.
 fresh
+unv2 edi-staffing-187a72
 ./new-demo-v2.sh edi-staffing-187a72 >/dev/null 2>&1; code=$?
 check "shorthand, shared word: exits 0" test "$code" -eq 0
 check "shorthand, shared word: v2 created" test -f d/edi-staffing-187a72/v2/index.html
 
 # 9. A path-shaped slug (tab completion) resolves to the existing folder.
 fresh
+unv2 athena-c4585f
 before=$(desks)
 ./new-demo-v2.sh d/athena-c4585f/ >/dev/null 2>&1
 check "path slug: v2 in existing folder" test -f d/athena-c4585f/v2/index.html
