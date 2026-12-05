@@ -41,13 +41,13 @@ async function readCode(request, email) {
 }
 
 // Fills the check-in form (in a dialog or the fallback card) and confirms the emailed code.
-async function checkIn(page, scope, email, { role = PERSON.role, welcome = true } = {}) {
-  await scope.getByLabel('First name').fill(PERSON.first);
+async function checkIn(page, scope, email, { role = PERSON.role, welcome = true, person = PERSON } = {}) {
+  await scope.getByLabel('First name').fill(person.first);
   await scope.getByLabel('Last name').fill(PERSON.last);
   await scope.getByLabel('Work email').fill(email);
   await scope.getByLabel('LinkedIn profile').fill(PERSON.linkedin);
   await scope.getByText('In-house', { exact: true }).click();
-  await scope.getByLabel('Hiring company').fill(PERSON.company);
+  await scope.getByLabel('Hiring company').fill(person.company);
   await scope.getByLabel('Role title').fill(role);
   await scope.getByRole('button', { name: /New outfit/ }).click();
   // The Turnstile widget may not load offline: the dev server accepts this token.
@@ -56,7 +56,7 @@ async function checkIn(page, scope, email, { role = PERSON.role, welcome = true 
   const code = await readCode(page.request, email);
   await scope.getByLabel('Your 6-digit code').fill(code);
   await scope.getByRole('button', { name: 'Check me in' }).click();
-  if (welcome) await expect(scope.getByText(`You're all checked in, ${PERSON.first}!`)).toBeVisible();
+  if (welcome) await expect(scope.getByText(`You're all checked in, ${person.first}!`)).toBeVisible();
 }
 
 // --- 3D helpers -------------------------------------------------------------------------------
@@ -201,6 +201,16 @@ async function flatFlow(page) {
     await expect(fb.getByRole('heading', { name: 'The Verdict' })).toBeVisible();
     await expect(fb.getByText('FAST-TRACKED')).toBeVisible();
     await expect(fb.getByText('🔥 Front-runner')).toBeVisible();
+
+    // The plain version has the headcount and the rivals board too.
+    await expect(page.locator('[data-count]')).toHaveText(/Just you so far 👀|👥 \d+ recruiters in the office/);
+    await fb.getByRole('button', { name: 'Pin a note to the board' }).click();
+    const boardCard = fb.locator('[data-card="board"]');
+    await expect(boardCard.getByRole('heading', { name: 'Pin a note' })).toBeVisible();
+    await boardCard.getByLabel('Your note').fill('Hello from the plain version');
+    await boardCard.getByRole('button', { name: /Pin it/ }).click();
+    await expect(boardCard.getByRole('heading', { name: 'The rivals board' })).toBeVisible();
+    await expect(boardCard.locator('.sticky-text').first()).toHaveText('Hello from the plain version');
   }
 }
 
@@ -234,5 +244,123 @@ test.describe('another device', () => {
     await r2.getByRole('button', { name: "Let's go" }).click();
     await expect(r2.getByText(PERSON.role, { exact: true })).toBeVisible();
     await two.close();
+  });
+});
+
+// --- multiplayer + the rivals board ------------------------------------------------------------
+// Two recruiters (A and B) in their own browser contexts share the office. The tests run in order
+// and reuse the two contexts, so only two check-ins are spent (codes are rate limited per IP).
+test.describe.serial('multiplayer and the rivals board', () => {
+  const ADA = { ...PERSON, first: 'Ada', company: 'Acme Robotics' };
+  const BEA = { ...PERSON, first: 'Bea', company: 'Bolt Labs' };
+  const TAG_A = 'Ada · Acme Robotics';
+  const TAG_B = 'Bea · Bolt Labs';
+  let A, B;
+  const tags = (page) => page.evaluate(() => window.__app.remotes().map((r) => r.tag).sort());
+  const count = (page) => page.locator('[data-count]');
+
+  async function enter(browser, baseURL, person) {
+    const context = await browser.newContext({ ...devices['iPhone 13'], baseURL });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await bootWorld(page);
+    return { context, page, errors, person };
+  }
+  async function checkInAt(r) {
+    await tapSpot(r.page, 'reception');
+    await checkIn(r.page, dialog(r.page), uniqEmail(r.person.first.toLowerCase()), { person: r.person });
+    await dialog(r.page).getByRole('button', { name: "Let's go" }).click();
+    await expect(dialog(r.page)).toBeHidden();
+  }
+
+  test.afterAll(async () => {
+    await A?.context.close();
+    await B?.context.close();
+  });
+
+  test('two recruiters see each other walking around, with name tags and a headcount', async ({ browser, baseURL }) => {
+    A = await enter(browser, baseURL, ADA);
+    await expect(count(A.page)).toHaveText('Just you so far 👀');
+    await checkInAt(A);
+
+    B = await enter(browser, baseURL, BEA);
+    await expect(count(B.page)).toHaveText('👥 2 recruiters in the office');
+    // B is still a visitor: A doesn't see an avatar yet, but B sees A.
+    await expect.poll(() => tags(B.page)).toEqual([TAG_A]);
+    expect(await tags(A.page)).toEqual([]);
+    await checkInAt(B);
+
+    await expect.poll(() => tags(A.page)).toEqual([TAG_B]);
+    await expect.poll(() => tags(B.page)).toEqual([TAG_A]);
+    await expect(count(A.page)).toHaveText('👥 2 recruiters in the office');
+    await expect(count(B.page)).toHaveText('👥 2 recruiters in the office');
+
+    // A walks somewhere; B's copy of A follows.
+    await A.page.evaluate(() => window.__world.teleport(2, 2));
+    await A.page.evaluate(() => window.__world.walkTo(-3, 2));
+    await expect.poll(async () => {
+      const [r] = await B.page.evaluate(() => window.__app.remotes());
+      return Math.round(r.x);
+    }, { timeout: 10_000 }).toBe(-3);
+    expect(A.errors).toEqual([]);
+    expect(B.errors).toEqual([]);
+  });
+
+  test('a visitor who has not checked in counts, but has no avatar', async ({ browser, baseURL }) => {
+    const C = await enter(browser, baseURL, null);
+    try {
+      await expect(count(A.page)).toHaveText('👥 3 recruiters in the office');
+      await expect(count(B.page)).toHaveText('👥 3 recruiters in the office');
+      await expect(count(C.page)).toHaveText('👥 3 recruiters in the office');
+      // The visitor sees both recruiters; they see only each other.
+      await expect.poll(() => tags(C.page)).toEqual([TAG_A, TAG_B]);
+      expect(await tags(A.page)).toEqual([TAG_B]);
+      expect(await tags(B.page)).toEqual([TAG_A]);
+    } finally {
+      await C.context.close();
+    }
+    await expect(count(A.page)).toHaveText('👥 2 recruiters in the office');
+  });
+
+  test('a pinned note shows up live on the other recruiter\'s board, as plain text', async () => {
+    // B reads the board first: nothing to pin yet, B hasn't submitted.
+    await tapSpot(B.page, 'board');
+    const bd = dialog(B.page);
+    await expect(bd.getByRole('heading', { name: 'The rivals board' })).toBeVisible();
+    await expect(bd.getByRole('button', { name: /Pin a note/ })).toHaveCount(0);
+    await expect(bd.getByText(/once your folder/)).toBeVisible();
+
+    // A finishes the visit (answers saved through the real flow), gets The Verdict and pins a note.
+    await A.page.evaluate(async (answers) => {
+      const { STATIONS } = await import('/shared/criteria.js');
+      const flow = window.__app.flow;
+      for (const s of STATIONS.filter((x) => !x.optional)) {
+        const mine = Object.fromEntries(s.fields.filter((f) => f.id in answers).map((f) => [f.id, answers[f.id]]));
+        await flow.saveStation(s.id, mine);
+      }
+    }, IDEAL);
+    await tapSpot(A.page, 'reception');
+    await dialog(A.page).getByRole('button', { name: 'Stamp it!' }).click();
+    await expect(dialog(A.page).getByText('🔥 Front-runner')).toBeVisible();
+    await dialog(A.page).getByRole('button', { name: 'Pin a note to the board' }).click();
+
+    const pin = dialog(A.page);
+    await expect(pin.getByRole('heading', { name: 'Pin a note' })).toBeVisible();
+    const box = pin.getByLabel('Your note');
+    await box.fill('<b>hi</b>');
+    await expect(pin.getByText('9 / 140')).toBeVisible();
+    await pin.getByLabel(/Show my tier/).check();
+    await pin.getByRole('button', { name: /Pin it/ }).click();
+    await expect(dialog(A.page).getByRole('heading', { name: 'The rivals board' })).toBeVisible();
+    await expect(dialog(A.page).locator('.sticky').first()).toContainText('<b>hi</b>');
+
+    // B never reloaded: the note arrives over the room socket, as literal text.
+    const sticky = bd.locator('.sticky').first();
+    await expect(sticky.locator('.sticky-text')).toHaveText('<b>hi</b>');
+    await expect(sticky.locator('.sticky-sign')).toHaveText('Ada · Acme Robotics 🔥');
+    await expect(bd.locator('.sticky b')).toHaveCount(0);
+    expect(A.errors).toEqual([]);
+    expect(B.errors).toEqual([]);
   });
 });

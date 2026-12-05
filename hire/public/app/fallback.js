@@ -7,10 +7,14 @@ import { checkinView, roleView, readyView } from './reception.js';
 import { stationView, STATION_COLORS } from './station.js';
 import { verdictView } from './verdict.js';
 import { NUDGE_FIRST } from './state.js';
+import { createCount } from './hud.js';
+import { connectRoom } from './net.js';
 
 const COLOR = '#e0a45a';
 
-export async function start({ ui, flow, views, ...base }) {
+// The plain version also gets the rivals board (a card at the end) and the live headcount. It joins
+// the room as a spectator only: counted, but with no avatar standing still in the 3D lobby.
+export async function start({ ui, flow, views, board, ...base }) {
   const page = h('main', { class: 'fb' });
   const toastEl = h('div', { class: 'ui-panel hud-toast fb-toast', role: 'status', 'aria-live': 'polite', hidden: true });
   let toastTimer = 0;
@@ -26,8 +30,10 @@ export async function start({ ui, flow, views, ...base }) {
     onPick: (id) => scrollTo(page.querySelector(id === 'reception' ? '[data-card="reception"]' : `[data-station="${id}"]`)),
   });
 
+  const headcount = createCount({ className: 'fb-count' });
   page.append(
     h('header', { class: 'fb-head' },
+      headcount.el,
       h('p', { class: 'fb-sign', text: 'Nick Day · Reception' }),
       h('h1', { class: 'fb-title', text: 'The recruiter office' }),
       h('p', { class: 'fb-intro', text: "Here's the plain version of the office, same stops and same Verdict, minus the walking around. Check in at reception, visit each station, then get your folder stamped." })),
@@ -43,7 +49,7 @@ export async function start({ ui, flow, views, ...base }) {
       show: (v) => panel.show(v),
       done: () => {},
       toast,
-      openPin: () => views.pin(ctx),
+      openPin: () => openBoard(true),
       anotherRole() { flow.startAnotherRole(); scrollTo(cards.reception.section); },
     };
     return { section, panel, ctx, key: null };
@@ -52,6 +58,7 @@ export async function start({ ui, flow, views, ...base }) {
   const cards = { reception: card({ dataset: { card: 'reception' } }) };
   for (const s of STATIONS) cards[s.id] = card({ dataset: { station: s.id } });
   cards.verdict = card({ dataset: { card: 'verdict' } });
+  cards.board = card({ dataset: { card: 'board' } });
   page.append(toastEl);
   ui.append(page);
 
@@ -117,6 +124,28 @@ export async function start({ ui, flow, views, ...base }) {
     if (view.title === 'The Verdict' && flow.verdict) cards.verdict.key = `verdict:${flow.verdict.id}`;
     showVerdictCard(view);
   };
+
+  // The rivals board card: the reader, swapped for the pin form in place.
+  const bc = cards.board;
+  bc.ctx.done = () => scrollTo(page);
+  function openBoard(pin = false) {
+    if (pin) views.pin(bc.ctx); else views.board(bc.ctx);
+    scrollTo(bc.section);
+  }
+  views.board(bc.ctx);
+  let couldPin = flow.canPin;
+  flow.on('change', () => { if (flow.canPin !== couldPin) { couldPin = flow.canPin; views.board(bc.ctx); } });
+
+  connectRoom({
+    token: null,
+    look: base.getLook,
+    onStatus: (online) => { if (!online) headcount.set(null); },
+    onMessage(m) {
+      if (m.t === 'welcome') headcount.set(m.count);
+      else if (m.t === 'count') headcount.set(m.n);
+      else if (m.t === 'note' || m.t === 'note_removed') board.apply(m);
+    },
+  });
 
   flow.on('change', render);
   await flow.restore();

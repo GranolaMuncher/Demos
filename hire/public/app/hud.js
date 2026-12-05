@@ -62,15 +62,31 @@ export function createChecklist(flow, { onPick = () => {}, autoCollapse = false 
   return { el, render };
 }
 
+export const countText = (n) => (n === 1 ? 'Just you so far 👀' : `👥 ${n} recruiters in the office`);
+
+// The live headcount pill. set(n) shows it; set(null) or 0 hides it.
+export function createCount({ className = 'ui-panel ui-panel-dark hud-count' } = {}) {
+  const el = h('div', { class: className, hidden: true, role: 'status', 'aria-live': 'polite', dataset: { count: '' } });
+  return {
+    el,
+    set(n) {
+      const ok = Number.isInteger(n) && n > 0;
+      el.hidden = !ok;
+      el.dataset.count = ok ? String(n) : '';
+      el.textContent = ok ? countText(n) : '';
+    },
+  };
+}
+
 export function createHud(root, flow, { onPick, onTalk, spotName }) {
   const checklist = createChecklist(flow, { onPick, autoCollapse: true });
-  const count = h('div', { class: 'ui-panel ui-panel-dark hud-count', hidden: true, 'aria-live': 'polite' });
+  const count = createCount();
   const chipKey = h('span', { class: 'ui-key ui-key-sm', 'aria-hidden': 'true', text: isTouch() ? 'TAP' : 'E' });
   const chipText = h('span', { class: 'hud-chip-text' });
   const chip = h('button', { type: 'button', class: 'ui-panel hud-chip', hidden: true }, chipText, chipKey);
   const bubble = h('div', { class: 'ui-panel hud-bubble', role: 'status', 'aria-live': 'polite', hidden: true });
   const toastEl = h('div', { class: 'ui-panel hud-toast', role: 'status', 'aria-live': 'polite', hidden: true });
-  root.append(checklist.el, count, chip, bubble, toastEl);
+  root.append(checklist.el, count.el, chip, bubble, toastEl);
 
   let chipSpot = null;
   chip.addEventListener('click', () => { if (chipSpot) onTalk(chipSpot); });
@@ -102,10 +118,7 @@ export function createHud(root, flow, { onPick, onTalk, spotName }) {
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { toastEl.hidden = true; }, 3200);
     },
-    // The room client calls this with the live headcount.
-    setCount(n) {
-      count.hidden = !(n > 0);
-      count.textContent = n === 1 ? '🧑‍💼 Just you in the office' : `🧑‍💼 ${n} recruiters in the office`;
-    },
+    // The room client calls this with the live headcount (null hides it, e.g. while offline).
+    setCount: count.set,
   };
 }

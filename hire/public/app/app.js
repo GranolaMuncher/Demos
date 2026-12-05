@@ -1,16 +1,18 @@
 // Boot: start the 3D office if WebGL works, else the plain-form fallback. Wires the flow state to
 // the dialogs, the HUD and the world.
 //
-// `views` is the registry for things later tasks fill in: views.board(ctx) opens the rivals board
-// reader, views.pin(ctx) the pin-a-note dialog (Task 11 replaces the placeholders).
+// `views` holds the rivals board: views.board(ctx) opens the reader, views.pin(ctx) the pin-a-note
+// dialog. The room socket (net.js) drives the other recruiters' avatars, the headcount and live notes.
 import { api } from './api.js';
 import { createFlow } from './state.js';
-import { h, createDialogs, speech } from './dom.js';
+import { createDialogs } from './dom.js';
 import { createHud } from './hud.js';
 import { checkinView, roleView, helloView, readyView } from './reception.js';
 import { stationView } from './station.js';
 import { verdictView } from './verdict.js';
 import { start as startFallback } from './fallback.js';
+import { createBoard } from './board.js';
+import { connectRoom } from './net.js';
 import { randomLook } from '../world/looks.js';
 import { SPOTS, SPOT_NAMES } from '../world/layout.js';
 import { STATIONS } from '../shared/criteria.js';
@@ -25,16 +27,15 @@ let look = flow.look(randomLook);
 let world = null;
 let hud = null;
 
-const placeholder = (title, text) => (ctx) => {
-  if (ctx.mode === 'flat') { ctx.toast?.(text); return; }
-  const ok = h('button', { type: 'button', class: 'ui-btn ui-btn-primary', text: 'Lovely', onclick: () => ctx.done() });
-  ctx.show({ kicker: 'Rivals board', title, color: '#c9714f',
-    body: h('div', { class: 'form' }, speech('Rivals board', text, '#c9714f'), h('div', { class: 'form-actions' }, ok)), focus: ok });
-};
+export const board = createBoard({ api, flow });
 export const views = {
-  board: placeholder('The rivals board', 'Coming right up! The board is being pinned up as we speak.'),
-  pin: placeholder('Pin a note', 'Coming right up! Pins and paper are on their way.'),
+  board: (ctx) => ctx.show(board.readerView(ctx)),
+  pin: (ctx) => ctx.show(board.pinView(ctx)),
 };
+
+// After check-in (role details saved, so the name tag has the company), the spectator socket says
+// hello again with the token and becomes a visible avatar.
+const readyToShow = () => api.hasToken() && flow.phase !== 'visitor' && (!!flow.meta || flow.submissions.length > 0);
 
 const base = {
   flow, api, config,
@@ -73,6 +74,7 @@ async function startOffice() {
     get panel() { return dialogs.panel || { show: (v) => dialogs.open(v) }; },
     show: (v) => dialogs.open(v),
     done: () => dialogs.close(),
+    toast: (t) => hud?.toast(t),
     openPin: () => views.pin(ctx),
     anotherRole() { flow.startAnotherRole(); dialogs.open(roleView(ctx, { another: true })); },
   };
@@ -88,7 +90,8 @@ async function startOffice() {
     if (dialogs.isOpen() || !spot) return;
     flow.open(spot);
   };
-  world = startWorld({ onInteract: talk, inputBlocked: () => dialogs.isOpen() });
+  let sendMove = null;
+  world = startWorld({ onInteract: talk, inputBlocked: () => dialogs.isOpen(), onMove: (...a) => sendMove?.(...a) });
   world.setLook(look);
 
   hud = createHud(ui, flow, {
@@ -97,6 +100,44 @@ async function startOffice() {
     spotName: (s) => (s === 'board' ? 'Read the rivals board' : `Talk to ${SPOT_NAMES[s] || s}`),
   });
   setInterval(() => { if (!dialogs.isOpen()) hud.setNear(world.spotNear()); }, 150);
+
+  // ---------- the live room ----------
+  const { createRemotes } = await import('../world/remote.js');
+  const remotes = createRemotes(world.scene);
+  world.addUpdater((dt) => remotes.update(dt));
+  board.on((notes) => world.setBoardCount(notes.length));
+  world.setBoardCount(board.notes.length); // the notes may have loaded before the world did
+  let me = null;
+  const room = connectRoom({
+    token: () => (readyToShow() ? api.token() : null),
+    look: () => look,
+    onStatus(online) { if (!online) { remotes.clear(); hud.setCount(null); } },
+    onMessage(m) {
+      switch (m.t) {
+        case 'welcome': {
+          me = m.you;
+          const players = Array.isArray(m.players) ? m.players : [];
+          remotes.sync(players.filter((p) => p && p.id !== me));
+          hud.setCount(m.count);
+          // Shown to the others now: tell them where we actually are (not the spawn point).
+          if (players.some((p) => p && p.id === me)) {
+            const p = world.player.position;
+            room.sendMove(p.x, p.z, world.player.rotation.y, false);
+          }
+          break;
+        }
+        case 'join': if (m.player && m.player.id !== me) remotes.upsert(m.player); break;
+        case 'move': if (m.id !== me) remotes.move(m.id, m.x, m.z, m.ry, m.moving); break;
+        case 'leave': remotes.remove(m.id); break;
+        case 'count': hud.setCount(m.n); break;
+        case 'note': case 'note_removed': board.apply(m); break;
+        default: break;
+      }
+    },
+  });
+  sendMove = room.sendMove;
+  flow.on('change', () => room.hello());
+  if (DEBUG) window.__room = room;
 
   flow.on('open', (v) => {
     switch (v.view) {
@@ -116,11 +157,12 @@ async function startOffice() {
 
   await flow.restore();
   if (flow.phase === 'submitted' && flow.verdict) dialogs.open(verdictView(ctx, flow.verdict));
-  return { world, hud, dialogs, ctx };
+  return { world, hud, dialogs, ctx, remotes };
 }
 
 async function boot() {
   let office = null;
+  board.load();
   if (!params.has('flat') && webglLikely()) {
     try {
       office = await startOffice();
@@ -133,9 +175,9 @@ async function boot() {
   }
   if (!office) {
     document.getElementById('world')?.setAttribute('hidden', '');
-    await startFallback({ ...base, views, ui });
+    await startFallback({ ...base, views, board, ui });
   }
-  if (DEBUG) window.__app = { ready: true, flow, views };
+  if (DEBUG) window.__app = { ready: true, flow, views, board, remotes: () => office?.remotes.list() || [] };
 }
 
 boot();

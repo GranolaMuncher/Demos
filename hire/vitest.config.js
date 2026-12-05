@@ -10,6 +10,7 @@ export const NODE_TESTS = [
   'test/world.test.js',
   'test/state.test.js',
   'test/api.test.js',
+  'test/net.test.js',
 ];
 
 const migrations = await readD1Migrations(path.resolve('migrations'));

@@ -3,7 +3,9 @@
 //
 // startWorld({ onInteract(spotId), onMove(x, z, ry, moving), canvas, inputBlocked() })
 //   -> { scene, camera, player, colliders, setLook(look), addObject(obj), walkTo(x, z, spotId?),
-//        spotNear(), setPaused(on) }
+//        spotNear(), setPaused(on), addUpdater(fn), setBoardCount(n) }
+// addUpdater(fn) calls fn(dt) every drawn frame, including the slow frames behind a dialog (remote
+// avatars use it). setBoardCount(n) shows how many notes are on the rivals board above it.
 // inputBlocked() is asked before any key or tap moves the player or interacts (true while a dialog is open).
 // setPaused(true) is for while a dialog covers the screen: the local player stops (no keys, no
 // walking) and the scene draws at a quarter of the frame rate, so other visitors keep moving.
@@ -209,6 +211,7 @@ export function startWorld({
   }
 
   // Lobby
+  let boardSign = null;
   const lobby = byId.lobby;
   const lc = center(lobby);
   {
@@ -223,7 +226,7 @@ export function startWorld({
     floorMarker('reception', lobby.color);
 
     const Bd = LOBBY_PLACES.board;
-    sign('Rivals board', 0xc9714f, lc.x + Bd.at.x, 2.9, lc.z + Bd.at.z, 0.75);
+    boardSign = sign('Rivals board', 0xc9714f, lc.x + Bd.at.x, 2.9, lc.z + Bd.at.z, 0.75);
     hitbox('board', lc.x + Bd.at.x, lc.z + Bd.at.z, 2.9, 0.9, 2.5);
     floorMarker('board', 0xc9714f);
 
@@ -358,6 +361,7 @@ export function startWorld({
   let wasMoving = false;
   const clock = new THREE.Clock();
 
+  const updaters = new Set();
   let lowFrame = 0, lowDt = 0;
   function tick() {
     requestAnimationFrame(tick);
@@ -403,6 +407,7 @@ export function startWorld({
     }
     avatar.update(dt, moving);
     for (const s of staff) s.update(dt, false);
+    for (const fn of updaters) fn(dt);
 
     if (moving || wasMoving) onMove(p.x, p.z, player.rotation.y, moving);
     wasMoving = moving;
@@ -426,7 +431,22 @@ export function startWorld({
 
   const addObject = (obj) => { scene.add(obj); return obj; };
   const setPaused = (on) => { paused = !!on; if (!paused) clock.getDelta(); };
-  const api = { scene, camera, player, colliders, setLook, addObject, walkTo: (x, z, spotId = null) => walkTo(x, z, spotId), spotNear, setPaused };
+  const addUpdater = (fn) => { updaters.add(fn); return () => updaters.delete(fn); };
+  let boardCount = -1;
+  function setBoardCount(n) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    if (n === boardCount || !boardSign) return;
+    boardCount = n;
+    const { x, y, z } = boardSign.position;
+    scene.remove(boardSign);
+    boardSign.material.map?.dispose();
+    boardSign.material.dispose();
+    boardSign = sign(n ? `Rivals board · ${n} ${n === 1 ? 'note' : 'notes'}` : 'Rivals board', 0xc9714f, x, y, z, 0.75);
+  }
+  const api = {
+    scene, camera, player, colliders, setLook, addObject, walkTo: (x, z, spotId = null) => walkTo(x, z, spotId), spotNear, setPaused,
+    addUpdater, setBoardCount,
+  };
   // Test hooks for the screenshot and e2e scripts, only with ?debug in the URL.
   if (new URLSearchParams(location.search).has('debug')) {
     window.__world = {
