@@ -57,4 +57,5 @@ export const DEMOS = [
   d("workera-d86360", "enable", "AI fluency readout", "From \"are our people AI-ready?\" to a decision"),
   d("lawnstarter-015c83", "ops", "Service delivery build", "From no owner to a running function"),
   d("athena-c4585f", "revops", "RevOps command center", "An AI-first revenue motion with a human in the loop"),
+  d("ethena-29ed95", "revops", "Pipeline review, automated", "Monday's pipeline review, done before anyone logs in"),
 ];
