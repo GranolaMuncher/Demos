@@ -1,6 +1,6 @@
 // The rivals board: the reader (newest notes first, as sticky notes) and the pin-a-note dialog.
 //
-// createBoard({api, flow, storage?}) -> board
+// createBoard({api, flow}) -> board
 //   board.notes            the newest notes (at most 50), newest first
 //   board.load()           fetches GET /api/notes (once; force=true to refetch)
 //   board.apply(msg)       a live room message: {t:'note', note} or {t:'note_removed', noteId}
@@ -16,11 +16,9 @@ export const COLOR = '#c9714f';
 const WHO = 'Rivals board';
 const MAX_NOTES = 50;
 const NOTE_MAX = LIMITS?.note || 140;
-const MINE_KEY = 'hire.noteId';
 const PAPER = ['#fde68a', '#fbcfe8', '#bfdbfe', '#a7f3d0', '#fff1c7', '#fecaca'];
 
 const chars = (s) => Array.from(String(s || '')).length;
-const safeStorage = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 const hash = (s) => { let x = 7; for (const c of String(s)) x = (x * 31 + c.codePointAt(0)) >>> 0; return x; };
 
 export const signature = (n) => {
@@ -30,7 +28,7 @@ export const signature = (n) => {
 
 const validNote = (n) => n && typeof n === 'object' && typeof n.noteId === 'string' && typeof n.text === 'string';
 
-export function createBoard({ api, flow, storage = safeStorage() }) {
+export function createBoard({ api, flow }) {
   const listeners = new Set();
   let loading = null;
   let loaded = false;
@@ -42,9 +40,10 @@ export function createBoard({ api, flow, storage = safeStorage() }) {
     get failed() { return failed; },
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
 
-    // My own note's id, remembered after pinning (one note per recruiter; pinning again replaces it).
-    get mineId() { try { return storage?.getItem(MINE_KEY) || null; } catch { return null; } },
-    get mine() { const id = board.mineId; return id ? board.notes.find((n) => n.noteId === id) || null : null; },
+    // My own note comes from the server (/api/me -> flow.myNote), so it follows the recruiter to any
+    // device, and a previous visitor on a shared browser never leaks in. One note each.
+    get mineId() { return flow.myNote?.noteId || null; },
+    get mine() { return flow.myNote || null; },
 
     load(force = false) {
       if (loading) return loading;
@@ -86,7 +85,7 @@ export function createBoard({ api, flow, storage = safeStorage() }) {
     async pin(text, showTier) {
       const r = await api.putNote({ text, show_tier: !!showTier });
       if (r?.note) {
-        remember(r.note.noteId);
+        flow.setMyNote({ noteId: r.note.noteId, text: r.note.text, show_tier: !!showTier });
         board.apply({ t: 'note', note: r.note });
       }
       return r;
@@ -95,13 +94,17 @@ export function createBoard({ api, flow, storage = safeStorage() }) {
     async unpin() {
       const id = board.mineId;
       await api.deleteNote();
-      remember(null);
+      flow.setMyNote(null);
       if (id) board.apply({ t: 'note_removed', noteId: id });
     },
 
     readerView: (ctx) => readerView(board, flow, ctx),
     pinView: (ctx) => (flow.canPin ? pinView(board, flow, ctx) : readerView(board, flow, ctx)),
   };
+
+  // Re-render the board views when my own note changes (check-in on a new device, sign-out).
+  let lastMine = board.mineId;
+  flow.on?.('change', () => { if (board.mineId !== lastMine) { lastMine = board.mineId; emit(); } });
 
   function setNotes(list) {
     board.notes = list
@@ -110,9 +113,6 @@ export function createBoard({ api, flow, storage = safeStorage() }) {
       .slice(0, MAX_NOTES);
   }
   function emit() { for (const fn of [...listeners]) fn(board.notes); }
-  function remember(id) {
-    try { if (id) storage?.setItem(MINE_KEY, id); else storage?.removeItem(MINE_KEY); } catch { /* private mode */ }
-  }
 
   return board;
 }
@@ -186,7 +186,7 @@ function pinView(board, flow, ctx) {
   const id = nextId('note');
   const input = h('textarea', { id, rows: 3, 'aria-describedby': `${id}-count`, placeholder: 'Say hi to the other recruiters…', value: mine?.text || '' });
   const counter = h('p', { class: 'fld-count', id: `${id}-count`, 'aria-live': 'polite' });
-  const showTier = h('input', { type: 'checkbox', checked: !!mine?.emoji });
+  const showTier = h('input', { type: 'checkbox', checked: !!mine?.show_tier });
   const err = notice('error');
   const pinBtn = h('button', { type: 'submit', class: 'ui-btn ui-btn-primary', text: mine ? 'Update it 📌' : 'Pin it 📌' });
   const back = h('button', { type: 'button', class: 'ui-btn', text: 'Back to the board', onclick: () => ctx.show(board.readerView(ctx)) });

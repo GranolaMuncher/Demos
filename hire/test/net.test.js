@@ -150,6 +150,34 @@ describe('board store', () => {
     expect(board.notes.map((n) => n.noteId)).toEqual(['live', 'old']);
   });
 
+  it("my own note comes from the flow (/api/me), not from this browser's storage", async () => {
+    const { createFlow } = await import('../public/app/state.js');
+    const api = {
+      hasToken: () => true,
+      clearToken: () => {},
+      me: async () => ({ recruiter: { first_name: 'Ada' }, submissions: [{ id: 's1', tier: 'front_runner' }], note: { noteId: 'n1', text: 'hi', show_tier: true } }),
+      getDraft: async () => ({}),
+      getNotes: async () => ({ notes: [note('n1', 1)] }),
+      putNote: vi.fn(async (b) => ({ note: note('n1', 2, { text: b.text }) })),
+      deleteNote: vi.fn(async () => ({ ok: true })),
+    };
+    const f = createFlow(api, { storage: null });
+    const board = createBoard({ api, flow: f });
+    const seen = vi.fn();
+    board.on(seen);
+    expect(board.mine).toBeNull();
+    await f.restore();
+    expect(seen).toHaveBeenCalled(); // re-render once the server says which note is mine
+    expect(board.mine).toEqual({ noteId: 'n1', text: 'hi', show_tier: true });
+    await board.pin('edited', false);
+    expect(f.myNote).toEqual({ noteId: 'n1', text: 'edited', show_tier: false });
+    await board.unpin();
+    expect(f.myNote).toBeNull();
+    expect(board.notes.find((n) => n.noteId === 'n1')).toBeUndefined();
+    f.signOut();
+    expect(board.mine).toBeNull();
+  });
+
   it('signs notes with first name, company and the opt-in tier emoji', () => {
     expect(signature(note('a', 1))).toBe('Ada · Acme');
     expect(signature(note('a', 1, { company: '', emoji: '🔥' }))).toBe('Ada 🔥');

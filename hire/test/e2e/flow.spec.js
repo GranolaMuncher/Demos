@@ -269,7 +269,8 @@ test.describe.serial('multiplayer and the rivals board', () => {
   }
   async function checkInAt(r) {
     await tapSpot(r.page, 'reception');
-    await checkIn(r.page, dialog(r.page), uniqEmail(r.person.first.toLowerCase()), { person: r.person });
+    r.email = uniqEmail(r.person.first.toLowerCase());
+    await checkIn(r.page, dialog(r.page), r.email, { person: r.person });
     await dialog(r.page).getByRole('button', { name: "Let's go" }).click();
     await expect(dialog(r.page)).toBeHidden();
   }
@@ -362,5 +363,32 @@ test.describe.serial('multiplayer and the rivals board', () => {
     await expect(bd.locator('.sticky b')).toHaveCount(0);
     expect(A.errors).toEqual([]);
     expect(B.errors).toEqual([]);
+  });
+
+  test('on a new device, the same recruiter finds their note marked as theirs and can take it down', async ({ browser, baseURL }) => {
+    // A fresh browser (nothing in storage) checks in again with Ada's email: the plain version, for speed.
+    const ctx = await browser.newContext({ ...devices['iPhone 13'], baseURL });
+    try {
+      const page = await ctx.newPage();
+      await page.goto('/?flat');
+      const reception = page.locator('[data-card="reception"]');
+      await checkIn(page, reception, A.email, { person: ADA });
+      const card = page.locator('[data-card="board"]');
+      const mine = card.locator('.sticky.is-mine');
+      await expect(mine).toHaveCount(1);
+      await expect(mine.locator('.sticky-text')).toHaveText('<b>hi</b>');
+      await expect(mine.getByText('yours')).toBeVisible();
+      await card.getByRole('button', { name: /Edit my note/ }).click();
+      await expect(card.getByRole('heading', { name: 'Edit your note' })).toBeVisible();
+      await expect(card.getByLabel('Your note')).toHaveValue('<b>hi</b>');
+      await expect(card.getByLabel(/Show my tier/)).toBeChecked();
+      await card.getByRole('button', { name: 'Take my note down' }).click();
+      await expect(card.getByRole('heading', { name: 'The rivals board' })).toBeVisible();
+      await expect(card.locator('.sticky', { hasText: '<b>hi</b>' })).toHaveCount(0);
+      // Bea's open reader loses it live too.
+      await expect(dialog(B.page).locator('.sticky', { hasText: '<b>hi</b>' })).toHaveCount(0);
+    } finally {
+      await ctx.close();
+    }
   });
 });

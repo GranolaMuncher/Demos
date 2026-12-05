@@ -1,6 +1,7 @@
 import { env, SELF } from 'cloudflare:test';
 import { describe, it, expect } from 'vitest';
-import { insertSubmission, markSubmission } from '../worker/store.js';
+import { insertSubmission, markSubmission, upsertNote } from '../worker/store.js';
+import { noteIdFor } from '../public/shared/protocol.js';
 import { checkin, post, uniq } from './helpers.js';
 
 const get = (path, token) => SELF.fetch(`https://hire.test${path}`, {
@@ -28,7 +29,7 @@ describe('GET /api/me', () => {
   it('returns the recruiter and their live submissions, newest first, with the tier line', async () => {
     const { token, email } = await checkin({ first_name: 'Rita', last_name: 'R', recruiter_type: 'agency', agency: 'Hire Co' });
     let me = await (await get('/api/me', token)).json();
-    expect(me).toEqual({ recruiter: { first_name: 'Rita', last_name: 'R', agency: 'Hire Co', recruiter_type: 'agency' }, submissions: [] });
+    expect(me).toEqual({ recruiter: { first_name: 'Rita', last_name: 'R', agency: 'Hire Co', recruiter_type: 'agency' }, submissions: [], note: null });
 
     await sub(email, { id: 'old1', tier: 'not_this_time', disqualifiers_json: '["quota","onsite"]', hiring_company: 'Old Co', created_at: 10 });
     await sub(email, { id: 'new1', tier: 'contender', created_at: 20 });
@@ -43,6 +44,15 @@ describe('GET /api/me', () => {
     expect(me.submissions[1].line).toContain('a sales quota and a couple of other things');
     // Never the score.
     expect(JSON.stringify(me)).not.toContain('score');
+  });
+
+  it("returns the recruiter's own board note, so any device can edit or remove it", async () => {
+    const { token, email } = await checkin();
+    await upsertNote(env.DB, { email, first_name: 'Rita', company: 'Acme', text: 'hello <b>you</b>', show_tier: true, tier: 'contender', created_at: 5, updated_at: 6 });
+    await upsertNote(env.DB, { email: `other${uniq()}@example.com`, first_name: 'O', company: 'X', text: 'not mine', show_tier: false, tier: 'contender', created_at: 7, updated_at: 7 });
+    const me = await (await get('/api/me', token)).json();
+    expect(me.note).toEqual({ noteId: await noteIdFor(email), text: 'hello <b>you</b>', show_tier: true });
+    expect(JSON.stringify(me.note)).not.toContain(email);
   });
 });
 

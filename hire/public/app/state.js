@@ -4,6 +4,7 @@
 //   flow.phase            'visitor' | 'checked_in' | 'submitted'
 //   flow.doneStations     Set of station ids saved on the current draft
 //   flow.draftId, flow.meta, flow.answers, flow.recruiter, flow.submissions, flow.verdict
+//   flow.myNote           own board note {noteId, text, show_tier} or null, from /api/me (any device)
 //   flow.open(spotId)     decides what talking to a spot shows; returns and emits 'open' {view, ...}
 //   flow.on('change' | 'open', fn)
 // Draft PUTs are serialised: one request in flight; while it runs, only the latest body per
@@ -41,6 +42,7 @@ export function createFlow(api, { storage = safeStorage(), uuid = () => crypto.r
     recruiter: null,
     submissions: [],
     verdict: null,
+    myNote: null,
 
     on(type, fn) { listeners[type].add(fn); return () => listeners[type].delete(fn); },
     changed() { emit('change', flow); },
@@ -56,6 +58,7 @@ export function createFlow(api, { storage = safeStorage(), uuid = () => crypto.r
         const me = await api.me();
         flow.recruiter = me.recruiter;
         flow.submissions = me.submissions || [];
+        flow.myNote = me.note || null;
         const d = await api.getDraft();
         if (d && d.draft_id) {
           applyDraft(d);
@@ -88,6 +91,7 @@ export function createFlow(api, { storage = safeStorage(), uuid = () => crypto.r
       try {
         const me = await api.me();
         flow.submissions = me.submissions || [];
+        flow.myNote = me.note || null;
       } catch { /* not critical */ }
       if (d && d.draft_id) applyDraft(d); else newDraft();
       flow.phase = 'checked_in';
@@ -145,6 +149,12 @@ export function createFlow(api, { storage = safeStorage(), uuid = () => crypto.r
       return submitting;
     },
 
+    // After pinning or taking down the note (null).
+    setMyNote(note) {
+      flow.myNote = note ? { noteId: note.noteId, text: note.text, show_tier: !!note.show_tier } : null;
+      flow.changed();
+    },
+
     startAnotherRole() {
       newDraft();
       flow.phase = 'checked_in';
@@ -157,6 +167,7 @@ export function createFlow(api, { storage = safeStorage(), uuid = () => crypto.r
       flow.recruiter = null;
       flow.submissions = [];
       flow.verdict = null;
+      flow.myNote = null;
       newDraft();
       flow.draftId = null;
       flow.changed();
