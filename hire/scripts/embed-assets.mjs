@@ -4,6 +4,8 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from 'n
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?)$/i;
+
 export function collectFiles(publicDir) {
   const out = {};
   const walk = (dir) => {
@@ -12,7 +14,8 @@ export function collectFiles(publicDir) {
       if (statSync(full).isDirectory()) { walk(full); continue; }
       const rel = path.relative(publicDir, full).split(path.sep).join('/');
       if (rel.startsWith('_')) continue; // _headers: the worker sets noindex itself
-      out[rel] = readFileSync(full, 'utf8');
+      // Text files ship as strings; binary files (images) as { b64 } and are decoded by worker/static.js.
+      out[rel] = BINARY.test(rel) ? { b64: readFileSync(full).toString('base64') } : readFileSync(full, 'utf8');
     }
   };
   walk(publicDir);

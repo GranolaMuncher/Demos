@@ -9,6 +9,11 @@ const TYPES = {
   css: 'text/css; charset=utf-8',
   json: 'application/json; charset=utf-8',
   svg: 'image/svg+xml',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+  ico: 'image/x-icon',
   txt: 'text/plain; charset=utf-8',
 };
 
@@ -40,6 +45,7 @@ function etagFor(body) {
 // files: { "index.html": "<!doctype html>...", ... }. Returns an object shaped like the ASSETS binding.
 export function makeStaticAssets(files) {
   const etags = new Map();
+  const bodies = new Map();
   return {
     async fetch(request) {
       const method = request.method;
@@ -48,8 +54,14 @@ export function makeStaticAssets(files) {
       }
       const key = resolvePath(files, new URL(request.url).pathname);
       if (!key) return new Response('Not found', { status: 404, headers: { 'Content-Type': TYPES.txt } });
-      const body = files[key];
-      if (!etags.has(key)) etags.set(key, etagFor(body));
+      const entry = files[key];
+      if (!bodies.has(key)) {
+        // Binary files arrive base64-encoded; decode once per isolate.
+        const body = typeof entry === 'string' ? entry : Uint8Array.from(atob(entry.b64), (c) => c.charCodeAt(0));
+        bodies.set(key, body);
+        etags.set(key, etagFor(typeof entry === 'string' ? entry : entry.b64));
+      }
+      const body = bodies.get(key);
       const etag = etags.get(key);
       const headers = {
         'Content-Type': contentType(key),

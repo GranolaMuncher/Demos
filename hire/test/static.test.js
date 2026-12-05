@@ -39,6 +39,12 @@ describe('makeStaticAssets', () => {
     expect((await get('/ui.css')).headers.get('content-type')).toMatch(/^text\/css/);
     expect(contentType('x.unknown')).toBe('application/octet-stream');
   });
+  it('serves base64-bundled binary files as bytes', async () => {
+    const png = makeStaticAssets({ 'og.png': { b64: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 255]).toString('base64') } });
+    const r = await png.fetch(new Request('https://hire.nick.day/og.png'));
+    expect(r.headers.get('content-type')).toBe('image/png');
+    expect([...new Uint8Array(await r.arrayBuffer())]).toEqual([0x89, 0x50, 0x4e, 0x47, 0, 255]);
+  });
   it('404s unknown paths and 405s writes', async () => {
     expect((await get('/missing.js')).status).toBe(404);
     expect((await get('/', { method: 'POST' })).status).toBe(405);
@@ -60,6 +66,8 @@ describe('embed-assets', () => {
     expect(Object.keys(files)).toContain('admin/index.html');
     expect(Object.keys(files)).toContain('world/props.js');
     expect(Object.keys(files).some((k) => k.startsWith('_'))).toBe(false);
+    expect(typeof files['og.png'].b64).toBe('string');
+    expect(Buffer.from(files['og.png'].b64, 'base64').subarray(1, 4).toString()).toBe('PNG');
     const src = assetsModuleSource(files);
     const mod = await import(`data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
     expect(mod.FILES['index.html']).toBe(files['index.html']);
