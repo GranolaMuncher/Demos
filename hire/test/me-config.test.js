@@ -26,6 +26,14 @@ describe('GET /api/me', () => {
     expect((await get('/api/me')).status).toBe(401);
   });
 
+  it('a signed token whose recruiter was deleted (data wipe) must check in again', async () => {
+    const { token, email } = await checkin();
+    expect((await get('/api/me', token)).status).toBe(200);
+    await env.DB.prepare('DELETE FROM recruiters WHERE email=?').bind(email).run();
+    expect((await get('/api/me', token)).status).toBe(401);
+    expect((await get('/api/draft', token)).status).toBe(401);
+  });
+
   it('returns the recruiter and their live submissions, newest first, with the tier line', async () => {
     const { token, email } = await checkin({ first_name: 'Rita', last_name: 'R', recruiter_type: 'agency', agency: 'Hire Co' });
     let me = await (await get('/api/me', token)).json();

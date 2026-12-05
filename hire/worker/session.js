@@ -49,5 +49,9 @@ export async function requireSession(request, env, now = Date.now()) {
   const m = /^Bearer\s+(.+)$/i.exec(h);
   const email = m ? await verifySession(env, m[1].trim(), now) : null;
   if (!email) throw new HttpError(401, 'unauthorized', 'Please check in again');
+  // A signed token outlives its recruiter if the row is deleted (data wipe, admin clean-up):
+  // without a profile they must check in again, not carry on as a ghost.
+  const known = await env.DB.prepare('SELECT 1 FROM recruiters WHERE email=?').bind(email).first();
+  if (!known) throw new HttpError(401, 'unauthorized', 'Please check in again');
   return email;
 }
