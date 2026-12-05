@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partner Launch Hub · interactive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- Theme: change --accent to suit the company ---------- */
+:root{
+  --accent:#1f5fd1;--accent-ink:#fff;--accent-soft:#e6efff;
+  --bg:#f6f5f1;--panel:#fff;--ink:#17181c;--mute:#5f626b;--edge:#e2e0d8;--soft:#efeee8;
+  --ok:#1d7a4f;--okbg:#e3f3ea;--warn:#9a6200;--warnbg:#fbf0d6;--hi:#b4321f;--hibg:#fae3de;
+  --radius:12px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --accent:#6ea8ff;--accent-ink:#0b1a33;--accent-soft:#16284a;
+  --bg:#121316;--panel:#1b1c20;--ink:#eeeff2;--mute:#a2a5ae;--edge:#2c2e34;--soft:#22242a;
+  --ok:#5fd39a;--okbg:#173327;--warn:#f0bb52;--warnbg:#3a2d12;--hi:#ff8a75;--hibg:#3d1d18;
+}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.12}
+h1{font-size:clamp(28px,4.2vw,44px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;text-wrap:balance}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+h1:focus,h2:focus{outline:none}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.app{max-width:1100px;margin:0 auto;padding:clamp(20px,3.5vw,44px) max(5vw,16px) 64px}
+.kicker{font:500 13px/1.3 "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.lede{color:var(--mute);margin-top:12px;max-width:66ch;font-size:17px}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:var(--radius);padding:clamp(14px,2vw,20px)}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);font:600 16px/1.2 "Inter Tight",system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--mute)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{filter:brightness(1.08);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default;filter:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* setup */
+.setup-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plan li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:baseline}
+.plan .n{font:500 13px "IBM Plex Mono",monospace;color:var(--mute)}
+.meta{margin-top:14px;font-size:14px;color:var(--mute)}
+
+/* rail */
+.rail{margin:0 0 22px;overflow-x:auto;scrollbar-width:thin}
+.rail ol{list-style:none;margin:0;padding:2px;display:flex;gap:8px;min-width:max-content}
+.rail button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);color:var(--mute);font:600 14px/1.2 "Inter Tight",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.rail .dot{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);font:500 12px "IBM Plex Mono",monospace;color:var(--ink)}
+.rail button[data-done="true"] .dot{background:var(--okbg);color:var(--ok)}
+.rail button[aria-current="step"]{border-color:var(--accent);color:var(--ink);box-shadow:0 0 0 1px var(--accent)}
+.rail button[aria-current="step"] .dot{background:var(--accent);color:var(--accent-ink)}
+
+/* step */
+.stephead{margin-bottom:18px}
+.stephead .frame{color:var(--mute);margin-top:8px;max-width:70ch}
+.after{margin-top:16px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 var(--radius) var(--radius) 0;padding:14px 16px}
+.after b{display:block;font-size:13px;font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:4px}
+.stepnav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+/* closing */
+.points{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.points li{padding-left:22px;position:relative}
+.points li::before{content:"";position:absolute;left:0;top:.6em;width:10px;height:10px;border-radius:3px;background:var(--accent)}
+
+@media (max-width:760px){.setup-grid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Block styles ---------- */
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:12px 0 0}
+.facts dt{color:var(--mute);font-size:14px}
+.facts dd{margin:0;font-weight:600}
+@media(max-width:520px){.facts{grid-template-columns:minmax(0,1fr);gap:2px}.facts dd{margin-bottom:8px}}
+.call-choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.call-choice[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
+.call-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.call-rec{border-color:var(--accent)}
+.lever-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+.lever-panel{display:grid;gap:16px}
+.lever-top{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.lever input[type=range]{width:100%;margin-top:6px;accent-color:var(--accent);min-height:28px}
+.lever-out{display:grid;gap:10px}
+.tile{display:grid;gap:2px}
+.tile b{font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1}
+@media (max-width:760px){.call-compare,.lever-grid{grid-template-columns:minmax(0,1fr)}}
+.runbox{display:grid;gap:12px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.log:empty{display:none}
+.log li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:8px;background:var(--soft);animation:logIn .25s ease-out}
+.log .at{color:var(--mute);font-size:13px;padding-top:2px}
+.checkpoint{margin-top:12px;border-color:var(--warn);background:var(--warnbg)}
+.checkpoint .kicker{color:var(--warn)}
+.checkpoint [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
+@keyframes logIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.tally{display:flex;gap:24px;flex-wrap:wrap;margin:0 0 12px}
+.tally b{font-size:20px;margin-left:4px}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.qitem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:6px 16px;align-items:center}
+.qitem[data-decision="accept"]{border-color:var(--ok)}
+.qitem[data-decision="override"]{border-color:var(--warn)}
+.qitem [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.qnote{grid-column:1/-1;color:var(--mute)}
+.qsuggest .kicker{font-size:11px}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.bgrid [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.bgrid [data-tried="true"]::after{content:"tried";font:500 11px "IBM Plex Mono",monospace;color:var(--mute);margin-left:6px}
+.binput{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--soft);white-space:pre-wrap;word-break:break-word;font-size:13px}
+.bresult.caught{border-color:var(--ok);background:var(--okbg)}
+.bresult.caught .kicker{color:var(--ok)}
+@media (max-width:760px){.qitem,.bgrid{grid-template-columns:minmax(0,1fr)}}
+/* BLOCK-CSS */
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<main class="app">
+  <section data-screen="setup" aria-labelledby="setup-title"></section>
+  <section data-screen="step" hidden></section>
+  <section data-screen="closing" hidden aria-labelledby="closing-title"></section>
+</main>
+<script>
+/* =====================================================================
+   DEMO: everything a copy of this starter changes lives here.
+   - steps: 2 to 4 is the sweet spot. Each step names one block:
+     call | levers | run | queue | break  (see BLOCKS below for data shapes)
+   - hasOriginal: true when this demo sits in d/<slug>/v2/ next to an
+     original dashboard at d/<slug>/ (new-demo-v2.sh sets it).
+   ===================================================================== */
+// Sample data only: titles, partners, dates and numbers are fictional, not Sony Interactive Entertainment data.
+// Days since the last executive contact, and days the certification milestone is late, as of Nov 30.
+const SLATE = [
+  ['Ember Tide', 18, 0], ['Hollow Orbit', 120, 14], ['Paper Lanterns', 31, 0], ['Iron Meridian', 73, 0],
+  ['Saltwind', 10, 0], ['Neon Requiem', 118, 10], ['Tundra Signal', 28, 0], ['Gilded Fathom', 53, 3],
+];
+const names = (xs) => (xs.length ? xs.map((x) => x[0]).join(', ') : 'none');
+
+const DEMO = {
+  hasOriginal: true,
+  setup: {
+    kicker: 'Global Account Operations · an interactive demo for Sony Interactive Entertainment',
+    title: 'You run account operations for third-party launches: 8 partner titles in the next 6 months.',
+    body: 'Each title moves through five milestones, from deal signed to day-one patch. Account managers track partners, initiatives and executive contact across three regions. Make the calls: what to do about this week\'s flags, how to save a slipping launch, when the tracker should raise a risk, what to do about a side spreadsheet, and whether the weekly AI brief can be trusted. Titles, partners and numbers are fictional.',
+    duration: 'About 6 minutes',
+    cta: "Open this week's flags →",
+  },
+  steps: [
+    {
+      title: "This week's flags",
+      frame: 'The tracker flagged five of the eight titles. It suggests a next step for each. Accept it, or decide differently.',
+      block: 'queue',
+      data: {
+        aiMinutes: 3,
+        items: [
+          { id: 'hollow', title: 'Hollow Orbit · Europe · launches Feb 6', detail: 'Certification resubmission slipped 2 weeks · no executive contact in 120 days', suggestion: 'At risk: book a partner exec call before the review, and get a certification pre-check slot', manualMinutes: 20 },
+          { id: 'neon', title: 'Neon Requiem · Americas · launches Apr 9', detail: 'Certification date slipped 10 days · last exec contact Aug 4', suggestion: 'At risk: exec call this month, and confirm the new certification date in writing', manualMinutes: 20 },
+          { id: 'iron', title: 'Iron Meridian · Americas · launches Mar 3', detail: '4 of 5 initiatives adopted · exec contact 73 days ago', suggestion: 'Watch: refresh the exec touchpoint in December', manualMinutes: 20 },
+          { id: 'gilded', title: 'Gilded Fathom · Europe · launches May 15', detail: 'Deal terms still in legal review · marketing funds need a finance decision', suggestion: 'Get the finance decision on marketing funds by Dec 15', manualMinutes: 20 },
+          { id: 'salt', title: 'Saltwind · Europe · launches Mar 20', detail: '1 of 5 initiatives adopted, the lowest on the slate · on track otherwise', suggestion: 'Pitch subscription catalog and cloud streaming at the next joint business review', manualMinutes: 20, overrideNote: "You'd lead with cross-progression, the slate's least-adopted initiative at 38%. Fair for the program, but Saltwind's team asked about the catalog, so you bring both." },
+        ],
+      },
+      after: 'Both at-risk titles combine a slipped certification with no recent executive contact. The tracker spotted the pattern; the account managers decided what to do about it.',
+    },
+    {
+      title: 'Saving Hollow Orbit',
+      frame: "Ten weeks to launch. Press play to follow the week. It stops before Friday's leadership review.",
+      block: 'run',
+      data: {
+        tickMs: 900,
+        events: [
+          { at: 'Mon', text: 'Tracker flag: Hollow Orbit certification resubmission is 2 weeks late, and nobody at SIE has spoken to the partner\'s leadership since summer.' },
+          { at: 'Tue', text: 'The account manager calls the producer: two blocking certification failures, about 9 days to fix.' },
+          { at: 'Wed', text: 'Marketing beats 2 and 3 depend on certification. The store page can\'t go live until it passes.' },
+          { at: 'Thu', text: "The partner's VP asks, through the producer, whether SIE still backs the February date." },
+        ],
+        checkpoint: {
+          afterEvent: 4,
+          question: 'What do you bring to Friday\'s review?',
+          options: [
+            { id: 'exec', label: 'An exec call next week and a reserved certification pre-check slot', continueWith: [
+              { at: 'Next Tue', text: 'Exec call: SIE confirms the February date and the marketing beats. The partner moves two engineers onto the fixes.' },
+              { at: 'Dec 14', text: 'Pre-check passes; formal certification passes a week later.' },
+              { at: 'Feb 6', text: 'Launches on time.' },
+            ] },
+            { id: 'move', label: 'Recommend moving the launch to March to be safe', continueWith: [
+              { at: 'Next week', text: 'February marketing slots are released to other titles.' },
+              { at: 'March', text: 'Hollow Orbit launches the same week as two bigger releases and sells under plan.' },
+            ] },
+            { id: 'jbr', label: 'Raise it at the January joint business review', continueWith: [
+              { at: 'Jan 10', text: 'The review finds certification failed again over the holidays.' },
+              { at: 'Feb 6', text: 'The date slips; the store page and marketing beats move with it.' },
+            ] },
+          ],
+        },
+      },
+      after: 'The flag came 10 weeks before launch instead of at the review, which left time for an exec call and a pre-check to save the date.',
+    },
+    {
+      title: 'When should the tracker raise a flag?',
+      frame: 'The risk rules decide what reaches leadership. Set how late a certification can be, and how long without exec contact, before a title is flagged.',
+      block: 'levers',
+      data: {
+        levers: [
+          { id: 'cert', label: 'Certification may be late by', min: 0, max: 21, step: 1, value: 7, format: (v) => v + ' days' },
+          { id: 'exec', label: 'Flag no executive contact after', min: 20, max: 150, step: 5, value: 60, format: (v) => v + ' days' },
+        ],
+        compute: (v) => {
+          const late = SLATE.filter((x) => x[2] > v.cert), stale = SLATE.filter((x) => x[1] > v.exec);
+          const both = late.filter((x) => x[1] > v.exec);
+          const read = stale.length + late.length >= 6 ? 'Too noisy: account managers will stop reading it'
+            : !both.some((x) => x[0] === 'Neon Requiem') ? 'Too late: a title at risk goes unflagged'
+            : 'Useful: flags the titles that need leadership';
+          return [
+            { label: 'Certification late', value: names(late) },
+            { label: 'Needs an exec touchpoint', value: names(stale) },
+            { label: 'Both: at risk, to leadership', value: names(both) },
+            { label: 'Read', value: read },
+          ];
+        },
+        note: 'Check the rules against what actually happens: if flagged risks don\'t predict actual launch slips over two quarters, change the rules.',
+      },
+      after: 'A flag that fires on everything gets ignored, and one that fires late is useless. Seven days and 60 days put exactly the two at-risk titles in front of leadership.',
+    },
+    {
+      title: 'The side spreadsheet',
+      frame: "Europe's account managers still keep their own spreadsheet, and copy it into the tracker on Fridays.",
+      block: 'call',
+      data: {
+        situation: {
+          title: 'Europe region, last quarter',
+          facts: [
+            ['How they update', 'Once a week, in a Friday batch from their own sheet'],
+            ['What the sheet has', 'Localization status, rating-board dates and marketing-fund approvals; the tracker has none of them'],
+            ['What it costs', 'Flags reach leadership up to 4 days late; Hollow Orbit\'s slip showed up a week after it happened'],
+            ['What they say', '"The tracker asks for fields we never use and misses the ones we do."'],
+          ],
+        },
+        choices: [
+          { id: 'simplify', label: 'Add the three fields they use, cut the ones nobody reads, then retire the sheet' },
+          { id: 'mandate', label: 'Mandate the tracker; the sheet is banned' },
+          { id: 'both', label: 'Let both run; the Friday batch is fine' },
+        ],
+        recommended: 'simplify',
+        why: 'A side spreadsheet is feedback: it shows what the tracker is missing. Add the fields Europe uses, remove what nobody reads, and the tracker becomes the easier place to work. Then the sheet goes away because nobody needs it.',
+        outcomes: {
+          simplify: 'Three fields added, five removed. Within a month Europe updates the tracker daily and the sheet is archived.',
+          mandate: 'The tracker gets updated, and the real status moves to a chat thread nobody else can see.',
+          both: 'Every flag from Europe is up to 4 days old, and two versions of the truth reach the review.',
+        },
+      },
+      after: 'If account managers keep a separate tracker anyway, simplify this one until they don\'t. Adoption is the test of an operating tool.',
+    },
+    {
+      title: 'Test the weekly brief',
+      frame: 'The leadership brief is drafted by AI from the tracker every Monday, then edited by a person. Try what could go wrong.',
+      block: 'break',
+      data: {
+        cleanRun: 'The brief lists titles needing a decision, initiative adoption and executive engagement, each figure linked to its row in the tracker.',
+        inputs: [
+          { id: 'stale', label: 'A title not updated in 3 weeks', input: 'Paper Lanterns last updated Nov 9, still shown on track', caughtBy: 'Freshness check per title', whatTheySee: 'The brief says "not updated in 21 days" instead of "on track", and the account manager gets a nudge.' },
+          { id: 'invent', label: 'A launch date the tracker doesn\'t have', input: 'Draft says Gilded Fathom "launches May 1"', caughtBy: 'Every figure traced to the tracker', whatTheySee: 'The date has no source row, so the line is held back and flagged for the editor. The tracker says May 15.' },
+          { id: 'terms', label: 'Deal terms in a wide brief', input: "Draft quotes a partner's revenue share", caughtBy: 'Field-level access', whatTheySee: 'Deal terms are not in the fields the brief can read; it says "terms in legal review" and links to the restricted record.' },
+          { id: 'unedited', label: 'Send it without an edit', input: 'Scheduled send at 8:00 Monday with no reviewer', caughtBy: 'A named person signs off', whatTheySee: 'The brief stays a draft until the operations manager edits and approves it. No sign-off, no send.' },
+        ],
+      },
+      after: 'AI drafts the brief so the team spends Monday on decisions, not formatting. Every line traces to the tracker, and a person owns what goes out.',
+    },
+  ],
+  closing: {
+    kicker: 'End of the quarter',
+    title: "The recommendation for SIE's Head of Global Account Operations",
+    body: 'Run every third-party launch from one tracker that flags slipping milestones and stale executive contact weeks before the review.',
+    points: [
+      '2 of the 8 sample titles are at risk, and both combine a slipped certification with no recent executive contact.',
+      'Flagged 10 weeks out, Hollow Orbit had time for an exec call and a certification pre-check, and launched on time.',
+      'Cross-progression is the least-adopted initiative at 38%, so it goes on every joint business review agenda.',
+      'If flagged risks don\'t predict actual slips over two quarters, change the rules. If account managers keep a separate tracker, simplify this one until they don\'t.',
+    ],
+    cta: "This is how I'd run partner launch operations as Sony Interactive Entertainment's Global Account Operations Manager. Sample data only: every title, partner and number is fictional and made up to show the method; none of it is Sony Interactive Entertainment data. Not affiliated with or endorsed by Sony.",
+  },
+};
+
+/* ---------- Small helpers ---------- */
+function h(tag, attrs, children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of [].concat(children ?? [])) if (c != null && c !== false) e.append(c);
+  return e;
+}
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Blocks ----------
+   BLOCKS[name](root, data, done, prev) builds into root.
+   - call done(result) when the reader has finished the interaction
+   - prev is the earlier result (or unfinished draft) when the reader comes back: show it
+   - call save(draft) to keep unfinished work if the reader leaves mid-way
+   - may return a cleanup function, called when the reader leaves      */
+const BLOCKS = {
+  /* Make the call. data: { situation: { title, facts: [[label, value]] },
+     choices: [{ id, label }], recommended: id, why, outcomes: { [id]: text } }
+     result: { choice } */
+  call(root, data, done, prev) {
+    const label = (id) => data.choices.find((c) => c.id === id)?.label || id;
+    const reveal = h('div', { class: 'call-reveal', 'aria-live': 'polite' });
+    const buttons = data.choices.map((c) => h('button', {
+      class: 'btn call-choice', type: 'button', 'data-choice': c.id, 'aria-pressed': 'false',
+      onclick: () => choose(c.id),
+    }, c.label));
+    function choose(id) {
+      for (const b of buttons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.choice === id)); }
+      const same = id === data.recommended;
+      reveal.replaceChildren(h('div', { class: 'call-compare' }, [
+        h('div', { class: 'panel call-side' }, [
+          h('p', { class: 'kicker', text: 'Your call' }),
+          h('h3', { style: 'margin-top:6px', text: label(id) }),
+          h('p', { class: 'muted', style: 'margin-top:6px', text: data.outcomes?.[id] || '' }),
+        ]),
+        h('div', { class: 'panel call-side call-rec' }, [
+          h('p', { class: 'kicker', text: same ? "The tracker agrees" : "What the tracker says" }),
+          h('h3', { style: 'margin-top:6px', text: label(data.recommended) }),
+          same ? null : h('p', { class: 'muted', style: 'margin-top:6px', text: data.outcomes?.[data.recommended] || '' }),
+          h('p', { style: 'margin-top:8px', text: data.why }),
+        ]),
+      ]));
+      done({ choice: id });
+    }
+    const s = data.situation || {};
+    root.append(
+      h('div', { class: 'panel call-card' }, [
+        h('h3', { text: s.title }),
+        h('dl', { class: 'facts' }, (s.facts || []).flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])),
+      ]),
+      h('div', { class: 'call-choices', role: 'group', 'aria-label': 'Your call' }, buttons),
+      reveal,
+    );
+    if (prev) choose(prev.choice);
+  },
+
+  /* Pull the levers. data: { levers: [{ id, label, min, max, step, value, unit }],
+     compute: (values) => [{ label, value }], note }
+     result: the values object */
+  levers(root, data, done, prev, save) {
+    const values = Object.fromEntries(data.levers.map((l) => [l.id, prev?.[l.id] ?? l.value]));
+    const out = h('div', { class: 'lever-out', 'data-output': true, 'aria-live': 'polite' });
+    const fmt = (l, v) => (l.format ? l.format(v) : `${v}${l.unit || ''}`);
+    function update() {
+      out.replaceChildren(...data.compute({ ...values }).map((o) =>
+        h('div', { class: 'panel tile' }, [h('span', { class: 'muted small', text: o.label }), h('b', { text: o.value })])));
+    }
+    const controls = data.levers.map((l) => {
+      const id = 'lever-' + l.id;
+      const shown = h('span', { class: 'mono lever-val', text: fmt(l, values[l.id]) });
+      const input = h('input', {
+        type: 'range', id, min: l.min, max: l.max, step: l.step ?? 1, value: values[l.id], 'data-lever': l.id,
+        oninput: (e) => { values[l.id] = Number(e.target.value); shown.textContent = fmt(l, values[l.id]); update(); save({ ...values }); },
+      });
+      return h('div', { class: 'lever' }, [h('div', { class: 'lever-top' }, [h('label', { for: id, text: l.label }), shown]), input]);
+    });
+    root.append(h('div', { class: 'lever-grid' }, [
+      h('div', { class: 'panel lever-panel' }, [
+        ...controls,
+        data.note ? h('p', { class: 'muted small', text: data.note }) : null,
+        h('div', { class: 'row' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => done({ ...values }) }, 'Use these numbers')),
+      ]),
+      out,
+    ]));
+    update();
+  },
+  /* Watch it run. data: { events: [{ at, text }], tickMs (default 700),
+     checkpoint: { afterEvent, question, options: [{ id, label, continueWith: [{ at, text }] }] } }
+     Plays events[0..afterEvent), pauses for the reader's sign-off, then plays the
+     chosen option's continueWith followed by any remaining events.
+     result: { option } */
+  run(root, data, done, prev, save) {
+    const cp = data.checkpoint || null;
+    const cut = cp ? (cp.afterEvent ?? data.events.length) : data.events.length;
+    const before = data.events.slice(0, cut), rest = data.events.slice(cut);
+    const tick = data.tickMs ?? 700;
+    let timer = null, queue = [], onEmpty = null;
+    const log = h('ol', { class: 'log', 'aria-live': 'polite' });
+    const play = h('button', { class: 'btn btn-primary', type: 'button', 'data-play': true, onclick: start }, '▶ Play');
+    const skip = h('button', { class: 'btn', type: 'button', 'data-skip': true, hidden: true, onclick: flush }, 'Skip ahead');
+    const optButtons = cp ? cp.options.map((o) => h('button', {
+      class: 'btn', type: 'button', 'data-option': o.id, 'aria-pressed': 'false', onclick: () => decide(o.id),
+    }, o.label)) : [];
+    const checkpoint = cp ? h('div', { class: 'panel checkpoint', 'data-checkpoint': true, hidden: true }, [
+      h('p', { class: 'kicker', text: 'Needs you' }),
+      h('h3', { style: 'margin-top:6px', text: cp.question }),
+      h('div', { class: 'row', style: 'margin-top:12px' }, optButtons),
+    ]) : null;
+
+    const line = (ev) => h('li', {}, [h('span', { class: 'mono at', text: ev.at }), h('span', { text: ev.text })]);
+    const stop = () => { clearTimeout(timer); timer = null; };
+    function stepQueue() {
+      if (!queue.length) { stop(); skip.hidden = true; const f = onEmpty; onEmpty = null; f?.(); return; }
+      log.append(line(queue.shift()));
+      timer = setTimeout(stepQueue, tick);
+    }
+    function playList(list, then) {
+      queue = list.slice(); onEmpty = then;
+      if (reducedMotion()) { flush(); return; }
+      skip.hidden = false;
+      stepQueue();
+    }
+    function flush() { stop(); for (const ev of queue) log.append(line(ev)); queue = []; stepQueue(); }
+    function atCheckpoint() { if (checkpoint) checkpoint.hidden = false; else done({ option: null }); }
+    function start() { play.hidden = true; playList(before, atCheckpoint); }
+    function decide(id) {
+      for (const b of optButtons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.option === id)); }
+      save({ option: id });
+      const opt = cp.options.find((o) => o.id === id);
+      playList([...(opt?.continueWith || []), ...rest], () => done({ option: id }));
+    }
+
+    root.append(
+      h('div', { class: 'panel runbox' }, [
+        h('div', { class: 'row' }, [play, skip]),
+        log,
+      ]),
+      checkpoint,
+    );
+    if (prev) {
+      play.hidden = true;
+      for (const ev of before) log.append(line(ev));
+      if (checkpoint) {
+        checkpoint.hidden = false;
+        const opt = cp.options.find((o) => o.id === prev.option);
+        for (const b of optButtons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.option === prev.option)); }
+        for (const ev of [...(opt?.continueWith || []), ...rest]) log.append(line(ev));
+      }
+      done(prev); // a sign-off made before leaving counts as finished
+    }
+    return stop;
+  },
+  /* Clear the queue. data: { aiMinutes, items: [{ id, title, detail, suggestion,
+     manualMinutes, overrideNote? }] }. Accept takes the AI suggestion; Override
+     keeps it with a person. Minutes saved = manualMinutes - aiMinutes per accepted item.
+     result: { [id]: 'accept' | 'override' } */
+  queue(root, data, done, prev, save) {
+    const decisions = { ...(prev || {}) };
+    const ai = data.aiMinutes ?? 0;
+    const tally = h('p', { class: 'panel tally', 'data-tally': true, 'aria-live': 'polite' });
+    function updateTally() {
+      const ids = Object.keys(decisions);
+      const saved = data.items.filter((it) => decisions[it.id] === 'accept').reduce((n, it) => n + Math.max(0, (it.manualMinutes || 0) - ai), 0);
+      tally.replaceChildren(
+        h('span', {}, ['Cleared ', h('b', { text: `${ids.length} / ${data.items.length}` })]),
+        h('span', {}, ['Time saved ', h('b', { text: `${saved} min` })]),
+      );
+    }
+    const cards = data.items.map((it) => {
+      const note = h('p', { class: 'small qnote', hidden: true });
+      const card = h('li', { class: 'panel qitem', 'data-item': it.id });
+      const btn = (kind, text) => h('button', { class: 'btn', type: 'button', 'data-kind': kind, 'aria-pressed': 'false', onclick: () => decide(kind) }, text);
+      const accept = btn('accept', "\u2713 Accept"), override = btn('override', "Decide differently");
+      function decide(kind, silent) {
+        decisions[it.id] = kind;
+        card.dataset.decision = kind;
+        accept.setAttribute('aria-pressed', String(kind === 'accept'));
+        override.setAttribute('aria-pressed', String(kind === 'override'));
+        note.hidden = false;
+        note.textContent = kind === 'accept' ? `Decided: ${it.suggestion}.` : (it.overrideNote || "You'd handle this one yourself.");
+        updateTally();
+        if (silent) return;
+        save({ ...decisions });
+        if (Object.keys(decisions).length === data.items.length) done({ ...decisions });
+      }
+      card.append(
+        h('div', { class: 'qmain' }, [h('h3', { text: it.title }), h('p', { class: 'muted small', text: it.detail })]),
+        h('p', { class: 'qsuggest small' }, [h('span', { class: 'kicker', text: "Suggested " }), it.suggestion]),
+        h('div', { class: 'row' }, [accept, override]),
+        note,
+      );
+      if (decisions[it.id]) decide(decisions[it.id], true);
+      return card;
+    });
+    root.append(tally, h('ul', { class: 'qlist' }, cards));
+    updateTally();
+  },
+
+  /* Break it. data: { cleanRun, inputs: [{ id, label, input, caughtBy, whatTheySee }] }
+     result: ids tried, in order */
+  break(root, data, done, prev) {
+    const tried = [...(prev || [])];
+    let selected = null;
+    const result = h('div', { class: 'panel bresult', 'data-result': true, 'aria-live': 'polite' }, [
+      h('p', { class: 'kicker', text: 'Normal run' }), h('p', { style: 'margin-top:6px', text: data.cleanRun || '' }),
+    ]);
+    const preview = h('pre', { class: 'mono binput', hidden: true });
+    const run = h('button', { class: 'btn btn-primary', type: 'button', 'data-run': true, disabled: true, onclick: () => fire(selected) }, '▶ Run it');
+    const buttons = data.inputs.map((inp) => h('button', {
+      class: 'btn', type: 'button', 'data-input': inp.id, 'aria-pressed': 'false', 'data-tried': tried.includes(inp.id) ? 'true' : null,
+      onclick: () => select(inp.id),
+    }, inp.label));
+    function select(id) {
+      selected = id;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.input === id));
+      preview.hidden = false;
+      preview.textContent = data.inputs.find((i) => i.id === id).input;
+      run.disabled = false;
+    }
+    function show(id) {
+      const inp = data.inputs.find((i) => i.id === id);
+      result.replaceChildren(
+        h('p', { class: 'kicker', text: 'Caught by' }),
+        h('h3', { style: 'margin-top:6px', text: inp.caughtBy }),
+        h('p', { class: 'muted', style: 'margin-top:8px', text: 'What the person sees' }),
+        h('p', { text: inp.whatTheySee }),
+      );
+      result.classList.add('caught');
+    }
+    function fire(id) {
+      if (!id) return;
+      if (!tried.includes(id)) tried.push(id);
+      buttons.find((b) => b.dataset.input === id).dataset.tried = 'true';
+      show(id);
+      done([...tried]);
+    }
+    root.append(h('div', { class: 'bgrid' }, [
+      h('div', { class: 'panel' }, [
+        h('p', { class: 'kicker', text: 'Pick something messy' }),
+        h('div', { class: 'row', style: 'margin-top:10px' }, buttons),
+        preview,
+        h('div', { class: 'row', style: 'margin-top:12px' }, run),
+      ]),
+      result,
+    ]));
+    if (tried.length) { select(tried[tried.length - 1]); show(tried[tried.length - 1]); }
+  },
+  /* BLOCK-JS */
+};
+
+/* ---------- Shell ---------- */
+const state = { results: [], drafts: [], current: -1, cleanup: null };
+const screens = Object.fromEntries([...document.querySelectorAll('[data-screen]')].map((s) => [s.dataset.screen, s]));
+
+function show(name) {
+  if (state.cleanup) { try { state.cleanup(); } catch {} state.cleanup = null; }
+  for (const [k, s] of Object.entries(screens)) s.hidden = k !== name;
+  window.scrollTo({ top: 0 });
+}
+function focusHeading(screen) {
+  const hd = screen.querySelector('h1,h2');
+  if (hd) { hd.tabIndex = -1; try { hd.focus({ preventScroll: true }); } catch {} }
+}
+
+function showSetup() {
+  state.current = -1;
+  const s = DEMO.setup, el = screens.setup;
+  el.replaceChildren(
+    h('p', { class: 'kicker', text: s.kicker }),
+    h('h1', { id: 'setup-title', style: 'margin-top:10px', text: s.title }),
+    h('div', { class: 'setup-grid' }, [
+      h('div', {}, [
+        h('p', { class: 'lede', style: 'margin-top:0', text: s.body }),
+        h('p', { class: 'meta', text: `${DEMO.steps.length} steps · ${s.duration}` }),
+        h('div', { class: 'row', style: 'margin-top:20px' },
+          h('button', { class: 'btn btn-primary', type: 'button', 'data-start': true, onclick: () => goToStep(0) }, s.cta || 'Start')),
+      ]),
+      h('div', { class: 'panel' }, [
+        h('h3', { text: "What you'll do" }),
+        h('ol', { class: 'plan', style: 'margin-top:12px' }, DEMO.steps.map((st, i) =>
+          h('li', {}, [h('span', { class: 'n', text: String(i + 1).padStart(2, '0') }), h('span', { text: st.title })]))),
+      ]),
+    ]),
+  );
+  show('setup');
+  focusHeading(el);
+}
+
+function rail() {
+  return h('nav', { class: 'rail', 'data-rail': true, 'aria-label': 'Steps' },
+    h('ol', {}, DEMO.steps.map((st, i) => h('li', {},
+      h('button', {
+        type: 'button', 'data-step-index': i,
+        'aria-current': i === state.current ? 'step' : null,
+        'data-done': state.results[i] !== undefined ? 'true' : null,
+        onclick: () => goToStep(i),
+      }, [h('span', { class: 'dot', text: String(i + 1) }), st.title])))));
+}
+
+function goToStep(i) {
+  const st = DEMO.steps[i];
+  if (!st) return;
+  show('step');
+  state.current = i;
+  const el = screens.step;
+  const last = i === DEMO.steps.length - 1;
+  const after = h('div', { class: 'after', 'data-after': true, hidden: true }, [h('b', { text: 'What just happened' }), h('p', { text: st.after })]);
+  const root = h('div', { class: 'block', 'data-block': st.block });
+  const nav = rail();
+  el.replaceChildren(
+    nav,
+    h('div', { class: 'stephead' }, [
+      h('p', { class: 'kicker', text: `Step ${i + 1} of ${DEMO.steps.length}` }),
+      h('h2', { style: 'margin-top:8px', text: st.title }),
+      st.frame ? h('p', { class: 'frame', text: st.frame }) : null,
+    ]),
+    root,
+    after,
+    h('div', { class: 'stepnav' }, [
+      h('button', { class: 'btn', type: 'button', 'data-back': true, onclick: () => (i === 0 ? showSetup() : goToStep(i - 1)) }, '← Back'),
+      h('button', { class: 'btn btn-primary', type: 'button', 'data-next': true, onclick: () => (last ? showClosing() : goToStep(i + 1)) }, last ? 'Finish →' : 'Next step →'),
+    ]),
+  );
+  const markDone = () => {
+    after.hidden = false;
+    nav.querySelector(`[data-step-index="${i}"]`)?.setAttribute('data-done', 'true');
+  };
+  const done = (result) => {
+    if (state.current !== i) return;
+    state.results[i] = result;
+    markDone();
+  };
+  const save = (draft) => { if (state.current === i) state.drafts[i] = draft; };
+  const prev = state.results[i] ?? state.drafts[i];
+  const render = BLOCKS[st.block];
+  if (!render) root.append(h('p', { class: 'muted', text: `Unknown block "${st.block}".` }));
+  else {
+    const cleanup = render(root, st.data || {}, done, prev, save);
+    state.cleanup = typeof cleanup === 'function' ? cleanup : null;
+  }
+  if (state.results[i] !== undefined) markDone();
+  nav.querySelector('[aria-current="step"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  focusHeading(el);
+}
+
+function showClosing() {
+  state.current = -1;
+  const c = DEMO.closing, el = screens.closing;
+  el.replaceChildren(
+    h('p', { class: 'kicker', text: c.kicker }),
+    h('h1', { id: 'closing-title', style: 'margin-top:10px', text: c.title }),
+    c.body ? h('p', { class: 'lede', text: c.body }) : null,
+    c.points?.length ? h('ul', { class: 'points' }, c.points.map((p) => h('li', { text: p }))) : null,
+    c.cta ? h('p', { class: 'panel', style: 'margin-top:22px', text: c.cta }) : null,
+    h('div', { class: 'row', style: 'margin-top:22px' }, [
+      h('button', { class: 'btn', type: 'button', 'data-restart': true, onclick: () => { state.results = []; state.drafts = []; showSetup(); } }, '↺ Start over'),
+      DEMO.hasOriginal ? h('a', { class: 'btn', href: '../' }, 'See the original dashboard') : null,
+    ]),
+  );
+  show('closing');
+  focusHeading(el);
+}
+
+showSetup();
+</script>
+</body>
+</html>
