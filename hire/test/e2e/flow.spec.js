@@ -1,0 +1,205 @@
+// End-to-end: the whole recruiter flow on a phone (iPhone 13 preset), against `wrangler dev --env test`.
+// The 3D tests open `/?debug`, which exposes window.__world (teleport + screen projection of spots),
+// so taps land on real screen points. The server accepts the Turnstile token "dev-pass" only when DEV=1.
+import { test, expect, devices } from '@playwright/test';
+import { STATIONS } from '../../public/shared/criteria.js';
+import { IDEAL } from '../fixtures.js';
+
+const SCORED = STATIONS.filter((s) => !s.optional);
+const uniqEmail = (tag) => `e2e-${tag}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+
+const PERSON = {
+  first: 'Rita', last: 'Recruiter', linkedin: 'https://www.linkedin.com/in/rita-e2e',
+  company: 'Acme Robotics', role: 'Head of Revenue Operations',
+};
+
+// Fills one station's form inside `scope` (a dialog, or a fallback card) with the IDEAL answers.
+async function fillStation(scope, station, answers = IDEAL) {
+  for (const f of station.fields) {
+    if (!(f.id in answers)) continue;
+    const box = scope.locator(`[data-field="${f.id}"]`);
+    const v = answers[f.id];
+    if (f.type === 'int' || f.type === 'text') {
+      await box.locator('input, textarea').first().fill(String(v));
+    } else {
+      const opt = f.options.find((o) => o.value === v);
+      await box.getByText(opt.label, { exact: true }).click();
+    }
+  }
+}
+
+async function readCode(request, email) {
+  let code = null;
+  await expect.poll(async () => {
+    const r = await request.get(`/api/dev/outbox?to=${encodeURIComponent(email)}`);
+    const { messages } = await r.json();
+    const m = messages.filter((x) => x.kind === 'code').pop();
+    code = m ? /\b\d{6}\b/.exec(m.text)[0] : null;
+    return code;
+  }).not.toBeNull();
+  return code;
+}
+
+// Fills the check-in form (in a dialog or the fallback card) and confirms the emailed code.
+async function checkIn(page, scope, email) {
+  await scope.getByLabel('First name').fill(PERSON.first);
+  await scope.getByLabel('Last name').fill(PERSON.last);
+  await scope.getByLabel('Work email').fill(email);
+  await scope.getByLabel('LinkedIn profile').fill(PERSON.linkedin);
+  await scope.getByText('In-house', { exact: true }).click();
+  await scope.getByLabel('Hiring company').fill(PERSON.company);
+  await scope.getByLabel('Role title').fill(PERSON.role);
+  await scope.getByRole('button', { name: /New outfit/ }).click();
+  // The Turnstile widget may not load offline: the dev server accepts this token.
+  await page.locator('input[name="turnstile"]').evaluate((el) => { el.value = 'dev-pass'; });
+  await scope.getByRole('button', { name: 'Send my code' }).click();
+  const code = await readCode(page.request, email);
+  await scope.getByLabel('Your 6-digit code').fill(code);
+  await scope.getByRole('button', { name: 'Check me in' }).click();
+  await expect(scope.getByText(`You're all checked in, ${PERSON.first}!`)).toBeVisible();
+}
+
+// --- 3D helpers -------------------------------------------------------------------------------
+const OFFSET = { mailroom: { dx: -2.2, dz: 0 } };
+
+async function bootWorld(page) {
+  await page.goto('/?debug');
+  await page.waitForFunction(() => window.__world && window.__app && window.__app.ready);
+}
+
+// Stands a couple of steps from the spot, then taps it on screen: the avatar walks over and the
+// host's dialog opens on arrival.
+async function tapSpot(page, spot, { teleport = true } = {}) {
+  if (teleport) {
+    const o = OFFSET[spot] || { dx: 0, dz: 2 };
+    await page.evaluate(([s, o]) => { const p = window.__world.SPOTS[s]; window.__world.teleport(p.x + o.dx, p.z + o.dz); }, [spot, o]);
+  }
+  const pt = await page.evaluate((s) => window.__world.screenOf(s), spot);
+  await page.touchscreen.tap(pt.x, pt.y);
+}
+
+const dialog = (page) => page.getByRole('dialog');
+
+async function doStation3d(page, station) {
+  await tapSpot(page, station.id);
+  const d = dialog(page);
+  await expect(d.getByRole('heading', { name: station.name })).toBeVisible();
+  await fillStation(d, station);
+  await d.getByRole('button', { name: 'Save answers' }).click();
+  await expect(d).toBeHidden();
+  await expect(page.locator(`[data-check="${station.id}"]`)).toHaveAttribute('data-done', 'true');
+}
+
+test.describe('3D office on a phone', () => {
+  test('check in, visit all five stations and the Mailroom, get The Verdict', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await bootWorld(page);
+
+    // Before check-in, a station sends you to reception.
+    await tapSpot(page, 'payroll');
+    await expect(page.getByText('Pop by reception first! 👋')).toBeVisible();
+    await expect(dialog(page)).toHaveCount(0);
+
+    // The receptionist, tapped from the spawn point.
+    await page.evaluate(() => window.__world.teleport(0, 3.2));
+    await tapSpot(page, 'reception', { teleport: false });
+    const d = dialog(page);
+    await expect(d.getByRole('heading', { name: 'Welcome to the office!' })).toBeVisible();
+    await checkIn(page, d, uniqEmail('3d'));
+    await d.getByRole('button', { name: "Let's go" }).click();
+    await expect(d).toBeHidden();
+
+    for (const s of SCORED) await doStation3d(page, s);
+
+    // The optional Mailroom.
+    await tapSpot(page, 'mailroom');
+    await expect(dialog(page).getByRole('heading', { name: 'Mailroom' })).toBeVisible();
+    await dialog(page).locator('[data-field="message"] textarea').fill('Thanks for the tour! <b>not bold</b>');
+    await dialog(page).getByRole('button', { name: 'Save answers' }).click();
+    await expect(page.locator('[data-check="mailroom"]')).toHaveAttribute('data-done', 'true');
+
+    // Back to reception for The Verdict.
+    await tapSpot(page, 'reception');
+    await expect(dialog(page).getByText('Ready for The Verdict?')).toBeVisible();
+    await dialog(page).getByRole('button', { name: 'Stamp it!' }).click();
+    const v = dialog(page);
+    await expect(v.getByRole('heading', { name: 'The Verdict' })).toBeVisible();
+    await expect(v.getByText('FAST-TRACKED')).toBeVisible();
+    await expect(v.getByText('🔥 Front-runner')).toBeVisible();
+    await expect(v.getByText("Current rank: you'll find out tomorrow 😈")).toBeVisible();
+    await expect(v.getByRole('button', { name: 'Pin a note to the board' })).toBeVisible();
+    await v.getByRole('button', { name: 'Leave the building' }).click();
+    await expect(dialog(page)).toHaveCount(0);
+
+    // Coming back later shows The Verdict again.
+    await page.reload();
+    await page.waitForFunction(() => window.__app && window.__app.ready);
+    await expect(dialog(page).getByText('FAST-TRACKED')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('reloading mid-flow keeps the stations already done', async ({ page }) => {
+    await bootWorld(page);
+    await tapSpot(page, 'reception');
+    await checkIn(page, dialog(page), uniqEmail('reload'));
+    await dialog(page).getByRole('button', { name: "Let's go" }).click();
+    await doStation3d(page, SCORED[0]);
+    await doStation3d(page, SCORED[1]);
+
+    await page.reload();
+    await page.waitForFunction(() => window.__app && window.__app.ready);
+    for (const s of SCORED.slice(0, 2)) await expect(page.locator(`[data-check="${s.id}"]`)).toHaveAttribute('data-done', 'true');
+    for (const s of SCORED.slice(2)) await expect(page.locator(`[data-check="${s.id}"]`)).toHaveAttribute('data-done', 'false');
+    // A saved station reopens with its answers filled in.
+    await tapSpot(page, SCORED[0].id);
+    await expect(dialog(page).locator('[data-field="base_min"] input')).toHaveValue(IDEAL.base_min.toLocaleString('en-US')) // shown with separators;
+  });
+});
+
+test.describe('without WebGL', () => {
+  test('the plain-form fallback completes the same flow', async ({ playwright, baseURL }) => {
+    // launchOptions can't change per describe, so this test launches its own browser.
+    const browser = await playwright.chromium.launch({ args: ['--disable-webgl', '--disable-3d-apis'] });
+    test.info().attach('browser', { body: 'chromium --disable-webgl --disable-3d-apis' });
+    const context = await browser.newContext({ ...devices['iPhone 13'], baseURL });
+    const page = await context.newPage();
+    try {
+      await flatFlow(page);
+    } finally {
+      await browser.close();
+    }
+  });
+});
+
+async function flatFlow(page) {
+  {
+    await page.goto('/');
+    const fb = page.locator('.fb');
+    await expect(fb).toBeVisible();
+    await expect(page.locator('#world')).toBeHidden();
+
+    // Stations wait for check-in.
+    await expect(fb.locator('[data-station="payroll"]').getByText('Pop by reception first! 👋')).toBeVisible();
+
+    const reception = fb.locator('[data-card="reception"]');
+    await checkIn(page, reception, uniqEmail('flat'));
+    await reception.getByRole('button', { name: "Let's go" }).click();
+
+    for (const s of SCORED) {
+      const card = fb.locator(`[data-station="${s.id}"]`);
+      await fillStation(card, s);
+      await card.getByRole('button', { name: 'Save answers' }).click();
+      await expect(page.locator(`[data-check="${s.id}"]`)).toHaveAttribute('data-done', 'true');
+    }
+    const mail = fb.locator('[data-station="mailroom"]');
+    await mail.locator('[data-field="message"] textarea').fill('Hello from a browser without WebGL');
+    await mail.getByRole('button', { name: 'Save answers' }).click();
+    await expect(page.locator('[data-check="mailroom"]')).toHaveAttribute('data-done', 'true');
+
+    await fb.getByRole('button', { name: 'Stamp it!' }).click();
+    await expect(fb.getByRole('heading', { name: 'The Verdict' })).toBeVisible();
+    await expect(fb.getByText('FAST-TRACKED')).toBeVisible();
+    await expect(fb.getByText('🔥 Front-runner')).toBeVisible();
+  }
+}
