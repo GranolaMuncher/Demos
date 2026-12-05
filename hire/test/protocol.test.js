@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { encode, decodeClient, noteIdFor, CLIENT_TYPES, ROOM_NAMES, MAX_COORD, MOVE_INTERVAL_MS } from '../public/shared/protocol.js';
+import { encode, decodeClient, CLIENT_TYPES, ROOM_NAMES, MAX_COORD, MOVE_INTERVAL_MS } from '../public/shared/protocol.js';
 
 const look = { shirt: 0x3b82f6, pants: 0x333333, hair: 0x222222, skin: 0xdfa983, hairStyle: 'short' };
 
@@ -70,11 +70,8 @@ describe('protocol', () => {
     expect(MOVE_INTERVAL_MS).toBeCloseTo(1000 / 12, 5);
   });
 
-  it('noteIdFor is the first 12 hex chars of SHA-256(email), never the email', async () => {
-    const { createHash } = await import('node:crypto');
-    const want = createHash('sha256').update('a@x.com').digest('hex').slice(0, 12);
-    const id = await noteIdFor('a@x.com');
-    expect(id).toBe(want);
-    expect(id).toMatch(/^[0-9a-f]{12}$/);
+  it('the shared protocol no longer derives note ids (that is server-only now)', async () => {
+    const mod = await import('../public/shared/protocol.js');
+    expect(mod.noteIdFor).toBeUndefined();
   });
 });

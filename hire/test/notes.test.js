@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { checkin, post } from './helpers.js';
 import { IDEAL } from './fixtures.js';
 import { insertSubmission } from '../worker/store.js';
-import { noteIdFor } from '../public/shared/protocol.js';
+import { noteIdFor } from '../worker/noteid.js';
 
 const call = (method, token, body) => SELF.fetch('https://hire.test/api/notes', {
   method, headers: { 'content-type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -46,7 +46,7 @@ describe('notes API', () => {
     expect(notes).toHaveLength(1);
     expect(notes[0]).toMatchObject({ first_name: 'Rita', company: 'Acme', text: 'Hello board', emoji: '🔥' });
     expect(notes[0].noteId).toMatch(/^[0-9a-f]{12}$/);
-    expect(notes[0].noteId).toBe(await noteIdFor(c.email));
+    expect(notes[0].noteId).toBe(await noteIdFor(env, c.email));
     const raw = JSON.stringify(notes);
     expect(raw).not.toContain(c.email);
     expect(raw).not.toContain('Recruiter');
@@ -129,5 +129,18 @@ describe('notes API', () => {
     await call('DELETE', c.token);
     expect((await until((x) => x.t === 'note_removed')).noteId).toBe(m.note.noteId);
     ws.close(1000, 'bye');
+  });
+});
+
+describe('note ids', () => {
+  it('are a keyed HMAC: not SHA-256(email), stable per secret, different under another secret', async () => {
+    const { createHash } = await import('node:crypto');
+    const id = await noteIdFor(env, 'a@x.com');
+    expect(id).toMatch(/^[0-9a-f]{12}$/);
+    expect(id).not.toBe(createHash('sha256').update('a@x.com').digest('hex').slice(0, 12));
+    expect(await noteIdFor(env, 'a@x.com')).toBe(id);
+    expect(await noteIdFor(env, 'b@x.com')).not.toBe(id);
+    expect(await noteIdFor({ SESSION_SECRET: 'another-secret' }, 'a@x.com')).not.toBe(id);
+    await expect(noteIdFor({}, 'a@x.com')).rejects.toThrow();
   });
 });

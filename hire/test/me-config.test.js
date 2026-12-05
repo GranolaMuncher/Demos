@@ -1,7 +1,7 @@
 import { env, SELF } from 'cloudflare:test';
 import { describe, it, expect } from 'vitest';
 import { insertSubmission, markSubmission, upsertNote } from '../worker/store.js';
-import { noteIdFor } from '../public/shared/protocol.js';
+import { noteIdFor } from '../worker/noteid.js';
 import { checkin, post, uniq } from './helpers.js';
 
 const get = (path, token) => SELF.fetch(`https://hire.test${path}`, {
@@ -51,7 +51,7 @@ describe('GET /api/me', () => {
     await upsertNote(env.DB, { email, first_name: 'Rita', company: 'Acme', text: 'hello <b>you</b>', show_tier: true, tier: 'contender', created_at: 5, updated_at: 6 });
     await upsertNote(env.DB, { email: `other${uniq()}@example.com`, first_name: 'O', company: 'X', text: 'not mine', show_tier: false, tier: 'contender', created_at: 7, updated_at: 7 });
     const me = await (await get('/api/me', token)).json();
-    expect(me.note).toEqual({ noteId: await noteIdFor(email), text: 'hello <b>you</b>', show_tier: true });
+    expect(me.note).toEqual({ noteId: await noteIdFor(env, email), text: 'hello <b>you</b>', show_tier: true });
     expect(JSON.stringify(me.note)).not.toContain(email);
   });
 });

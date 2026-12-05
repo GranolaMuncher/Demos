@@ -15,7 +15,7 @@
 // Types
 //   Player = {id, name, company, look, pos?: {x, z, ry}}   (pos: last known position, once the player has moved)
 //   PublicNote = {noteId, first_name, company, text, emoji|null, updated_at}
-//   noteId = first 12 hex chars of SHA-256(email). Never the email itself.
+//   noteId = 12 hex chars of an HMAC of the email keyed by a server secret (worker/noteid.js). Never the email itself.
 //
 // To add a message type (e.g. a future 'punch'), add a decoder to CLIENT_TYPES here
 // and a handler to the Room's handler map.
@@ -72,7 +72,3 @@ export function decodeClient(raw) {
   return CLIENT_TYPES[m.t](m);
 }
 
-export async function noteIdFor(email) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(email)));
-  return Array.from(new Uint8Array(digest).slice(0, 6), (b) => b.toString(16).padStart(2, '0')).join('');
-}

@@ -2,7 +2,7 @@ import { json, requestNow } from './http.js';
 import { requireSession } from './session.js';
 import { TIERS, formatTierLine } from '../public/shared/criteria.js';
 import { getRecruiter, listSubmissionsFor, getNote } from './store.js';
-import { noteIdFor } from '../public/shared/protocol.js';
+import { noteIdFor } from './noteid.js';
 
 const parse = (s) => { try { return JSON.parse(s) || []; } catch { return []; } };
 
@@ -20,7 +20,7 @@ export async function meGet(request, env) {
       id: s.id, tier: s.tier, stamp: TIERS[s.tier].stamp, line: formatTierLine(s.tier, parse(s.disqualifiers_json)),
       hiring_company: s.hiring_company, role_title: s.role_title, created_at: s.created_at,
     })),
-    note: note ? { noteId: await noteIdFor(email), text: note.text, show_tier: !!note.show_tier } : null,
+    note: note ? { noteId: await noteIdFor(env, email), text: note.text, show_tier: !!note.show_tier } : null,
   });
 }
 

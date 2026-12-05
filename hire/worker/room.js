@@ -40,6 +40,8 @@ export class Room extends DurableObject {
       this.broadcast({ t: 'count', n: this.count() });
       return new Response(null, { status: 101, webSocket: client });
     }
+    // /count and /broadcast are internal: only the worker's own stub calls reach them, because the
+    // one public route into a room (/api/room/<name>/ws in index.js) requires a WebSocket upgrade.
     if (url.pathname === '/count') return Response.json({ n: this.count() });
     if (url.pathname === '/broadcast' && request.method === 'POST') {
       const text = await request.text();

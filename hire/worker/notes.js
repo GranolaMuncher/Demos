@@ -5,12 +5,12 @@ import { line, charLen } from './text.js';
 import { clean } from './profanity.js';
 import { broadcastAll } from './rooms.js';
 import { getRecruiter, getNote, upsertNote, deleteNote, listNotes, latestSubmissionFor } from './store.js';
-import { noteIdFor } from '../public/shared/protocol.js';
+import { noteIdFor } from './noteid.js';
 import { TIERS, LIMITS } from '../public/shared/criteria.js';
 
-export async function publicNote(row) {
+export async function publicNote(env, row) {
   return {
-    noteId: await noteIdFor(row.email),
+    noteId: await noteIdFor(env, row.email),
     first_name: row.first_name,
     company: row.company,
     text: row.text,
@@ -21,7 +21,7 @@ export async function publicNote(row) {
 
 export async function notesGet(request, env) {
   const rows = await listNotes(env.DB, 50);
-  return json({ notes: await Promise.all(rows.map(publicNote)) });
+  return json({ notes: await Promise.all(rows.map((r) => publicNote(env, r))) });
 }
 
 export async function notesPut(request, env) {
@@ -48,7 +48,7 @@ export async function notesPut(request, env) {
     email, first_name: recruiter?.first_name || '', company: sub.confidential ? 'Stealth company' : sub.hiring_company,
     text, show_tier: body.show_tier === true, tier: sub.tier, created_at: existing?.created_at ?? now, updated_at: now,
   });
-  const note = await publicNote(await getNote(env.DB, email));
+  const note = await publicNote(env, await getNote(env.DB, email));
   await broadcastAll(env, { t: 'note', note });
   return json({ note });
 }
@@ -56,6 +56,6 @@ export async function notesPut(request, env) {
 export async function notesDelete(request, env) {
   const email = await requireSession(request, env, requestNow(request, env));
   await deleteNote(env.DB, email);
-  await broadcastAll(env, { t: 'note_removed', noteId: await noteIdFor(email) });
+  await broadcastAll(env, { t: 'note_removed', noteId: await noteIdFor(env, email) });
   return json({ ok: true });
 }

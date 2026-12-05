@@ -5,7 +5,7 @@ import { handleAdmin, requireAccess, csvCell } from '../worker/admin.js';
 import { insertSubmission, upsertNote } from '../worker/store.js';
 import { rankedPool } from '../worker/leaderboard.js';
 import { HttpError } from '../worker/http.js';
-import { noteIdFor } from '../public/shared/protocol.js';
+import { noteIdFor } from '../worker/noteid.js';
 
 const ISS = `https://${env.ACCESS_TEAM_DOMAIN}`;
 const { publicKey, privateKey } = await generateKeyPair('RS256');
@@ -139,7 +139,7 @@ describe('admin routes', () => {
   });
   it('lists notes with email; deleting one removes it and broadcasts note_removed', async () => {
     await upsertNote(env.DB, { email: 'n@x.com', first_name: 'N', company: 'C', text: 'hi', show_tier: 1, tier: 'contender', created_at: 1, updated_at: 1 });
-    const noteId = await noteIdFor('n@x.com');
+    const noteId = await noteIdFor(env, 'n@x.com');
     const { notes } = await (await admin('/api/admin/notes')).json();
     expect(notes[0]).toMatchObject({ email: 'n@x.com', noteId });
 

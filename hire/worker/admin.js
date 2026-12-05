@@ -5,7 +5,7 @@ import { HttpError, json, requestNow } from './http.js';
 import { rankedPool } from './leaderboard.js';
 import { listSubmissions, getSubmission, markSubmission, listNotes, deleteNote } from './store.js';
 import { broadcastAll } from './rooms.js';
-import { noteIdFor } from '../public/shared/protocol.js';
+import { noteIdFor } from './noteid.js';
 import { STATIONS } from '../public/shared/criteria.js';
 
 const forbidden = () => new HttpError(403, 'forbidden', 'Forbidden');
@@ -90,13 +90,13 @@ async function submissionDelete(env, id, now) {
 async function notesList(env) {
   const rows = await listNotes(env.DB, 100000);
   return json({
-    notes: await Promise.all(rows.map(async (n) => ({ ...n, noteId: await noteIdFor(n.email) }))),
+    notes: await Promise.all(rows.map(async (n) => ({ ...n, noteId: await noteIdFor(env, n.email) }))),
   });
 }
 
 async function noteDelete(env, noteId) {
   for (const n of await listNotes(env.DB, 100000)) {
-    if ((await noteIdFor(n.email)) === noteId) {
+    if ((await noteIdFor(env, n.email)) === noteId) {
       await deleteNote(env.DB, n.email);
       await broadcastAll(env, { t: 'note_removed', noteId });
       return json({ ok: true });
