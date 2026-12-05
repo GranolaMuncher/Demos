@@ -62,4 +62,5 @@ export const DEMOS = [
   d("backstory-18207b", "revops", "GTM metrics layer", "One set of GTM numbers anyone can trust"),
   d("hyperbound-2plluw", "revops", "Inbound lead router", "Every inbound lead scored and routed in seconds"),
   d("arcade-9aa436", "sales", "Self-serve to enterprise", "Finding the self-serve teams ready for enterprise"),
+  d("abridge-15052f", "sales", "Commercial workspace", "Every AI suggestion shows its source"),
 ];
