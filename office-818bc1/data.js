@@ -69,4 +69,5 @@ export const DEMOS = [
   d("honeycomb-03c2ca", "fde", "AI workflows in production", "AI workflows that still work on Tuesday morning"),
   d("planet-depos-1bebe6", "enable", "AI enablement program", "Freeing every department from busywork, one pilot at a time"),
   d("edi-staffing-187a72", "enable", "AI for staffing teams", "Place more people, faster, on a secure stack"),
+  d("netapp-087a5a", "ops", "Product org resource plan", "Where the product org's people and money go"),
 ];
