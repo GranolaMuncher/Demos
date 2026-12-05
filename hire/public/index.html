@@ -1,12 +1,49 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>Reception</title>
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Reception · Nick Day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Permanent+Marker&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ui.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
-<p>The office is being set up.</p>
+<canvas id="world" tabindex="0" aria-label="The office"></canvas>
+<div id="ui" class="ui-root"></div>
+<script type="module">
+// Temporary boot until the flow UI (Task 10) takes over: start the world and show a minimal prompt.
+import { startWorld } from './world/main.js';
+import { SPOT_NAMES } from './world/layout.js';
+
+const prompt = document.createElement('div');
+prompt.className = 'ui-panel ui-panel-dark world-prompt';
+prompt.hidden = true;
+document.getElementById('ui').append(prompt);
+const touch = matchMedia('(pointer: coarse)').matches;
+
+const world = startWorld({
+  onInteract: (spot) => console.info('[world] interact', spot),
+  onMove: () => {},
+});
+let shown = null;
+setInterval(() => {
+  const s = world.spotNear();
+  if (s === shown) return;
+  shown = s;
+  prompt.hidden = !s;
+  if (s) prompt.textContent = `${touch ? 'Tap' : 'Press E'} to talk to ${SPOT_NAMES[s]}`;
+}, 150);
+</script>
 </body>
 </html>

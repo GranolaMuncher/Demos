@@ -7,6 +7,7 @@ export const NODE_TESTS = [
   'test/criteria.test.js',
   'test/protocol.test.js',
   'test/touch.test.js',
+  'test/world.test.js',
 ];
 
 const migrations = await readD1Migrations(path.resolve('migrations'));
