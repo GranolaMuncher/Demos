@@ -23,7 +23,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `rm -rf ${STATE} && npx wrangler d1 migrations apply hire --local --env test --persist-to ${STATE} && npx wrangler dev --env test --port ${PORT} --persist-to ${STATE}`,
+    command: `rm -rf ${STATE} && npx wrangler d1 migrations apply hire-test-local --local --env test --persist-to ${STATE} && npx wrangler dev --env test --port ${PORT} --persist-to ${STATE}`,
     url: `http://localhost:${PORT}/api/health`,
     timeout: 120_000,
     reuseExistingServer: false,

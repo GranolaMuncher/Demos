@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --env test",
+    "deploy": "node scripts/deploy-guard.mjs",
     "e2e": "playwright test --trace off"
   },
   "devDependencies": {

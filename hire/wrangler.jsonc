@@ -7,30 +7,36 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*", "/admin", "/admin/*"]
   },
+  // PRODUCTION database. Put the real id here only; env.test below has its own fake local database.
   "d1_databases": [
     { "binding": "DB", "database_name": "hire", "database_id": "<filled at deploy>", "migrations_dir": "migrations" }
   ],
   "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
   "triggers": { "crons": ["0 * * * *"] },
+  // Production vars. Deploy only with `npm run deploy`: scripts/deploy-guard.mjs refuses while DEV is set,
+  // EMAIL_MODE is not "resend", the sitekey is a placeholder or a Turnstile test key, or the D1 id is a placeholder.
   "vars": {
-    "TURNSTILE_SITEKEY": "1x00000000000000000000AA",
+    "TURNSTILE_SITEKEY": "REPLACE_AT_DEPLOY", // the real Turnstile sitekey for hire.nick.day
     "ACCESS_TEAM_DOMAIN": "", // filled at deploy
     "ACCESS_AUD": "", // filled at deploy
     "NICK_EMAIL": "me@nick.day",
     "DIGEST_TZ": "America/Los_Angeles",
-    "EMAIL_MODE": "log"
+    "EMAIL_MODE": "resend"
   },
   // Wrangler envs do not inherit bindings: repeat them here.
+  // env.test is LOCAL ONLY (vitest, `npm run dev`, e2e). It has DEV=1, so it must never reach real data:
+  // its D1 is a separate, obviously fake database, and it has no workers.dev URL and no routes.
   "env": {
     "test": {
+      "workers_dev": false,
       "assets": {
         "directory": "./public",
         "binding": "ASSETS",
         "run_worker_first": ["/api/*", "/admin", "/admin/*"]
       },
       "d1_databases": [
-        { "binding": "DB", "database_name": "hire", "database_id": "<filled at deploy>", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "hire-test-local", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
       ],
       "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
       "vars": {
