@@ -66,8 +66,8 @@ describe('embed-assets', () => {
     expect(Object.keys(files)).toContain('admin/index.html');
     expect(Object.keys(files)).toContain('world/props.js');
     expect(Object.keys(files).some((k) => k.startsWith('_'))).toBe(false);
-    expect(typeof files['og.png'].b64).toBe('string');
-    expect(Buffer.from(files['og.png'].b64, 'base64').subarray(1, 4).toString()).toBe('PNG');
+    expect(typeof files['og-v2.png'].b64).toBe('string');
+    expect(Buffer.from(files['og-v2.png'].b64, 'base64').subarray(1, 4).toString()).toBe('PNG');
     const src = assetsModuleSource(files);
     const mod = await import(`data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
     expect(mod.FILES['index.html']).toBe(files['index.html']);
