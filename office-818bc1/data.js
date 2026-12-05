@@ -68,4 +68,5 @@ export const DEMOS = [
   d("forus-e3c0d4", "fde", "Patient access operations", "Prescription to first dose: where AI acts, where people decide"),
   d("honeycomb-03c2ca", "fde", "AI workflows in production", "AI workflows that still work on Tuesday morning"),
   d("planet-depos-1bebe6", "enable", "AI enablement program", "Freeing every department from busywork, one pilot at a time"),
+  d("edi-staffing-187a72", "enable", "AI for staffing teams", "Place more people, faster, on a secure stack"),
 ];
