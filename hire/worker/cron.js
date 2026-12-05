@@ -1,5 +1,5 @@
 import { rankedPool, recruiterCount } from './leaderboard.js';
-import { markSubmission, claimForNick } from './store.js';
+import { markSubmission, claimForNick, releaseClaim } from './store.js';
 import { sendEmail, deliverOutboxRow } from './email.js';
 import { day2, nickDigest } from './templates.js';
 import { notifyNick } from './notify.js';
@@ -65,7 +65,19 @@ async function sendDigest(env, now) {
   // sendEmail writes the outbox row before sending, so a failed send is retried by retryFailed.
   const rows = await claimForNick(env.DB, "tier IN ('long_shot','not_this_time')", [], now);
   if (!rows.length) return 0;
-  await sendEmail(env, { to: env.NICK_EMAIL, ...nickDigest({ rows, now }), kind: 'nick_digest' });
+  let queued;
+  try {
+    const sent = await sendEmail(env, { to: env.NICK_EMAIL, ...nickDigest({ rows, now }), kind: 'nick_digest' });
+    queued = sent.outboxId != null;
+  } catch (e) {
+    console.error('digest failed before queueing', e);
+    queued = false;
+  }
+  if (!queued) {
+    // Not even in the outbox: release the rows so the next 18:00 digest carries them.
+    await releaseClaim(env.DB, rows.map((r) => r.id), now);
+    return 0;
+  }
   return rows.length;
 }
 

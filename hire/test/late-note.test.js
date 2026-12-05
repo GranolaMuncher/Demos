@@ -192,6 +192,18 @@ describe('claim before send (a note landing while the notice goes out)', () => {
     expect(await lateMail(b.id)).toHaveLength(0);
   });
 
+  it('instant notice: a failure before the email is queued releases the claim so the sweep retries', async () => {
+    const { email } = await checkin({ first_name: 'Una' });
+    const s = await sub(email);
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 200 })));
+    const exploding = new Proxy({}, { get() { throw new Error('template blew up'); } });
+    expect(await notifyNick(live(), s, 555, exploding)).toBe(false);
+    expect((await getSubmission(env.DB, s.id)).nick_notified_at).toBeNull();
+    expect((await listOutbox(env.DB)).filter((o) => o.kind === 'nick_instant' && o.ref === s.id)).toHaveLength(0);
+    expect(await notifyNick(live(), s, 556)).toBe(true); // the retry claims and sends
+    expect((await getSubmission(env.DB, s.id)).nick_notified_at).toBe(556);
+  });
+
   it('a double POST gives one 200, one 409 and one late_note email', async () => {
     const { token, email } = await checkin();
     const s = await sub(email, { nick_notified_at: 123 });

@@ -97,6 +97,15 @@ export async function claimForNick(db, where, binds, now) {
   return results.sort((a, b) => a.created_at - b.created_at);
 }
 
+// Undoes a claim when the email could not even be queued, so the sweep (instant) or the next
+// run (digest) tries again. Only rows still stamped with this claim's time are released.
+export async function releaseClaim(db, ids, now) {
+  if (!ids.length) return;
+  await db.prepare(
+    `UPDATE submissions SET nick_notified_at=NULL WHERE nick_notified_at=? AND id IN (${ids.map(() => '?').join(',')})`
+  ).bind(now, ...ids).run();
+}
+
 export const getNote = (db, email) => db.prepare('SELECT * FROM notes WHERE email=?').bind(email).first();
 
 export async function upsertNote(db, n) {

@@ -125,6 +125,8 @@ function vertexMat(rough, metal) {
 }
 // Merge every static mesh under root into one mesh per (material, shadow) pair.
 const _m4 = new THREE.Matrix4();
+const SMALL_CASTER = 0.2;
+const _v3 = new THREE.Vector3();
 function bake(root) {
   root.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
@@ -138,11 +140,16 @@ function bake(root) {
     const m = o.material;
     const plain = m.isMeshStandardMaterial && !m.map && !m.transparent && m.emissiveIntensity * (m.emissive.r + m.emissive.g + m.emissive.b) === 0;
     const vmat = plain ? vertexMat(m.roughness, m.metalness) : null;
-    const key = (vmat || m).uuid + (o.castShadow ? 'c' : 'n');
-    let b = buckets.get(key);
-    if (!b) { b = { mat: vmat || m, cast: o.castShadow, geos: [] }; buckets.set(key, b); }
     const g = o.geometry.clone();
     g.applyMatrix4(_m4.multiplyMatrices(inv, o.matrixWorld));
+    // Small bits (coins, LEDs, leaves, knobs) don't cast shadows: their shadows are barely visible
+    // and the shadow pass draws every caster a second time.
+    g.computeBoundingBox();
+    const size = g.boundingBox.getSize(_v3);
+    const cast = o.castShadow && Math.max(size.x, size.y, size.z) >= SMALL_CASTER;
+    const key = (vmat || m).uuid + (cast ? 'c' : 'n');
+    let b = buckets.get(key);
+    if (!b) { b = { mat: vmat || m, cast, geos: [] }; buckets.set(key, b); }
     if (vmat) {
       const n = g.attributes.position.count, c = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) { c[i * 3] = m.color.r; c[i * 3 + 1] = m.color.g; c[i * 3 + 2] = m.color.b; }
