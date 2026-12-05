@@ -53,6 +53,36 @@ describe('requireAccess', () => {
     expect(await status(requireAccess(req(await token({}, other.privateKey)), env, jwks))).toBe(403);
     expect(await status(requireAccess(req(await token({ exp: Math.floor(Date.now() / 1000) - 60 })), env, jwks))).toBe(403);
   });
+  it('rejects alg:none and an HS256 token signed with the public JWK', async () => {
+    const b64 = (o) => btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+    const claims = { email: env.NICK_EMAIL, iss: ISS, aud: env.ACCESS_AUD, exp: Math.floor(Date.now() / 1000) + 300 };
+    const none = `${b64({ alg: 'none', typ: 'JWT', kid: 'k1' })}.${b64(claims)}.`;
+    expect(await status(requireAccess(req(none), env, jwks))).toBe(403);
+    const hs = await new SignJWT({ email: env.NICK_EMAIL }).setProtectedHeader({ alg: 'HS256', kid: 'k1' })
+      .setIssuer(ISS).setAudience(env.ACCESS_AUD).setExpirationTime('5m').sign(new TextEncoder().encode(JSON.stringify(jwk)));
+    expect(await status(requireAccess(req(hs), env, jwks))).toBe(403);
+  });
+  it('rejects a token with no exp claim', async () => {
+    const noExp = await new SignJWT({ email: env.NICK_EMAIL }).setProtectedHeader({ alg: 'RS256', kid: 'k1' })
+      .setIssuer(ISS).setAudience(env.ACCESS_AUD).setIssuedAt().sign(privateKey);
+    expect(await status(requireAccess(req(noExp), env, jwks))).toBe(403);
+  });
+  describe('X-Test-Admin bypass', () => {
+    const bypass = () => new Request('https://hire.test/api/admin/submissions', { headers: { 'X-Test-Admin': '1' } });
+    it('is honoured when DEV=1', async () => {
+      expect(await requireAccess(bypass(), { ...env, DEV: '1' }, jwks)).toBe('me@nick.day');
+    });
+    it('is ignored when DEV is unset or not 1', async () => {
+      const { DEV, ...noDev } = env;
+      expect(await status(requireAccess(bypass(), noDev, jwks))).toBe(403);
+      expect(await status(requireAccess(bypass(), { ...env, DEV: '0' }, jwks))).toBe(403);
+      expect(await status(requireAccess(bypass(), { ...env, DEV: 'true' }, jwks))).toBe(403);
+    });
+    it('only counts the exact value 1', async () => {
+      const r = new Request('https://hire.test/api/admin/submissions', { headers: { 'X-Test-Admin': '0' } });
+      expect(await status(requireAccess(r, { ...env, DEV: '1' }, jwks))).toBe(403);
+    });
+  });
   it('denies when Access is not configured', async () => {
     const jwt = await token();
     expect(await status(requireAccess(req(jwt), { ...env, ACCESS_AUD: '' }, jwks))).toBe(403);
@@ -67,8 +97,26 @@ describe('admin routes', () => {
     expect((await SELF.fetch('https://hire.test/admin')).status).toBe(403);
     expect((await SELF.fetch('https://hire.test/admin/admin.js')).status).toBe(403);
   });
-  it('/admin with a valid JWT is delegated to ASSETS', async () => {
-    expect((await admin('/admin')).status).not.toBe(403);
+  it('403 through the real worker for a present-but-invalid JWT', async () => {
+    const bad = await token({}, other.privateKey);
+    const res = await SELF.fetch('https://hire.test/api/admin/submissions', { headers: { 'Cf-Access-Jwt-Assertion': bad } });
+    expect(res.status).toBe(403);
+    expect((await SELF.fetch('https://hire.test/admin', { headers: { 'Cf-Access-Jwt-Assertion': 'garbage' } })).status).toBe(403);
+  });
+  it('/admin with a valid JWT is delegated to ASSETS and serves the page', async () => {
+    const res = await admin('/admin');
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain('noindex');
+  });
+  it('submissions carry the recruiter linkedin and last name when known', async () => {
+    const id = await sub({ email: 'li@x.com' });
+    await env.DB.prepare(`INSERT INTO recruiters (email, first_name, last_name, linkedin, recruiter_type, agency, created_at, updated_at)
+      VALUES ('li@x.com','Rita','Recruiter','https://www.linkedin.com/in/rita','in_house',NULL,1,1)`).run();
+    await sub({ email: 'none@x.com' });
+    const { submissions } = await (await admin('/api/admin/submissions')).json();
+    const mine = submissions.find((s) => s.id === id);
+    expect(mine).toMatchObject({ linkedin: 'https://www.linkedin.com/in/rita', last_name: 'Recruiter' });
+    expect(submissions.find((s) => s.email === 'none@x.com').linkedin).toBeNull();
   });
   it('lists ranked submissions with breakdown, message, day2_sent', async () => {
     const now = Date.now();
@@ -120,7 +168,8 @@ describe('admin routes', () => {
   it('csvCell handles prefixes and quoting', () => {
     for (const c of ['=1', '+1', '-1', '@a']) expect(csvCell(c)).toBe(`'${c}`);
     expect(csvCell('a\nb')).toBe('"a\nb"');
-    expect(csvCell(-5)).toBe('-5');
     expect(csvCell(null)).toBe('');
+    expect(csvCell(-5)).toBe("'-5"); // non-strings are prefixed too
+    expect(csvCell('5')).toBe('5');
   });
 });

@@ -172,9 +172,9 @@ test.describe('without WebGL', () => {
   });
 });
 
-async function flatFlow(page) {
+async function flatFlow(page, person = PERSON, url = '/') {
   {
-    await page.goto('/');
+    await page.goto(url);
     const fb = page.locator('.fb');
     await expect(fb).toBeVisible();
     await expect(page.locator('#world')).toBeHidden();
@@ -183,7 +183,7 @@ async function flatFlow(page) {
     await expect(fb.locator('[data-station="payroll"]').getByText('Pop by reception first! 👋')).toBeVisible();
 
     const reception = fb.locator('[data-card="reception"]');
-    await checkIn(page, reception, uniqEmail('flat'));
+    await checkIn(page, reception, uniqEmail('flat'), { person });
     await reception.getByRole('button', { name: "Let's go" }).click();
 
     for (const s of SCORED) {
@@ -387,6 +387,78 @@ test.describe.serial('multiplayer and the rivals board', () => {
       await expect(card.locator('.sticky', { hasText: '<b>hi</b>' })).toHaveCount(0);
       // Bea's open reader loses it live too.
       await expect(dialog(B.page).locator('.sticky', { hasText: '<b>hi</b>' })).toHaveCount(0);
+    } finally {
+      await ctx.close();
+    }
+  });
+});
+
+// --- admin ---------------------------------------------------------------------------------------
+// Behind Cloudflare Access in production; here the DEV-only X-Test-Admin header stands in for the JWT.
+test.describe('admin ranking page', () => {
+  const COMPANY = `Zed <i>Corp</i> ${Date.now()}`;
+
+  test('a finished visit shows up ranked; filters and CSV export work; no JWT, no entry', async ({ browser, baseURL }) => {
+    // A recruiter finishes the plain flow with a hostile-looking company name.
+    const rec = await browser.newContext({ ...devices['iPhone 13'], baseURL });
+    try {
+      await flatFlow(await rec.newPage(), { ...PERSON, company: COMPANY }, '/?flat');
+    } finally {
+      await rec.close();
+    }
+
+    // Without the header the page is closed.
+    const anon = await browser.newContext({ baseURL });
+    expect((await anon.request.get('/admin')).status()).toBe(403);
+    expect((await anon.request.get('/api/admin/submissions')).status()).toBe(403);
+    await anon.close();
+
+    const ctx = await browser.newContext({ baseURL, viewport: { width: 1280, height: 800 }, acceptDownloads: true, extraHTTPHeaders: { 'X-Test-Admin': '1' } });
+    try {
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await page.goto('/admin');
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      const row = page.locator('tr.row', { hasText: COMPANY });
+      await expect(row).toHaveCount(1);
+      await expect(row).toContainText('🔥');
+      await expect(row.locator('td').nth(2)).toHaveText('100');
+      await expect(row.locator('td').nth(3)).toHaveText(COMPANY); // literal text, not markup
+      await expect(row.locator('i')).toHaveCount(0);
+
+      // Expanding a row shows labelled answers, the breakdown, and the recruiter as links.
+      await row.click();
+      const detail = page.locator('tr.detail');
+      await expect(detail.getByText('Base salary, low end (USD)')).toBeVisible();
+      await expect(detail.locator('.bar')).toHaveCount(5);
+      await expect(detail.locator('a[href^="mailto:"]')).toHaveCount(1);
+      await expect(detail.locator(`a[href="${PERSON.linkedin}"]`)).toHaveCount(1);
+      await row.click();
+      await expect(detail).toHaveCount(0);
+
+      // The not_this_time filter leaves nothing for this visit.
+      await page.getByRole('button', { name: /Not this time/ }).click();
+      await expect(page.locator('tr.row')).toHaveCount(0);
+      await expect(page.getByText('No submissions match these filters.')).toBeVisible();
+      await page.getByRole('button', { name: /Not this time/ }).click();
+      await expect(row).toHaveCount(1);
+
+      // Export CSV.
+      const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Export CSV' }).click()]);
+      expect(download.suggestedFilename()).toMatch(/^hire-submissions-\d{4}-\d{2}-\d{2}\.csv$/);
+      const { readFile } = await import('node:fs/promises');
+      expect(await readFile(await download.path(), 'utf8')).toContain(COMPANY);
+
+      // Delete asks first; cancelling keeps the row, accepting removes it.
+      await row.click();
+      page.once('dialog', (d) => d.dismiss());
+      await page.locator('tr.detail').getByRole('button', { name: 'Delete' }).click();
+      await expect(row).toHaveCount(1);
+      page.once('dialog', (d) => d.accept());
+      await page.locator('tr.detail').getByRole('button', { name: 'Delete' }).click();
+      await expect(row).toHaveCount(0);
+      expect(errors).toEqual([]);
     } finally {
       await ctx.close();
     }

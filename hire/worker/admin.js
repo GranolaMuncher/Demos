@@ -26,11 +26,15 @@ export async function requireAccess(request, env, getJwks = remoteJwks) {
   const aud = env.ACCESS_AUD;
   const nick = (env.NICK_EMAIL || '').trim().toLowerCase();
   if (!domain || !aud || !nick) throw forbidden(); // unconfigured must never mean open
+  // Test bypass: honoured only in DEV (never set in production).
+  if (env.DEV === '1' && request.headers.get('X-Test-Admin') === '1') return nick;
   const token = request.headers.get('Cf-Access-Jwt-Assertion');
   if (!token) throw forbidden();
   let payload;
   try {
-    ({ payload } = await jwtVerify(token, getJwks(domain), { audience: aud, issuer: `https://${domain}` }));
+    ({ payload } = await jwtVerify(token, getJwks(domain), {
+      audience: aud, issuer: `https://${domain}`, algorithms: ['RS256'], requiredClaims: ['exp'],
+    }));
   } catch {
     throw forbidden();
   }
@@ -50,8 +54,12 @@ async function ranked(env, now) {
 
 async function view(env, now) {
   const ranks = await ranked(env, now);
+  const people = new Map(((await env.DB.prepare('SELECT email, last_name, linkedin FROM recruiters').all()).results)
+    .map((p) => [p.email, p]));
   const rows = (await listSubmissions(env.DB)).map((r) => ({
     ...r,
+    last_name: people.get(r.email)?.last_name ?? null,
+    linkedin: people.get(r.email)?.linkedin ?? null,
     rank: r.tier === 'not_this_time' ? null : ranks.get(r.id) ?? null,
     day2_sent: r.day2_sent_at != null,
   }));
@@ -100,8 +108,8 @@ async function noteDelete(env, noteId) {
 // CSV: RFC 4180 quoting, plus a leading ' on cells a spreadsheet would run as a formula.
 export function csvCell(v) {
   if (v === null || v === undefined) return '';
-  let s = typeof v === 'string' ? v : String(v);
-  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  let s = String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
