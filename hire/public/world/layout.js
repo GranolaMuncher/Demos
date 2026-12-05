@@ -58,9 +58,9 @@ const local = (id, x, z) => { const c = cellCenter(roomById(id)); return { x: c.
 // facing between south and east-ish so the host, standing behind the desk, still faces the camera.
 export const STATION_POSES = {
   payroll:      { x: -3.4, z: -1.2, ry: Math.PI / 2 },   // against the window wall, facing the east door
-  architecture: { x: -2.6, z: -3.4, ry: -0.5 },          // angled toward the south and west doors
-  corner:       { x: 3.2,  z: -3.2, ry: Math.PI / 4 },   // the big diagonal desk in the corner
-  travel:       { x: -2.6, z: -1.2, ry: 1.88 },          // check-in counter facing the lobby door
+  architecture: { x: 0,    z: -1.4, ry: 0 },             // centre of the room, facing the lobby door (south)
+  corner:       { x: 3.2,  z: -3.2, ry: 0 },             // square to the walls, facing the culture door (south)
+  travel:       { x: -2.6, z: -1.2, ry: Math.PI / 2 },   // check-in counter square to the walls, facing the lobby door (east)
   culture:      { x: -3.4, z: -3.0, ry: 0 },             // facing south, toward the lounge
 };
 export const DESK_TO_HOST = 1.05; // the host stands this far behind the desk centre

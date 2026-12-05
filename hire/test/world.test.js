@@ -101,10 +101,13 @@ describe('furnished office: colliders and pathing', () => {
     expect(b.minX).toBeLessThan(5 - 0.8);
   });
 
-  it('desks face a mix of directions, all of them toward the camera side', () => {
+  it('desks sit square to the walls, toward the camera side, and not all the same way', () => {
     const facings = new Set(Object.values(STATION_POSES).map((p) => p.ry.toFixed(2)));
-    expect(facings.size).toBeGreaterThanOrEqual(4);
+    expect(facings.size).toBeGreaterThanOrEqual(2);
     for (const p of Object.values(STATION_POSES)) {
+      // parallel to the walls: a multiple of a right angle (diagonal desks look off in the grid)
+      const q = p.ry / (Math.PI / 2);
+      expect(Math.abs(q - Math.round(q))).toBeLessThan(1e-9);
       // the camera sits to the south-east: the host's face (looking along the desk front) must point that way
       expect(Math.sin(p.ry) + Math.cos(p.ry)).toBeGreaterThan(0);
     }

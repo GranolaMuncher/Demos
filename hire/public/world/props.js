@@ -2036,7 +2036,7 @@ export function decorateStation(room) {
       at(-4.4, 3.8, 0.5, bigPiggy, r);
       at(4.0, 4.6, 0, rug, r, { w: 4.0, d: 3.4, border: rugBorder, field: P.cream, motif: rugMotif, style: 'stripes', fringe: false });
       at(4.0, 4.6, 0, meetingTable, r, { w: 2.4, d: 1.1, wood: P.woodDark, chair: 0x2f8f86 });
-      at(0.4, 6.0, 0, archiveShelf, r, { w: 1.8 });
+      wall('S', 2.9, archiveShelf, r, { w: 1.8 }); // against the south wall, clear of the travel doorway
       mount('E', 3.0, timeClock);
       at(-1.6, 7.8, 0, bigPlant, r, { kind: 'bush', s: 0.8, pot: P.cream });
       wall('S', -5.2, lounge, r, { w: 2.4, color: mix(A, P.sage, 0.5), pillow: P.terracotta });
