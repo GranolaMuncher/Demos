@@ -55,15 +55,80 @@ describe('flow state', () => {
     expect(flow.open('reception').view).toBe('hello');
   });
 
-  it('after check-in with an open draft, resumes it (and refreshes its role details)', async () => {
-    const api = fakeApi({ getDraft: vi.fn(async () => ({ draft_id: 'd-1', meta: { ...META, role_title: 'Old' }, answers: { base_min: 1 }, done_stations: ['payroll', 'travel'] })),
-      putDraft: vi.fn(async () => ({ done_stations: ['payroll', 'travel'] })) });
+  it('after check-in with an open draft for the same role, resumes it without touching its role details', async () => {
+    const api = fakeApi({ getDraft: vi.fn(async () => ({ draft_id: 'd-1', meta: { ...META, role_title: '  head of  REVOPS ' }, answers: { base_min: 1 }, done_stations: ['payroll', 'travel'] })) });
     const flow = createFlow(api, opts());
-    await flow.checkedIn({ recruiter: { first_name: 'Rita' }, meta: META });
+    const r = await flow.checkedIn({ recruiter: { first_name: 'Rita' }, meta: META });
+    expect(r.conflict).toBeUndefined();
     expect(flow.draftId).toBe('d-1');
     expect([...flow.doneStations]).toEqual(['payroll', 'travel']);
     expect(flow.answers.base_min).toBe(1);
-    expect(api.putDraft).toHaveBeenCalledWith({ draft_id: 'd-1', meta: META });
+    expect(api.putDraft).not.toHaveBeenCalled();
+  });
+
+  it('an open draft without role details gets the typed ones', async () => {
+    const api = fakeApi({ getDraft: vi.fn(async () => ({ draft_id: 'd-6', meta: null, answers: {}, done_stations: ['payroll'] })),
+      putDraft: vi.fn(async () => ({ done_stations: ['payroll'] })) });
+    const flow = createFlow(api, opts());
+    const r = await flow.checkedIn({ recruiter: { first_name: 'Rita' }, meta: META });
+    expect(r.conflict).toBeUndefined();
+    expect(api.putDraft).toHaveBeenCalledWith({ draft_id: 'd-6', meta: META });
+    expect(flow.meta).toEqual(META);
+  });
+
+  describe('an open draft for a different role', () => {
+    const OLD = { hiring_company: 'Globex', confidential: false, role_title: 'Strategy Lead' };
+    const setup = () => {
+      const api = fakeApi({ getDraft: vi.fn(async () => ({ draft_id: 'd-7', meta: OLD, answers: { base_min: 9 }, done_stations: ['payroll', 'corner'] })),
+        putDraft: vi.fn(async (b) => ({ done_stations: b.draft_id === 'd-7' ? ['payroll', 'corner'] : [] })) });
+      return { api, flow: createFlow(api, opts()) };
+    };
+
+    it('offers a choice and changes nothing yet', async () => {
+      const { api, flow } = setup();
+      const r = await flow.checkedIn({ recruiter: { first_name: 'Rita' }, meta: META });
+      expect(r.conflict).toEqual({ current: OLD, typed: META });
+      expect(api.putDraft).not.toHaveBeenCalled();
+      expect(flow.draftId).toBe('d-7');
+      expect(flow.meta).toEqual(OLD);
+      expect(flow.phase).toBe('checked_in');
+    });
+
+    it('"carry on" keeps the old role and its answers', async () => {
+      const { api, flow } = setup();
+      await flow.checkedIn({ recruiter: { first_name: 'Rita' }, meta: META });
+      // carrying on is just not starting a new role
+      expect(flow.meta).toEqual(OLD);
+      expect(flow.answers.base_min).toBe(9);
+      expect([...flow.doneStations]).toEqual(['payroll', 'corner']);
+      expect(api.putDraft).not.toHaveBeenCalled();
+    });
+
+    it('"start the new one" makes a fresh draft with the typed role; the old draft is left alone', async () => {
+      const { api, flow } = setup();
+      await flow.checkedIn({ recruiter: { first_name: 'Rita' }, meta: META });
+      await flow.startNewRole(META);
+      expect(flow.draftId).not.toBe('d-7');
+      expect(flow.meta).toEqual(META);
+      expect(flow.doneStations.size).toBe(0);
+      expect(flow.answers).toEqual({});
+      expect(api.putDraft).toHaveBeenCalledTimes(1);
+      expect(api.putDraft).toHaveBeenCalledWith({ draft_id: flow.draftId, meta: META });
+    });
+  });
+
+  it('a failed draft fetch during check-in throws (for a retry) instead of starting a second draft', async () => {
+    const err = Object.assign(new Error('offline'), { status: 0, code: 'network' });
+    let fail = true;
+    const api = fakeApi({ getDraft: vi.fn(async () => { if (fail) throw err; return { draft_id: 'd-8', meta: META, answers: {}, done_stations: ['travel'] }; }) });
+    const flow = createFlow(api, opts());
+    await expect(flow.checkedIn({ recruiter: { first_name: 'Rita' }, meta: META })).rejects.toMatchObject({ code: 'network' });
+    expect(api.putDraft).not.toHaveBeenCalled();
+    expect(flow.draftId).toBe(null);
+    fail = false;
+    await flow.checkedIn({ recruiter: { first_name: 'Rita' }, meta: META });
+    expect(flow.draftId).toBe('d-8');
+    expect(api.putDraft).not.toHaveBeenCalled();
   });
 
   it('restores an open draft on load', async () => {

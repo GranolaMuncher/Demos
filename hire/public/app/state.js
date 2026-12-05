@@ -18,6 +18,9 @@ const LOOK_KEY = 'hire.look';
 export const NUDGE_FIRST = 'Pop by reception first! 👋';
 export const NUDGE_DONE = "You're all wrapped up here, thank you! Pop by reception if you'd like to submit another role.";
 
+const norm = (v) => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase();
+export const sameRole = (a, b) => norm(a.hiring_company) === norm(b.hiring_company) && norm(a.role_title) === norm(b.role_title);
+
 const safeStorage = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 
 export function createFlow(api, { storage = safeStorage(), uuid = () => crypto.randomUUID() } = {}) {
@@ -73,20 +76,30 @@ export function createFlow(api, { storage = safeStorage(), uuid = () => crypto.r
       return flow;
     },
 
-    // After the code is confirmed: resume the open draft (from any device) or start one, then save
-    // the role details just typed at reception.
+    // After the code is confirmed. Resumes the open draft (from any device) or starts one.
+    // - No open draft, or one without role details: save the role just typed at reception.
+    // - An open draft for the same role: carry on, its role details untouched.
+    // - An open draft for a different role: change nothing and return {conflict: {current, typed}}
+    //   so the receptionist can ask; startNewRole(typed) is the "start the new one" answer.
+    // A failed draft fetch throws (the caller offers a retry) rather than forking a second draft.
     async checkedIn({ recruiter, meta }) {
       flow.recruiter = recruiter;
-      let d = null;
-      try { d = await api.getDraft(); } catch (e) { if (e.status === 401) throw e; }
-      if (d && d.draft_id) applyDraft(d); else newDraft();
+      const d = await api.getDraft();
       try {
         const me = await api.me();
         flow.submissions = me.submissions || [];
       } catch { /* not critical */ }
+      if (d && d.draft_id) applyDraft(d); else newDraft();
       flow.phase = 'checked_in';
       flow.changed();
-      if (meta) await flow.saveMeta(meta);
+      if (flow.meta && meta && !sameRole(flow.meta, meta)) return { conflict: { current: flow.meta, typed: meta } };
+      if (!flow.meta && meta) await flow.saveMeta(meta);
+      return {};
+    },
+
+    async startNewRole(meta) {
+      flow.startAnotherRole();
+      await flow.saveMeta(meta);
       return flow;
     },
 

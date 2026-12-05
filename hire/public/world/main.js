@@ -5,7 +5,8 @@
 //   -> { scene, camera, player, colliders, setLook(look), addObject(obj), walkTo(x, z, spotId?),
 //        spotNear(), setPaused(on) }
 // inputBlocked() is asked before any key or tap moves the player or interacts (true while a dialog is open).
-// setPaused(true) stops drawing frames, e.g. while a dialog covers the screen.
+// setPaused(true) is for while a dialog covers the screen: the local player stops (no keys, no
+// walking) and the scene draws at a quarter of the frame rate, so other visitors keep moving.
 // Throws if WebGL is unavailable, so the caller can fall back to the plain form.
 import * as THREE from 'three';
 import {
@@ -357,11 +358,17 @@ export function startWorld({
   let wasMoving = false;
   const clock = new THREE.Clock();
 
+  let lowFrame = 0, lowDt = 0;
   function tick() {
     requestAnimationFrame(tick);
-    const dt = Math.min(clock.getDelta(), 0.05);
-    if (paused) return;
-    if (inputBlocked() && keys.size) keys.clear();
+    let dt = Math.min(clock.getDelta(), 0.05);
+    if (paused) {
+      lowDt += dt;
+      if (++lowFrame % 4) return; // a low frame rate behind dialogs
+      dt = Math.min(lowDt, 0.2);
+      lowDt = 0;
+    }
+    if ((paused || inputBlocked()) && keys.size) keys.clear();
     const p = player.position;
 
     move.set(0, 0, 0);
@@ -378,7 +385,7 @@ export function startWorld({
       if (!blocked(p.x, p.z + move.z)) p.z += move.z;
       moving = p.x !== ox || p.z !== oz;
       faceToward(move.x, move.z, dt);
-    } else if (path.length) {
+    } else if (path.length && !paused) {
       const wp = path[0];
       const step = stepToward({ x: p.x, z: p.z }, wp, SPEED, dt, blocked);
       const dx = step.pos.x - p.x, dz = step.pos.z - p.z;

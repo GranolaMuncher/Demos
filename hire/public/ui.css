@@ -507,3 +507,5 @@ body { -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user
 .fb-role { margin: 0; font-size: 15px; color: var(--ui-ink-2); }
 .fb-role b { color: var(--ui-ink); }
 .fb-toast { position: fixed; z-index: 40; }
+.choice-actions .ui-btn { white-space: normal; text-align: center; max-width: 100%; }
+@media (max-width: 560px) { .choice-actions { flex-direction: column-reverse; align-items: stretch; } }

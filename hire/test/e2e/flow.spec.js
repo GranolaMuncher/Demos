@@ -41,14 +41,14 @@ async function readCode(request, email) {
 }
 
 // Fills the check-in form (in a dialog or the fallback card) and confirms the emailed code.
-async function checkIn(page, scope, email) {
+async function checkIn(page, scope, email, { role = PERSON.role, welcome = true } = {}) {
   await scope.getByLabel('First name').fill(PERSON.first);
   await scope.getByLabel('Last name').fill(PERSON.last);
   await scope.getByLabel('Work email').fill(email);
   await scope.getByLabel('LinkedIn profile').fill(PERSON.linkedin);
   await scope.getByText('In-house', { exact: true }).click();
   await scope.getByLabel('Hiring company').fill(PERSON.company);
-  await scope.getByLabel('Role title').fill(PERSON.role);
+  await scope.getByLabel('Role title').fill(role);
   await scope.getByRole('button', { name: /New outfit/ }).click();
   // The Turnstile widget may not load offline: the dev server accepts this token.
   await page.locator('input[name="turnstile"]').evaluate((el) => { el.value = 'dev-pass'; });
@@ -56,7 +56,7 @@ async function checkIn(page, scope, email) {
   const code = await readCode(page.request, email);
   await scope.getByLabel('Your 6-digit code').fill(code);
   await scope.getByRole('button', { name: 'Check me in' }).click();
-  await expect(scope.getByText(`You're all checked in, ${PERSON.first}!`)).toBeVisible();
+  if (welcome) await expect(scope.getByText(`You're all checked in, ${PERSON.first}!`)).toBeVisible();
 }
 
 // --- 3D helpers -------------------------------------------------------------------------------
@@ -153,7 +153,7 @@ test.describe('3D office on a phone', () => {
     for (const s of SCORED.slice(2)) await expect(page.locator(`[data-check="${s.id}"]`)).toHaveAttribute('data-done', 'false');
     // A saved station reopens with its answers filled in.
     await tapSpot(page, SCORED[0].id);
-    await expect(dialog(page).locator('[data-field="base_min"] input')).toHaveValue(IDEAL.base_min.toLocaleString('en-US')) // shown with separators;
+    await expect(dialog(page).locator('[data-field="base_min"] input')).toHaveValue(IDEAL.base_min.toLocaleString('en-US')); // shown with separators
   });
 });
 
@@ -203,3 +203,36 @@ async function flatFlow(page) {
     await expect(fb.getByText('🔥 Front-runner')).toBeVisible();
   }
 }
+
+test.describe('another device', () => {
+  test('checking in with a different role asks before touching the open folder', async ({ browser, baseURL }) => {
+    const email = uniqEmail('device');
+    const payroll = SCORED[0];
+    // Device 1: start role A and visit Payroll.
+    const one = await browser.newContext({ ...devices['iPhone 13'], baseURL });
+    const p1 = await one.newPage();
+    await p1.goto('/?flat');
+    const r1 = p1.locator('[data-card="reception"]');
+    await checkIn(p1, r1, email);
+    await r1.getByRole('button', { name: "Let's go" }).click();
+    const card1 = p1.locator(`[data-station="${payroll.id}"]`);
+    await fillStation(card1, payroll);
+    await card1.getByRole('button', { name: 'Save answers' }).click();
+    await expect(p1.locator(`[data-check="${payroll.id}"]`)).toHaveAttribute('data-done', 'true');
+    await one.close();
+
+    // Device 2: types role B, gets the choice, carries on with A.
+    const two = await browser.newContext({ ...devices['iPhone 13'], baseURL });
+    const p2 = await two.newPage();
+    await p2.goto('/?flat');
+    const r2 = p2.locator('[data-card="reception"]');
+    await checkIn(p2, r2, email, { role: 'Chief of Staff', welcome: false });
+    await expect(r2.getByRole('heading', { name: 'Which role today?' })).toBeVisible();
+    await r2.getByRole('button', { name: `Carry on with ${PERSON.role}` }).click();
+    await expect(r2.getByText(`You're all checked in, ${PERSON.first}!`)).toBeVisible();
+    await expect(p2.locator(`[data-check="${payroll.id}"]`)).toHaveAttribute('data-done', 'true');
+    await r2.getByRole('button', { name: "Let's go" }).click();
+    await expect(r2.getByText(PERSON.role, { exact: true })).toBeVisible();
+    await two.close();
+  });
+});

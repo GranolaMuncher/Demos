@@ -327,17 +327,61 @@ function codeView(ctx, pending) {
         return;
       }
       setPending(null);
-      try {
-        await ctx.flow.checkedIn({ recruiter: r.recruiter, meta: pending.meta });
-      } catch (err) {
-        if (err.code === 'invalid' && err.fields) { ctx.panel.show(roleView(ctx, { errors: err.fields })); return; }
-        msg.show("You're checked in, but we couldn't save the role details. Tap reception again to retry.");
-        return;
-      }
-      ctx.panel.show(welcomeView(ctx));
+      await finishCheckin(ctx, r.recruiter, pending.meta);
     });
   });
   return { kicker: 'Reception', title: 'One quick check', color: COLOR, body: f, focus: code.input };
+}
+
+// After the code: find their folder. A different open role gets a choice; a hiccup gets a retry.
+async function finishCheckin(ctx, recruiter, meta) {
+  let r;
+  try {
+    r = await ctx.flow.checkedIn({ recruiter, meta });
+  } catch (err) {
+    if (err.code === 'invalid' && err.fields) { ctx.panel.show(roleView(ctx, { errors: err.fields })); return; }
+    ctx.panel.show(retryView(ctx, recruiter, meta));
+    return;
+  }
+  if (r && r.conflict) { ctx.panel.show(choiceView(ctx, r.conflict)); return; }
+  ctx.panel.show(welcomeView(ctx));
+}
+
+function retryView(ctx, recruiter, meta) {
+  const again = h('button', { type: 'button', class: 'ui-btn ui-btn-primary', text: 'Try again' });
+  const run = busyButton(again, 'Looking…');
+  again.addEventListener('click', () => run(() => finishCheckin(ctx, recruiter, meta)));
+  const body = h('div', { class: 'form' },
+    speech(WHO, "You're checked in! I just couldn't pull up your folder. The office wifi can be a little moody. Mind trying again?", COLOR),
+    h('div', { class: 'form-actions' }, again));
+  return { kicker: 'Reception', title: 'One moment…', color: COLOR, body, focus: again };
+}
+
+const roleName = (m) => `${m.role_title} at ${m.hiring_company}`;
+
+// Their open draft is for a different role than the one just typed: carry on, or start the new one.
+function choiceView(ctx, { current, typed }) {
+  const msg = notice();
+  const keep = h('button', { type: 'button', class: 'ui-btn', text: `Carry on with ${current.role_title}`,
+    onclick: () => ctx.panel.show(welcomeView(ctx)) });
+  const fresh = h('button', { type: 'button', class: 'ui-btn ui-btn-primary', text: `Start ${typed.role_title} instead` });
+  const run = busyButton(fresh, 'Starting…');
+  fresh.addEventListener('click', () => run(async () => {
+    msg.hide();
+    try {
+      await ctx.flow.startNewRole(typed);
+    } catch (err) {
+      msg.show(err.code === 'network' ? err.message : "That didn't save. Mind trying again?");
+      return;
+    }
+    ctx.panel.show(welcomeView(ctx));
+  }));
+  const done = ctx.flow.doneStations.size;
+  const body = h('div', { class: 'form' },
+    speech(WHO, `Welcome back! You were partway through ${roleName(current)}${done ? ` (${done} ${done === 1 ? 'stop' : 'stops'} done)` : ''}. Shall we carry on with that one, or start ${roleName(typed)} as a fresh folder? Your other folder stays safe either way.`, COLOR),
+    msg.el,
+    h('div', { class: 'form-actions choice-actions' }, keep, fresh));
+  return { kicker: 'Reception', title: 'Which role today?', color: COLOR, body, focus: keep };
 }
 
 // ------------------------------------------------------------------ step 3: welcome
