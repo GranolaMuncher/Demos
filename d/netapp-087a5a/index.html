@@ -172,7 +172,7 @@ footer a{color:inherit}
       <div><b>1. Connect</b>HR roster, recruiting, Finance actuals and cloud billing joined in one warehouse model, keyed on employee, req and cost center.</div>
       <div><b>2. Validate</b>Duplicate, orphan and stale-record checks run before every cycle, with an audit trail a leader can show Finance.</div>
       <div><b>3. Model</b>One driver-based headcount and spend model; scenarios are saved, named and compared, never copied into side spreadsheets.</div>
-      <div><b>4. Advise</b>A Claude-drafted point of view for each VP review, edited and owned by a person, with every figure traceable.</div>
+      <div><b>4. Advise</b>An AI-drafted point of view for each VP review, edited and owned by a person, with every figure traceable.</div>
       <div><b>5. Automate</b>Each month the refresh, checks and first-draft memo run on their own, so the team spends its time on the decision.</div>
     </div>
   </section>
@@ -306,7 +306,7 @@ function renderMemo(r,tot,plan){
       '<li><b>AI tools at $'+r.ai+' per engineer a month</b> cost '+M(r.series[5].ai*12)+' a year. Tie the next increase to a measured productivity gain, and set per-team limits on LLM API usage.</li>'+
       (r.cloud>0||inc[4]?'<li><b>Cloud:</b> right-sizing the GPU commitment and the '+v("sCloud")+'% commitment savings are already in these numbers.</li>':'<li><b>Cloud:</b> GPU reservations run at 48% utilization; right-sizing them is the largest single saving available.</li>')+
     '</ul><h3>Risks</h3><ul><li>Fill rate of '+v("sFill")+'% assumes recruiting capacity holds through the holidays.</li><li>'+(r.back<0.7?"Backfilling only "+v("sBack")+"% of leavers will thin teams with on-call duties; check with engineering leads.":"Attrition above 1.2% a month would push headcount below plan by March.")+'</li></ul>'+
-    '<p class="note">Drafted from the model with Claude, then reviewed and edited by the analyst before it goes to leadership.</p>';
+    '<p class="note">Drafted from the model with AI, then reviewed and edited by the analyst before it goes to leadership.</p>';
 }
 const IDS=["sFill","sAttr","sBack","sShift","sAi","sCloud"];
 IDS.forEach(id=>$(id).addEventListener("input",()=>{preset="";render()}));

@@ -146,7 +146,7 @@ footer a{color:inherit}
       <p class="note">The two reps who call high are the same two with flagged Commit deals this week. It's a coaching tool, not a scorecard: shared with each rep's manager, not the whole team.</p>
     </section>
     <section class="box">
-      <div class="boxhead"><h2>Checking what Claude reads</h2><span class="note" style="margin:0">Signals from emails and call notes, last quarter</span></div>
+      <div class="boxhead"><h2>Checking what the AI reads</h2><span class="note" style="margin:0">Signals from emails and call notes, last quarter</span></div>
       <table style="min-width:0"><tbody>
         <tr><td>Signals surfaced</td><td class="num"><b>140</b></td></tr>
         <tr><td>Confirmed by the rep</td><td class="num good-n">124 (89%)</td></tr>
@@ -161,7 +161,7 @@ footer a{color:inherit}
     <h2>How it would run in production</h2>
     <div class="flow">
       <div><b>1. Read</b>A scheduled job pulls open opportunities, stage history, activity and contact roles from Salesforce.</div>
-      <div><b>2. Check</b>Hygiene rules run first, so the facts are exact. Then Claude reads notes and emails for what the fields miss.</div>
+      <div><b>2. Check</b>Hygiene rules run first, so the facts are exact. Then AI reads notes and emails for what the fields miss.</div>
       <div><b>3. Suggest</b>Each rep gets a short Slack list of their deals with a proposed fix they can accept in one click.</div>
       <div><b>4. Report</b>The forecast note goes to the VP of RevOps and sales leaders before the Monday review.</div>
       <div><b>5. Improve</b>Track which flags reps accept or reject, and how forecast calls compare with what actually closed.</div>
@@ -232,7 +232,7 @@ function render(){
   const r=res[sel];
   $("detail").innerHTML='<div class="boxhead"><h2>'+esc(r.o.name)+'</h2></div><p style="color:var(--mute);font-size:15px">'+r.o.owner+' · '+r.o.stage+' · '+r.o.cat+' · '+money(r.o.amt)+' · closes '+fmt(r.o.close)+'</p>'+
     (r.issues.length?'<p style="margin:12px 0 4px;font-weight:700">Suggested fixes for '+r.o.owner+'</p>'+r.issues.map(x=>'<div class="fix"><b>'+esc(x.fix)+'</b><span class="was">'+esc(x.t)+': '+esc(x.d)+'</span></div>').join(""):'<p style="margin-top:12px">No issues. This deal can be forecast as entered.</p>')+
-    (r.o.ai?'<div class="airead"><b>What Claude read that the fields don\'t show:</b> '+esc(r.o.ai.t)+'<small>Source: '+esc(r.o.ai.src)+'. The rep confirms or dismisses it before it changes the forecast.</small></div>':'')+
+    (r.o.ai?'<div class="airead"><b>What the AI read that the fields don\'t show:</b> '+esc(r.o.ai.t)+'<small>Source: '+esc(r.o.ai.src)+'. The rep confirms or dismisses it before it changes the forecast.</small></div>':'')+
     '<p class="note">Context the agent read: '+esc(r.o.note)+'</p>';
   const risky=res.filter(r=>r.o.cat==="Commit"&&r.issues.some(x=>x.lvl==="flag"));
   const byRep={};res.forEach(r=>{if(r.issues.length)byRep[r.o.owner]=(byRep[r.o.owner]||0)+1});
