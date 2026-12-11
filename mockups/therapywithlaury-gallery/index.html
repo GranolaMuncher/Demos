@@ -28,42 +28,48 @@
   .arrow::before{content:"→";font-size:18px;transition:transform .3s}
   .arrow:hover::before{transform:translateX(5px)}
   .arrow:hover{text-decoration:underline;text-underline-offset:4px}
-  .btn{display:inline-block;background:var(--ink);color:#fff;font-size:14px;font-weight:500;padding:14px 24px;border:1px solid var(--ink);transition:background .2s,color .2s}
+  .btn{display:inline-block;background:var(--ink);color:#fff;font-size:14px;font-weight:500;padding:13px 22px;border:1px solid var(--ink);transition:background .2s,color .2s}
   .btn:hover{background:#fff;color:var(--ink)}
   .btn.light{background:#fff;color:#000;border-color:#fff}
   .btn.light:hover{background:transparent;color:#fff}
+  em,.it{font-style:italic;font-weight:300}
+  hr{border:0;border-top:1px solid var(--rule)}
 
-  .concept{position:fixed;right:16px;bottom:16px;z-index:60;background:#000;color:#fff;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px}
+  /* concept tag */
+  .concept{position:fixed;left:16px;bottom:16px;z-index:60;background:#000;color:#fff;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px}
 
-  .crisis{background:var(--wall);color:#222;font-size:13px;text-align:center;padding:8px var(--pad)}
+  /* crisis line */
+  .crisis{background:#000;color:#fff;font-size:13px;text-align:center;padding:7px var(--pad);position:relative;z-index:51}
   .crisis a{text-decoration:underline;text-underline-offset:3px}
 
-  /* header: centred letter-spaced wordmark, nav split either side */
-  header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid transparent;transition:border-color .3s}
-  header.solid{border-bottom-color:var(--rule)}
-  .nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:88px}
-  .nav ul{display:flex;gap:44px;list-style:none;font-size:15.5px}
+  /* header */
+  header{position:absolute;top:0;left:0;right:0;z-index:50;color:#fff;transition:background .3s,color .3s}
+  header.solid{position:fixed;top:0;background:#fff;color:#000;border-bottom:1px solid var(--rule)}
+  .nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:96px}
+  header.solid .nav{height:72px}
+  .nav ul{display:flex;gap:48px;list-style:none;font-size:15.5px}
   .nav ul.right{justify-content:flex-end;align-items:center}
   .nav ul a:hover{text-decoration:underline;text-underline-offset:5px}
-  .mark{font-size:18px;font-weight:400;letter-spacing:.5em;text-transform:uppercase;white-space:nowrap;margin-right:-.5em;text-align:center}
-  .mark small{display:block;font-size:9.5px;letter-spacing:.36em;margin-top:6px;color:var(--ink-2)}
-  .ease{background:none;border:0;color:var(--ink-2);font:inherit;font-size:13px;cursor:pointer}
-  .ease[aria-pressed=true]{color:#000;text-decoration:underline;text-underline-offset:4px}
+  .mark{font-size:19px;font-weight:400;letter-spacing:.5em;text-transform:uppercase;white-space:nowrap;margin-right:-.5em}
+  .mark small{display:block;text-align:center;font-size:9.5px;letter-spacing:.36em;margin-top:6px;opacity:.85}
+  .ease{background:none;border:0;color:inherit;font:inherit;font-size:13px;cursor:pointer;opacity:.8}
+  .ease[aria-pressed=true]{opacity:1;text-decoration:underline;text-underline-offset:4px}
   .menu-btn{display:none}
 
-  /* hero: typographic, lots of air, portrait with catalogue caption */
-  .hero{padding:110px 0 130px}
-  .hero .wrap{display:grid;grid-template-columns:7fr 5fr;gap:var(--pad);align-items:end}
-  .hero h1{font-size:clamp(46px,6vw,88px);font-weight:300;line-height:1.02;letter-spacing:-.03em;margin-top:26px}
-  .hero .sub{font-size:clamp(28px,3.2vw,46px);font-style:italic;font-weight:300;letter-spacing:-.02em;margin-top:12px;color:#333}
-  .hero .lede{font-size:19px;color:var(--ink-2);max-width:46ch;margin-top:34px}
-  .hero .row{display:flex;gap:30px;align-items:center;flex-wrap:wrap;margin-top:40px}
-  .hero figure .portrait{aspect-ratio:4/5;overflow:hidden;background:var(--wall)}
-  .hero figure img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
-  .label{margin-top:14px;font-size:13px;line-height:1.55}
-  .label b{font-weight:500}
-  .label span{color:var(--ink-2)}
+  /* hero */
+  .hero{position:relative;height:calc(100svh - 34px);min-height:640px;color:#fff;overflow:hidden}
+  .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;transform:scale(1.04);animation:settle 2.4s ease-out forwards}
+  @keyframes settle{to{transform:scale(1)}}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.25) 45%,rgba(0,0,0,0) 75%),linear-gradient(0deg,rgba(0,0,0,.35),rgba(0,0,0,0) 40%)}
+  .hero .wrap{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding-top:60px}
+  .hero h1{font-size:clamp(44px,5.6vw,80px);font-weight:300;line-height:1.04;letter-spacing:-.025em;max-width:13ch}
+  .hero .sub{font-size:clamp(28px,3.2vw,46px);font-style:italic;font-weight:300;letter-spacing:-.02em;margin-top:10px}
+  .hero .meta{margin-top:34px;font-size:19px;line-height:1.5}
+  .hero .arrow{margin-top:36px;font-size:16px}
+  .credit{position:absolute;right:var(--pad);bottom:28px;z-index:2;font-size:12px;line-height:1.5;text-align:right;opacity:.9}
+  .credit i{font-weight:300}
 
+  /* section intro: title left, text right (art site pattern) */
   section{padding:120px 0}
   .intro{display:grid;grid-template-columns:5fr 7fr;gap:var(--pad);padding-top:44px;border-top:1px solid var(--rule)}
   .intro h2{font-size:clamp(36px,3.6vw,50px);font-weight:300;line-height:1.05;letter-spacing:-.015em;text-transform:uppercase}
@@ -71,37 +77,44 @@
   .intro .body p{font-size:19px;line-height:1.6;margin-bottom:18px;max-width:58ch}
   .intro .body .arrow{margin-top:14px}
 
-  /* who I help: catalogue list, no images */
+  /* who I help: exhibition grid */
   .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:72px}
-  .item{display:flex;flex-direction:column;border-top:1px solid #000;padding-top:22px}
-  .item .n{font-size:13px;letter-spacing:.14em;color:var(--ink-3)}
-  .item h3{font-size:26px;font-weight:300;letter-spacing:-.01em;line-height:1.2;margin:40px 0 14px}
-  .item p{font-size:16px;color:var(--ink-2);line-height:1.55;flex:1}
-  .item .arrow{margin-top:26px;font-size:14px}
-  .item:hover h3{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+  .work{display:block}
+  .work .frame{background:var(--wall);aspect-ratio:1;overflow:hidden}
+  .work .frame img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+  .work:hover .frame img{transform:scale(1.03)}
+  .work h3{font-size:19px;font-weight:400;line-height:1.3;margin-top:20px}
+  .work p{font-size:15px;color:var(--ink-2);margin-top:6px;line-height:1.5}
+  .work .arrow{margin-top:14px;font-size:14px}
   .also{margin-top:56px;font-size:16px;color:var(--ink-2);display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:22px}
 
+  /* about split */
   .about{background:var(--wall)}
-  .split{display:grid;grid-template-columns:5fr 7fr;gap:calc(var(--pad)*1.5);align-items:center}
-  .split .photo{aspect-ratio:3/4;overflow:hidden}
-  .split .photo img{width:100%;height:100%;object-fit:cover}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:var(--pad);align-items:center}
+  .split .portrait{aspect-ratio:4/5;overflow:hidden}
+  .split .portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
   .split h2{font-size:clamp(40px,4.4vw,64px);font-weight:300;letter-spacing:-.025em;line-height:1.02;margin:18px 0 28px}
-  .split .lead{font-size:24px;font-weight:300;line-height:1.4;margin-bottom:22px;max-width:30ch}
-  .split p{font-size:17px;margin-bottom:16px;max-width:58ch;color:#222}
+  .split .lead{font-size:23px;font-weight:300;line-height:1.4;margin-bottom:22px}
+  .split p{font-size:17px;margin-bottom:16px;max-width:56ch;color:#222}
+  .split .cap{font-size:12px;color:var(--ink-3);margin-top:10px}
   .split .arrow{margin-top:18px}
 
-  .statement{display:grid;grid-template-columns:6fr 6fr;gap:calc(var(--pad)*1.5);align-items:start}
-  .statement .big{font-size:clamp(38px,4.4vw,66px);font-weight:300;letter-spacing:-.025em;line-height:1.06;margin-top:22px}
-  .statement .big em{display:block;font-weight:300;color:#444}
+  /* approach: big statement */
+  .statement{display:grid;grid-template-columns:7fr 5fr;gap:var(--pad);align-items:start}
+  .statement .big{font-size:clamp(34px,3.8vw,56px);font-weight:300;letter-spacing:-.02em;line-height:1.12}
+  .statement .big em{display:block}
+  .statement .art{margin-top:56px}
   .statement .cols p{font-size:17px;margin-bottom:18px;color:#222}
-  .statement .cols p:first-child{font-size:22px;font-weight:300;line-height:1.45;color:#000}
+  .statement figure figcaption{font-size:12px;color:var(--ink-3);margin-top:10px}
 
+  /* steps */
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:64px}
   .step{border-top:1px solid #000;padding-top:22px}
   .step .n{font-size:13px;letter-spacing:.14em;color:var(--ink-3)}
   .step h3{font-size:26px;font-weight:300;letter-spacing:-.01em;margin:26px 0 12px}
   .step p{font-size:16px;color:var(--ink-2);max-width:34ch}
 
+  /* faq */
   .faq{margin-top:56px;border-bottom:1px solid var(--rule)}
   .faq details{border-top:1px solid var(--rule)}
   .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:26px 0;font-size:22px;font-weight:300}
@@ -110,6 +123,7 @@
   .faq details[open] summary::after{transform:rotate(45deg)}
   .faq details p{padding:0 0 28px;max-width:70ch;font-size:17px;color:#222}
 
+  /* journal */
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:64px}
   .post .frame{aspect-ratio:4/3;overflow:hidden;background:var(--wall)}
   .post .frame img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
@@ -118,27 +132,36 @@
   .post h3{font-size:22px;font-weight:300;line-height:1.3;margin-top:10px;letter-spacing:-.01em}
   .post:hover h3{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 
+  /* quote */
   .quote{text-align:center;padding:140px 0;border-top:1px solid var(--rule)}
   .quote blockquote{font-size:clamp(26px,2.8vw,40px);font-weight:300;font-style:italic;line-height:1.3;letter-spacing:-.01em;max-width:26ch;margin:0 auto}
   .quote cite{display:block;font-style:normal;margin-top:30px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2)}
 
-  .cta{background:#000;color:#fff}
-  .cta .wrap{padding-top:150px;padding-bottom:150px;text-align:center}
+  /* cta */
+  .cta{position:relative;color:#fff;padding:0;overflow:hidden}
+  .cta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cta::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}
+  .cta .wrap{position:relative;z-index:2;padding-top:160px;padding-bottom:160px;text-align:center}
   .cta h2{font-size:clamp(44px,5.4vw,80px);font-weight:300;letter-spacing:-.025em;line-height:1}
-  .cta p{font-size:20px;font-style:italic;font-weight:300;margin:16px 0 40px;color:#ccc}
+  .cta p{font-size:20px;font-style:italic;font-weight:300;margin:16px 0 40px}
   .cta .row{display:flex;gap:28px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .cta .credit{bottom:20px;font-size:12px;font-style:normal;margin:0}
 
+  /* footer */
   footer{padding:90px 0 60px;font-size:14px}
   .foot{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:var(--pad)}
-  .foot .mark{font-size:15px;letter-spacing:.42em;text-align:left;display:inline-block}
+  .foot .mark{font-size:15px;letter-spacing:.42em}
   .foot h4{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin-bottom:16px}
   .foot ul{list-style:none;line-height:2.1}
   .foot ul a:hover{text-decoration:underline;text-underline-offset:4px}
-  .foot .legal{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:26px;margin-top:40px;color:var(--ink-2);font-size:13px;line-height:1.7}
+  .foot .legal{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:26px;margin-top:40px;color:var(--ink-2);font-size:13px;line-height:1.7;display:flex;justify-content:space-between;gap:32px}
+  .foot .legal p{max-width:80ch}
 
+  /* reveal */
   .rv{opacity:0;transform:translateY(18px);transition:opacity 1s ease,transform 1s ease}
   .rv.in{opacity:1;transform:none}
 
+  /* ease mode (mirrors the live site's accessibility toggle) */
   body.easy{--base:19px;--ink-2:#333;--ink-3:#555}
   body.easy *{animation:none!important;transition:none!important}
   body.easy .rv{opacity:1;transform:none}
@@ -147,17 +170,17 @@
   @media (max-width:1000px){
     .nav ul{display:none}
     .nav{grid-template-columns:1fr auto;height:72px}
-    .menu-btn{display:block;justify-self:end;background:none;border:0;font:inherit;font-size:15px}
-    .mark{font-size:15px;letter-spacing:.36em;text-align:left}
-    .hero{padding:56px 0 80px}
-    .hero .wrap,.intro,.split,.statement{grid-template-columns:1fr}
-    .hero figure{max-width:420px}
+    .menu-btn{display:block;justify-self:end;background:none;border:0;color:inherit;font:inherit;font-size:15px}
+    .mark{font-size:15px;letter-spacing:.36em}
+    .mark small{text-align:left}
+    .intro,.split,.statement{grid-template-columns:1fr}
     .grid4{grid-template-columns:1fr 1fr}
     .grid3,.steps{grid-template-columns:1fr}
     .foot{grid-template-columns:1fr 1fr}
+    .foot .legal{flex-direction:column}
     section{padding:80px 0}
+    .credit{display:none}
   }
-  @media (max-width:560px){.grid4{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -166,6 +189,9 @@
 
 <div class="crisis">In crisis? Call or text <a href="tel:988">988</a>, or go to your nearest emergency room.</div>
 
+
+<main>
+<div style="position:relative">
 <header id="hdr">
   <div class="wrap nav">
     <ul>
@@ -182,28 +208,22 @@
     <button class="menu-btn" aria-label="Menu">Menu</button>
   </div>
 </header>
-
-<main>
+  <!-- HERO: full-bleed painting, White Cube style -->
   <div class="hero">
+    <img src="img/hero-growing-pains.webp" alt="Detail of the abstract painting Growing pains by Laury Monk, layered muted greens, reds, blues and ochres">
     <div class="wrap">
-      <div>
-        <p class="eyebrow">Online therapy, anywhere in California</p>
-        <h1>Therapy for neurodivergent (ASD/ADHD) teens and adults</h1>
-        <p class="sub">by a therapist who gets it.</p>
-        <p class="lede">Warm, creative and deeply understanding therapy, online anywhere in California, from a late-diagnosed AuDHD therapist.</p>
-        <div class="row">
-          <a class="btn" href="#talk">Let’s talk</a>
-          <a class="arrow" href="#approach">How we’d work together</a>
-        </div>
-      </div>
-      <figure>
-        <div class="portrait"><img src="img/laury-headshot.webp" alt="Portrait of Laury Monk"></div>
-        <figcaption class="label"><b>Laury Monk, AMFT</b><br><span>Autistic &amp; ADHD therapist · Accepting new clients</span></figcaption>
-      </figure>
+      <p class="eyebrow" style="color:#fff;opacity:.9">Online therapy, anywhere in California</p>
+      <h1 style="margin-top:22px">Therapy for neurodivergent teens and adults</h1>
+      <p class="sub">by a therapist who gets it.</p>
+      <p class="meta">Laury Monk, AMFT<br>Autistic &amp; ADHD · Accepting new clients</p>
+      <a class="arrow" href="#talk">Book a free consultation</a>
     </div>
+    <p class="credit">Laury Monk, <i>Growing pains</i>, 2026<br>Acrylic on raw canvas, 102 × 60 in</p>
   </div>
+</div>
 
-  <section style="padding-top:0">
+  <!-- UNMASKING -->
+  <section>
     <div class="wrap">
       <div class="intro rv">
         <div>
@@ -217,6 +237,7 @@
         </div>
       </div>
 
+      <!-- WHO I HELP -->
       <div class="intro rv" style="margin-top:140px">
         <div>
           <h2>Who I help</h2>
@@ -228,10 +249,30 @@
       </div>
 
       <div class="grid4">
-        <a class="item rv" href="#"><span class="n">01</span><h3>Diagnosed late, or still wondering.</h3><p>Autistic, ADHD, AuDHD or highly sensitive, with or without a formal diagnosis.</p><span class="arrow">Autism &amp; late diagnosis</span></a>
-        <a class="item rv" href="#"><span class="n">02</span><h3>Running on empty.</h3><p>Burnout, masking, shutdowns and an over-worked nervous system.</p><span class="arrow">Burnout &amp; the nervous system</span></a>
-        <a class="item rv" href="#"><span class="n">03</span><h3>Talk therapy didn’t quite “work.”</h3><p>You want something more creative, where words are welcome but not required.</p><span class="arrow">How I work</span></a>
-        <a class="item rv" href="#"><span class="n">04</span><h3>Carrying what happened.</h3><p>Relational and complex trauma, betrayal, no-contact, and learning to trust yourself again.</p><span class="arrow">Relationships &amp; trauma</span></a>
+        <a class="work rv" href="#">
+          <div class="frame"><img src="img/becoming.webp" alt="Painting Becoming, installed on a gallery wall"></div>
+          <h3>Diagnosed late, or still wondering.</h3>
+          <p>Autistic, ADHD, AuDHD or highly sensitive, with or without a formal diagnosis.</p>
+          <span class="arrow">Autism &amp; late diagnosis</span>
+        </a>
+        <a class="work rv" href="#">
+          <div class="frame"><img src="img/crying-in-my-garden.jpg" alt="Painting Crying in my garden, installed on a gallery wall"></div>
+          <h3>Running on empty.</h3>
+          <p>Burnout, masking, shutdowns and an over-worked nervous system.</p>
+          <span class="arrow">Burnout &amp; the nervous system</span>
+        </a>
+        <a class="work rv" href="#">
+          <div class="frame"><img src="img/courage.webp" alt="Painting courage, installed on a gallery wall"></div>
+          <h3>Talk therapy didn’t quite “work.”</h3>
+          <p>You want something more creative, where words are welcome but not required.</p>
+          <span class="arrow">How I work</span>
+        </a>
+        <a class="work rv" href="#">
+          <div class="frame"><img src="img/grace-and-truth.webp" alt="Painting Grace and truth, installed on a gallery wall"></div>
+          <h3>Carrying what happened.</h3>
+          <p>Relational and complex trauma, betrayal, no-contact, and learning to trust yourself again.</p>
+          <span class="arrow">Relationships &amp; trauma</span>
+        </a>
       </div>
       <div class="also rv">
         <span>Also anxiety, depression, grief, RSD, PDA, sensory needs, chronic pain, PMDD and more.</span>
@@ -240,10 +281,12 @@
     </div>
   </section>
 
+  <!-- ABOUT -->
   <section class="about" id="about">
     <div class="wrap split">
       <figure class="rv">
-        <div class="photo"><img src="img/laury-flowers.webp" alt="Laury holding a bouquet of flowers"></div>
+        <div class="portrait"><img src="img/laury-headshot.webp" alt="Portrait of Laury Monk"></div>
+        <figcaption class="cap">Laury Monk, AMFT #158568</figcaption>
       </figure>
       <div class="rv">
         <p class="eyebrow">About</p>
@@ -256,14 +299,19 @@
     </div>
   </section>
 
+  <!-- APPROACH -->
   <section id="approach">
     <div class="wrap">
       <div class="statement">
         <div class="rv">
           <p class="eyebrow">The approach</p>
-          <p class="big">If jazz was therapy. <em>Words are welcome, but not required.</em></p>
+          <p class="big" style="margin-top:22px">If jazz was therapy. <em>Words are welcome, but not required.</em></p>
+          <figure class="art">
+            <img src="img/painting-red.webp" alt="Detail of an abstract painting in red, grey and white" style="aspect-ratio:16/10;object-fit:cover;width:100%">
+            <figcaption>Laury Monk, detail. Acrylic on canvas</figcaption>
+          </figure>
         </div>
-        <div class="cols rv">
+        <div class="cols rv" style="padding-top:64px">
           <p>If you have tried traditional talk therapy and found that it hasn’t “worked”, it may be time to get creative.</p>
           <p>My approach goes beyond words, to get to the heart of things. Words are welcome as they come; they are just de-centered, with permission to go beyond them. After all, our very first human expression is a cry. Then we grow up, and have experiences that leave us utterly speechless. Grief. Trauma. A late neurodivergent diagnosis might be the catalyst for you (it certainly was for me).</p>
           <p>After a lifetime of masking, it can seem impossible to love “yourself” when that person is someone who hasn’t felt loved, or related to. My approach is warm and deeply understanding, because I know what it’s like to be late-diagnosed neurodivergent, and the impact of being misunderstood over a lifetime.</p>
@@ -272,6 +320,7 @@
         </div>
       </div>
 
+      <!-- HOW IT WORKS -->
       <div class="intro rv" style="margin-top:140px">
         <div><h2>How it works</h2><p class="yr">three quiet steps</p></div>
         <div class="body"><p>No prep needed. Weekly sessions over Zoom, anywhere in California.</p></div>
@@ -284,6 +333,7 @@
     </div>
   </section>
 
+  <!-- FAQ -->
   <section id="faq" style="padding-top:0">
     <div class="wrap">
       <div class="intro rv">
@@ -297,6 +347,7 @@
     </div>
   </section>
 
+  <!-- JOURNAL -->
   <section id="journal" style="padding-top:0">
     <div class="wrap">
       <div class="intro rv">
@@ -304,13 +355,14 @@
         <div class="body"><a class="arrow" href="#">All posts</a></div>
       </div>
       <div class="grid3">
-        <a class="post rv" href="#"><div class="frame"><img src="img/journal-talk-therapy.webp" alt=""></div><span class="eyebrow">Talk therapy &amp; CBT</span><h3>Why didn’t traditional talk therapy or CBT work for ADHD or ASD?</h3></a>
-        <a class="post rv" href="#"><div class="frame"><img src="img/journal-burnout.webp" alt=""></div><span class="eyebrow">Burnout</span><h3>Neurodivergent burnout vs. clinical depression</h3></a>
-        <a class="post rv" href="#"><div class="frame"><img src="img/journal-affirming.webp" alt=""></div><span class="eyebrow">Finding a therapist</span><h3>What neurodivergent-affirming therapy actually looks like</h3></a>
+        <a class="post rv" href="#"><div class="frame"><img src="img/untitled-36.webp" alt=""></div><span class="eyebrow">Talk therapy &amp; CBT</span><h3>Why didn’t traditional talk therapy or CBT work for ADHD or ASD?</h3></a>
+        <a class="post rv" href="#"><div class="frame"><img src="img/good-enough-mother.jpg" alt=""></div><span class="eyebrow">Burnout</span><h3>Neurodivergent burnout vs. clinical depression</h3></a>
+        <a class="post rv" href="#"><div class="frame"><img src="img/reclamations-green.webp" alt=""></div><span class="eyebrow">Finding a therapist</span><h3>What neurodivergent-affirming therapy actually looks like</h3></a>
       </div>
     </div>
   </section>
 
+  <!-- QUOTE -->
   <div class="quote rv">
     <div class="wrap">
       <blockquote>“Creativity belongs to the artist in each of us. To create means to relate. The root meaning of the word art is ‘to fit together’ and we all do this every day.”</blockquote>
@@ -318,7 +370,9 @@
     </div>
   </div>
 
+  <!-- CTA -->
   <section class="cta" id="talk">
+    <img src="img/painting-violet.webp" alt="" style="object-position:50% 40%">
     <div class="wrap">
       <h2>Ready when you are.</h2>
       <p>A free consultation call. No prep needed.</p>
@@ -327,13 +381,14 @@
         <a class="arrow" href="sms:+14084134395">Text (408) 413-4395</a>
       </div>
     </div>
+    <p class="credit">Laury Monk, detail<br>Acrylic on canvas</p>
   </section>
 </main>
 
 <footer>
   <div class="wrap foot">
     <div>
-      <span class="mark">Laury<small>Therapy</small></span>
+      <span class="mark">Laury<small style="text-align:left;margin-top:6px">Therapy</small></span>
       <p style="margin-top:26px;color:var(--ink-2);max-width:32ch">Neurodiversity-affirming therapy for teens and adults, online anywhere in California.</p>
     </div>
     <div><h4>Practice</h4><ul><li><a href="#about">About</a></li><li><a href="#approach">Working with me</a></li><li><a href="#journal">Journal</a></li><li><a href="#faq">FAQ</a></li></ul></div>
@@ -341,13 +396,14 @@
     <div><h4>Contact</h4><ul><li><a href="#talk">Let’s talk</a></li><li><a href="sms:+14084134395">(408) 413-4395</a></li><li><a href="#">Good faith estimate</a></li><li><a href="#">Privacy</a> · <a href="#">Terms</a></li></ul></div>
     <div class="legal">
       <p>Lauren (Laury) Monk of Therapy with Laury is a Registered Associate Marriage and Family Therapist (AMFT #158568). In crisis? Call or text 988, or go to your nearest emergency room.</p>
+      <p>Artworks © the artist.</p>
     </div>
   </div>
 </footer>
 
 <script>
   const hdr=document.getElementById('hdr');
-  const onScroll=()=>hdr.classList.toggle('solid',window.scrollY>20);
+  const onScroll=()=>hdr.classList.toggle('solid',window.scrollY>window.innerHeight*0.85);
   addEventListener('scroll',onScroll,{passive:true});onScroll();
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
   document.querySelectorAll('.rv').forEach(el=>io.observe(el));
