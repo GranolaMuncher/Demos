@@ -38,9 +38,6 @@
   /* concept tag */
   .concept{position:fixed;left:16px;bottom:16px;z-index:60;background:#000;color:#fff;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:8px 12px}
 
-  /* crisis line */
-  .crisis{background:#000;color:#fff;font-size:13px;text-align:center;padding:7px var(--pad);position:relative;z-index:51}
-  .crisis a{text-decoration:underline;text-underline-offset:3px}
 
   /* header */
   header{position:absolute;top:0;left:0;right:0;z-index:50;color:#fff;transition:background .3s,color .3s}
@@ -57,7 +54,7 @@
   .menu-btn{display:none}
 
   /* hero */
-  .hero{position:relative;height:calc(100svh - 34px);min-height:640px;color:#fff;overflow:hidden}
+  .hero{position:relative;height:100svh;min-height:640px;color:#fff;overflow:hidden}
   .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;transform:scale(1.04);animation:settle 2.4s ease-out forwards}
   @keyframes settle{to{transform:scale(1)}}
   .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.25) 45%,rgba(0,0,0,0) 75%),linear-gradient(0deg,rgba(0,0,0,.35),rgba(0,0,0,0) 40%)}
@@ -66,8 +63,6 @@
   .hero .sub{font-size:clamp(28px,3.2vw,46px);font-style:italic;font-weight:300;letter-spacing:-.02em;margin-top:10px}
   .hero .meta{margin-top:34px;font-size:19px;line-height:1.5}
   .hero .arrow{margin-top:36px;font-size:16px}
-  .credit{position:absolute;right:var(--pad);bottom:28px;z-index:2;font-size:12px;line-height:1.5;text-align:right;opacity:.9}
-  .credit i{font-weight:300}
 
   /* section intro: title left, text right (art site pattern) */
   section{padding:120px 0}
@@ -145,7 +140,6 @@
   .cta h2{font-size:clamp(44px,5.4vw,80px);font-weight:300;letter-spacing:-.025em;line-height:1}
   .cta p{font-size:20px;font-style:italic;font-weight:300;margin:16px 0 40px}
   .cta .row{display:flex;gap:28px;justify-content:center;align-items:center;flex-wrap:wrap}
-  .cta .credit{bottom:20px;font-size:12px;font-style:normal;margin:0}
 
   /* footer */
   footer{padding:90px 0 60px;font-size:14px}
@@ -179,7 +173,6 @@
     .foot{grid-template-columns:1fr 1fr}
     .foot .legal{flex-direction:column}
     section{padding:80px 0}
-    .credit{display:none}
   }
 </style>
 </head>
@@ -187,7 +180,6 @@
 
 <div class="concept" aria-hidden="true">Design concept · not live</div>
 
-<div class="crisis">In crisis? Call or text <a href="tel:988">988</a>, or go to your nearest emergency room.</div>
 
 
 <main>
@@ -210,7 +202,7 @@
 </header>
   <!-- HERO: full-bleed painting, White Cube style -->
   <div class="hero">
-    <img src="img/hero-growing-pains.webp" alt="Detail of the abstract painting Growing pains by Laury Monk, layered muted greens, reds, blues and ochres">
+    <img src="img/hero-growing-pains.webp" alt="">
     <div class="wrap">
       <p class="eyebrow" style="color:#fff;opacity:.9">Online therapy, anywhere in California</p>
       <h1 style="margin-top:22px">Therapy for neurodivergent teens and adults</h1>
@@ -218,7 +210,6 @@
       <p class="meta">Laury Monk, AMFT<br>Autistic &amp; ADHD · Accepting new clients</p>
       <a class="arrow" href="#talk">Book a free consultation</a>
     </div>
-    <p class="credit">Laury Monk, <i>Growing pains</i>, 2026<br>Acrylic on raw canvas, 102 × 60 in</p>
   </div>
 </div>
 
@@ -250,25 +241,25 @@
 
       <div class="grid4">
         <a class="work rv" href="#">
-          <div class="frame"><img src="img/becoming.webp" alt="Painting Becoming, installed on a gallery wall"></div>
+          <div class="frame"><img src="img/help-diagnosis.webp" alt=""></div>
           <h3>Diagnosed late, or still wondering.</h3>
           <p>Autistic, ADHD, AuDHD or highly sensitive, with or without a formal diagnosis.</p>
           <span class="arrow">Autism &amp; late diagnosis</span>
         </a>
         <a class="work rv" href="#">
-          <div class="frame"><img src="img/crying-in-my-garden.jpg" alt="Painting Crying in my garden, installed on a gallery wall"></div>
+          <div class="frame"><img src="img/help-burnout.webp" alt=""></div>
           <h3>Running on empty.</h3>
           <p>Burnout, masking, shutdowns and an over-worked nervous system.</p>
           <span class="arrow">Burnout &amp; the nervous system</span>
         </a>
         <a class="work rv" href="#">
-          <div class="frame"><img src="img/courage.webp" alt="Painting courage, installed on a gallery wall"></div>
+          <div class="frame"><img src="img/help-creative.webp" alt=""></div>
           <h3>Talk therapy didn’t quite “work.”</h3>
           <p>You want something more creative, where words are welcome but not required.</p>
           <span class="arrow">How I work</span>
         </a>
         <a class="work rv" href="#">
-          <div class="frame"><img src="img/grace-and-truth.webp" alt="Painting Grace and truth, installed on a gallery wall"></div>
+          <div class="frame"><img src="img/help-trauma.webp" alt=""></div>
           <h3>Carrying what happened.</h3>
           <p>Relational and complex trauma, betrayal, no-contact, and learning to trust yourself again.</p>
           <span class="arrow">Relationships &amp; trauma</span>
@@ -307,8 +298,7 @@
           <p class="eyebrow">The approach</p>
           <p class="big" style="margin-top:22px">If jazz was therapy. <em>Words are welcome, but not required.</em></p>
           <figure class="art">
-            <img src="img/painting-red.webp" alt="Detail of an abstract painting in red, grey and white" style="aspect-ratio:16/10;object-fit:cover;width:100%">
-            <figcaption>Laury Monk, detail. Acrylic on canvas</figcaption>
+            <img src="img/painting-red.webp" alt="" style="aspect-ratio:16/10;object-fit:cover;width:100%">
           </figure>
         </div>
         <div class="cols rv" style="padding-top:64px">
@@ -355,9 +345,9 @@
         <div class="body"><a class="arrow" href="#">All posts</a></div>
       </div>
       <div class="grid3">
-        <a class="post rv" href="#"><div class="frame"><img src="img/untitled-36.webp" alt=""></div><span class="eyebrow">Talk therapy &amp; CBT</span><h3>Why didn’t traditional talk therapy or CBT work for ADHD or ASD?</h3></a>
-        <a class="post rv" href="#"><div class="frame"><img src="img/good-enough-mother.jpg" alt=""></div><span class="eyebrow">Burnout</span><h3>Neurodivergent burnout vs. clinical depression</h3></a>
-        <a class="post rv" href="#"><div class="frame"><img src="img/reclamations-green.webp" alt=""></div><span class="eyebrow">Finding a therapist</span><h3>What neurodivergent-affirming therapy actually looks like</h3></a>
+        <a class="post rv" href="#"><div class="frame"><img src="img/journal-talk-therapy.webp" alt=""></div><span class="eyebrow">Talk therapy &amp; CBT</span><h3>Why didn’t traditional talk therapy or CBT work for ADHD or ASD?</h3></a>
+        <a class="post rv" href="#"><div class="frame"><img src="img/journal-burnout.webp" alt=""></div><span class="eyebrow">Burnout</span><h3>Neurodivergent burnout vs. clinical depression</h3></a>
+        <a class="post rv" href="#"><div class="frame"><img src="img/journal-affirming.webp" alt=""></div><span class="eyebrow">Finding a therapist</span><h3>What neurodivergent-affirming therapy actually looks like</h3></a>
       </div>
     </div>
   </section>
@@ -372,7 +362,7 @@
 
   <!-- CTA -->
   <section class="cta" id="talk">
-    <img src="img/painting-violet.webp" alt="" style="object-position:50% 40%">
+    <img src="img/telehealth-space.webp" alt="" style="object-position:50% 55%">
     <div class="wrap">
       <h2>Ready when you are.</h2>
       <p>A free consultation call. No prep needed.</p>
@@ -381,7 +371,6 @@
         <a class="arrow" href="sms:+14084134395">Text (408) 413-4395</a>
       </div>
     </div>
-    <p class="credit">Laury Monk, detail<br>Acrylic on canvas</p>
   </section>
 </main>
 
@@ -396,7 +385,6 @@
     <div><h4>Contact</h4><ul><li><a href="#talk">Let’s talk</a></li><li><a href="sms:+14084134395">(408) 413-4395</a></li><li><a href="#">Good faith estimate</a></li><li><a href="#">Privacy</a> · <a href="#">Terms</a></li></ul></div>
     <div class="legal">
       <p>Lauren (Laury) Monk of Therapy with Laury is a Registered Associate Marriage and Family Therapist (AMFT #158568). In crisis? Call or text 988, or go to your nearest emergency room.</p>
-      <p>Artworks © the artist.</p>
     </div>
   </div>
 </footer>
