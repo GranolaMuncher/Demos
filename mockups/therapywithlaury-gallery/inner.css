@@ -243,3 +243,11 @@ footer .legal p{max-width:none!important;margin:0 0 6px}
 .foot .legal p{margin-bottom:8px}
 @media (max-width:1000px){.foot{grid-template-columns:1fr 1fr}.foot > div:first-child{grid-column:1/-1}}
 @media (max-width:560px){.foot{grid-template-columns:1fr 1fr;gap:28px 24px}.foot > div:nth-child(4){grid-column:1/-1}.foot ul{columns:1}}
+
+/* footer: disclosure left, one column per list, tight links */
+.foot{grid-template-columns:minmax(0,2.6fr) repeat(3,minmax(0,1fr))!important;gap:24px 40px}
+.foot ul{columns:1!important;line-height:1.55}
+.foot ul li{margin:0}
+footer .foot-about{margin-top:16px;font-size:13px;line-height:1.6;max-width:none}
+@media (max-width:1000px){.foot{grid-template-columns:1fr 1fr 1fr!important}.foot > div:first-child{grid-column:1/-1}}
+@media (max-width:560px){.foot{grid-template-columns:1fr 1fr!important}.foot > div:nth-child(4){grid-column:1/-1}}
