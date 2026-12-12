@@ -193,6 +193,10 @@ def clean_main(src):
     p.feed(src)
     body = ''.join(p.out)
     body = re.sub(r'\n\s*\n+', '\n', body)
+    # drop wrappers left empty after removing JavaScript-only controls
+    empty = re.compile(r'<(div|section|nav|aside|span|p|ul|ol|li)(\s[^>]*)?>\s*</\1>')
+    while empty.search(body):
+        body = empty.sub('', body)
     return body
 
 

@@ -251,3 +251,8 @@ footer .legal p{max-width:none!important;margin:0 0 6px}
 footer .foot-about{margin-top:16px;font-size:13px;line-height:1.6;max-width:none}
 @media (max-width:1000px){.foot{grid-template-columns:1fr 1fr 1fr!important}.foot > div:first-child{grid-column:1/-1}}
 @media (max-width:560px){.foot{grid-template-columns:1fr 1fr!important}.foot > div:nth-child(4){grid-column:1/-1}}
+
+/* a plain title block flows straight into the content below it */
+.page > .wrap:first-child{padding-bottom:16px}
+.page > .wrap:first-child + *{border-top:0;padding-top:32px}
+.page > nav.cards{max-width:var(--max);margin:0 auto;padding:24px var(--pad) 48px}
