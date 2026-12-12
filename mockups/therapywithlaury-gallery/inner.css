@@ -219,4 +219,27 @@ footer .legal p{max-width:110ch;margin-bottom:10px}
 .page .keep__head h2{text-transform:none}
 .page a.feat{text-decoration:none}
 @media (max-width:1000px){.page .keep ul{grid-template-columns:1fr}}
+
+
+/* wordmark: "Therapy with" over "Laury" */
+.mark small{margin:0 0 7px;margin-top:0}
+.mark{line-height:1}
+
+/* slim footer */
+footer{padding:52px 0 26px;font-size:14px}
+.foot{grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:24px 48px;align-items:start}
+.foot .mark{display:inline-block;text-align:left}
 .foot .mark small{text-align:left}
+footer .foot-about{margin-top:16px;font-size:12.5px;line-height:1.6;max-width:58ch}
+.foot h4{margin-bottom:10px}
+.foot ul{line-height:1.75;columns:2;column-gap:20px}
+.foot ul li{break-inside:avoid}
+.foot .legal{grid-column:1/-1;margin-top:28px!important;padding-top:18px!important;font-size:12.5px;line-height:1.6;display:block!important}
+footer .legal p{max-width:none!important;margin:0 0 6px}
+@media (max-width:1000px){.foot{grid-template-columns:1fr 1fr}.foot > div:first-child{grid-column:1/-1}}
+@media (max-width:560px){.foot{grid-template-columns:1fr}}
+.foot > div:last-of-type ul,.foot > div:nth-child(4) ul{columns:1}
+.foot{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr)}
+.foot .legal p{margin-bottom:8px}
+@media (max-width:1000px){.foot{grid-template-columns:1fr 1fr}.foot > div:first-child{grid-column:1/-1}}
+@media (max-width:560px){.foot{grid-template-columns:1fr 1fr;gap:28px 24px}.foot > div:nth-child(4){grid-column:1/-1}.foot ul{columns:1}}
