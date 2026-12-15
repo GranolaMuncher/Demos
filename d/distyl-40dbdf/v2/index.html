@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claims Coverage Brief · interactive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- Theme: change --accent to suit the company ---------- */
+:root{
+  --accent:#0f6e74;--accent-ink:#fff;--accent-soft:#e1f1f1;
+  --bg:#f6f5f1;--panel:#fff;--ink:#17181c;--mute:#5f626b;--edge:#e2e0d8;--soft:#efeee8;
+  --ok:#1d7a4f;--okbg:#e3f3ea;--warn:#9a6200;--warnbg:#fbf0d6;--hi:#b4321f;--hibg:#fae3de;
+  --radius:12px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --accent:#6fd3cf;--accent-ink:#0d1118;--accent-soft:#123234;
+  --bg:#121316;--panel:#1b1c20;--ink:#eeeff2;--mute:#a2a5ae;--edge:#2c2e34;--soft:#22242a;
+  --ok:#5fd39a;--okbg:#173327;--warn:#f0bb52;--warnbg:#3a2d12;--hi:#ff8a75;--hibg:#3d1d18;
+}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.12}
+h1{font-size:clamp(28px,4.2vw,44px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;text-wrap:balance}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+h1:focus,h2:focus{outline:none}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.app{max-width:1100px;margin:0 auto;padding:clamp(20px,3.5vw,44px) max(5vw,16px) 64px}
+.kicker{font:500 13px/1.3 "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.lede{color:var(--mute);margin-top:12px;max-width:66ch;font-size:17px}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:var(--radius);padding:clamp(14px,2vw,20px)}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);font:600 16px/1.2 "Inter Tight",system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--mute)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{filter:brightness(1.08);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default;filter:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* setup */
+.setup-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plan li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:baseline}
+.plan .n{font:500 13px "IBM Plex Mono",monospace;color:var(--mute)}
+.meta{margin-top:14px;font-size:14px;color:var(--mute)}
+
+/* rail */
+.rail{margin:0 0 22px;overflow-x:auto;scrollbar-width:thin}
+.rail ol{list-style:none;margin:0;padding:2px;display:flex;gap:8px;min-width:max-content}
+.rail button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);color:var(--mute);font:600 14px/1.2 "Inter Tight",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.rail .dot{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);font:500 12px "IBM Plex Mono",monospace;color:var(--ink)}
+.rail button[data-done="true"] .dot{background:var(--okbg);color:var(--ok)}
+.rail button[aria-current="step"]{border-color:var(--accent);color:var(--ink);box-shadow:0 0 0 1px var(--accent)}
+.rail button[aria-current="step"] .dot{background:var(--accent);color:var(--accent-ink)}
+
+/* step */
+.stephead{margin-bottom:18px}
+.stephead .frame{color:var(--mute);margin-top:8px;max-width:70ch}
+.after{margin-top:16px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 var(--radius) var(--radius) 0;padding:14px 16px}
+.after b{display:block;font-size:13px;font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:4px}
+.stepnav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+/* closing */
+.points{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.points li{padding-left:22px;position:relative}
+.points li::before{content:"";position:absolute;left:0;top:.6em;width:10px;height:10px;border-radius:3px;background:var(--accent)}
+
+@media (max-width:760px){.setup-grid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Block styles ---------- */
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:12px 0 0}
+.facts dt{color:var(--mute);font-size:14px}
+.facts dd{margin:0;font-weight:600}
+.call-choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.call-choice[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
+.call-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.call-rec{border-color:var(--accent)}
+.lever-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+.lever-panel{display:grid;gap:16px}
+.lever-top{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.lever input[type=range]{width:100%;margin-top:6px;accent-color:var(--accent);min-height:28px}
+.lever-out{display:grid;gap:10px}
+.tile{display:grid;gap:2px}
+.tile b{font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1}
+@media (max-width:760px){.call-compare,.lever-grid{grid-template-columns:minmax(0,1fr)}}
+.runbox{display:grid;gap:12px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.log:empty{display:none}
+.log li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:8px;background:var(--soft);animation:logIn .25s ease-out}
+.log .at{color:var(--mute);font-size:13px;padding-top:2px}
+.checkpoint{margin-top:12px;border-color:var(--warn);background:var(--warnbg)}
+.checkpoint .kicker{color:var(--warn)}
+.checkpoint [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
+@keyframes logIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.tally{display:flex;gap:24px;flex-wrap:wrap;margin:0 0 12px}
+.tally b{font-size:20px;margin-left:4px}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.qitem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:6px 16px;align-items:center}
+.qitem[data-decision="accept"]{border-color:var(--ok)}
+.qitem[data-decision="override"]{border-color:var(--warn)}
+.qitem [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.qnote{grid-column:1/-1;color:var(--mute)}
+.qsuggest .kicker{font-size:11px}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.bgrid [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.bgrid [data-tried="true"]::after{content:"tried";font:500 11px "IBM Plex Mono",monospace;color:var(--mute);margin-left:6px}
+.binput{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--soft);white-space:pre-wrap;word-break:break-word;font-size:13px}
+.bresult.caught{border-color:var(--ok);background:var(--okbg)}
+.bresult.caught .kicker{color:var(--ok)}
+@media (max-width:760px){.qitem,.bgrid{grid-template-columns:minmax(0,1fr)}}
+/* BLOCK-CSS */
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<main class="app">
+  <section data-screen="setup" aria-labelledby="setup-title"></section>
+  <section data-screen="step" hidden></section>
+  <section data-screen="closing" hidden aria-labelledby="closing-title"></section>
+</main>
+<script>
+/* =====================================================================
+   DEMO: everything a copy of this starter changes lives here.
+   - steps: 2 to 4 is the sweet spot. Each step names one block:
+     call | levers | run | queue | break  (see BLOCKS below for data shapes)
+   - hasOriginal: true when this demo sits in d/<slug>/v2/ next to an
+     original dashboard at d/<slug>/ (new-demo-v2.sh sets it).
+   ===================================================================== */
+const DEMO = {
+  hasOriginal: true,
+  setup: {
+    kicker: 'AI Strategist · an interactive demo for Distyl',
+    title: "You're embedded with an insurer's claims team. Week 1.",
+    body: "Larkfield Mutual, a regional property and casualty insurer (made up), takes 2,100 new claims a week across 140 adjusters. You and a tech lead have 16 weeks to put AI into the claims workflow and prove it works. Make the calls this engagement turns on: which problem to solve, what to do with messy data, where to set the bar, what an adjuster actually sees, and what to do when the pilot goes wrong.",
+    duration: 'About 6 minutes',
+    cta: 'Start the engagement →',
+  },
+  steps: [
+    {
+      title: 'Pick the problem',
+      frame: "After nine shadowed shifts you have four candidate problems. The VP of Claims, your sponsor, wants reserve suggestions first. What do you recommend?",
+      block: 'call',
+      data: {
+        situation: {
+          title: 'Four problems, sized',
+          facts: [
+            ['Coverage brief at first notice of loss', '$5.9M / yr · medium risk'],
+            ['Initial reserve suggestion', '$2.4M / yr · high risk'],
+            ['Claim status chatbot', '$0.8M / yr · low risk'],
+            ['Fraud flagging', 'Small · a vendor already covers it'],
+            ['Where adjuster time goes', '19 of 46 minutes: finding the policy and checking coverage'],
+          ],
+        },
+        choices: [
+          { id: 'reserves', label: 'Reserve suggestions, as the sponsor asked' },
+          { id: 'coverage', label: 'Coverage brief first' },
+          { id: 'chatbot', label: 'Policyholder chatbot: quick win' },
+          { id: 'fraud', label: 'Fraud flagging' },
+        ],
+        recommended: 'coverage',
+        why: "Three reasons. Past first reserves were set low and raised later in 61% of injury claims, so a model trained on them learns the habit, not the right number. Coverage comes first in the workflow: a reserve on the wrong policy version is wrong however good the model is. And coverage can be checked, because every answer cites policy language a senior adjuster can verify.",
+        outcomes: {
+          reserves: 'The sponsor is happy for a month. Then the model faithfully reproduces reserves that were set too low, and nobody can say why it is wrong.',
+          coverage: 'About 18 minutes saved per claim (≈ $3.1M a year of adjuster time), plus less money paid on claims that were never covered. The sponsor agrees and signs the problem statement.',
+          chatbot: 'Easy to ship and easy to demo, but worth $0.8M a year and it never touches where adjusters actually lose time.',
+          fraud: "A vendor already covers it. You'd spend the engagement rebuilding something they own.",
+        },
+      },
+      after: "Forward deployed work starts by finding the problem worth solving, even when that means pushing back on the sponsor's first ask, with the data to back it.",
+    },
+    {
+      title: 'Meet the real data',
+      frame: "An audit of 10,000 recent claims shows what the system will actually be fed. Pick a messy case and run it through.",
+      block: 'break',
+      data: {
+        cleanRun: 'A clean claim: policy found, version in force on the date of loss, endorsements read, brief written with citations in about 20 seconds.',
+        inputs: [
+          { id: 'legacy', label: 'Policy in the old system', input: 'Policy LM-2023-88412 · acquired book · changed this morning\nSource: nightly export (no API)', caughtBy: 'Same-day change check', whatTheySee: 'Affects 38% of policies. Read from the nightly export; a claim reported the same day as a policy change goes straight to a person.' },
+          { id: 'fnol', label: 'Caller gave the wrong policy number', input: 'FNOL #55120 · policy no. given: 4471-02 (not found)\nName, address and VIN on file', caughtBy: 'Fuzzy policy match', whatTheySee: 'Affects 14% of claims. Matched on name, address and vehicle ID; 91% match. The rest go to an adjuster the normal way.' },
+          { id: 'scan', label: 'Endorsement is a scanned fax', input: 'Endorsement HO-17 · scanned PDF · OCR confidence 0.41', caughtBy: 'OCR confidence threshold', whatTheySee: 'The brief says "can\'t read this endorsement" and links the page. It never guesses at policy language.' },
+          { id: 'midterm', label: 'Policy changed mid-term', input: 'Roof endorsement added 3 days after the date of loss\nPolicy system shows current version only', caughtBy: 'Date-of-loss retrieval', whatTheySee: 'Affects 8% of claims. The brief uses the version in force on the date of loss, not the current one.' },
+          { id: 'labels', label: 'Past decisions as the answer key', input: 'Historical coverage decisions, 2019–2024\nSenior adjusters disagree with 9% of a sample', caughtBy: 'New labeled test set', whatTheySee: 'History is not trusted as truth. 1,200 claims labeled by 3 senior adjusters become the answer key instead.' },
+        ],
+      },
+      after: "Enterprise data is never clean. The job is deciding, case by case, where the system copes and where it hands off to a person, and making sure every handoff is visible.",
+    },
+    {
+      title: 'Set the bar',
+      frame: "Briefs above a confidence threshold are marked \"ready to confirm\"; the rest say \"needs review\". The VP of Claims agreed a gate: at least 98.5% of ready briefs must be correct on the 1,200-claim test set. Where do you set it?",
+      block: 'levers',
+      data: {
+        levers: [{ id: 't', label: 'Confidence threshold', min: 50, max: 95, step: 5, value: 65, format: (v) => '0.' + v }],
+        compute: (v) => {
+          // Eval run 4 on the 1,200-claim test set: threshold -> [accuracy of ready briefs %, share of claims marked ready %]
+          const table = { 50: [94.0, 96], 55: [94.9, 94], 60: [95.8, 92], 65: [96.6, 89], 70: [97.3, 86], 75: [97.9, 82], 80: [98.4, 77], 85: [98.9, 72], 90: [99.3, 63], 95: [99.6, 49] };
+          const [acc, ready] = table[v.t];
+          // Ready briefs save ~18 min each; "needs review" still saves ~6 (documents gathered, citations found).
+          const hours = Math.round(2100 * (ready / 100 * 18 + (1 - ready / 100) * 6) / 60);
+          const errors = Math.round(2100 * ready / 100 * (100 - acc) / 100);
+          return [
+            { label: `Ready briefs that are correct · threshold 0.${v.t}`, value: acc.toFixed(1) + '% ' + (acc >= 98.5 ? '✓ clears the bar' : '✗ below 98.5%') },
+            { label: 'Claims marked ready to confirm', value: ready + '%' },
+            { label: 'Adjuster hours saved per week', value: hours.toLocaleString() + ' h' },
+            { label: 'Wrong "ready" briefs per week for adjusters to catch', value: String(errors) },
+          ];
+        },
+        note: "Every brief is still confirmed by an adjuster, and the AI never denies coverage. The threshold decides how much they can trust a \"ready\" label at a glance.",
+      },
+      after: "0.85 is the lowest threshold that clears the bar: 98.9% correct, 72% of claims ready. Higher is safer but sends more claims to full review. It's a trade-off you put in front of the sponsor with the numbers, not one you make quietly.",
+    },
+    {
+      title: "Sit with an adjuster",
+      frame: "Pilot week 1. Here's an adjuster's morning queue with the coverage brief on each claim. Confirm the brief or take it back.",
+      block: 'queue',
+      data: {
+        aiMinutes: 12,
+        items: [
+          { id: 'c1', title: 'Auto physical damage · rear-end collision', detail: 'Personal auto policy, no mid-term changes', suggestion: 'Appears covered. Collision coverage, $500 deductible (Declarations p.1, Form PA-02 p.4)', manualMinutes: 30 },
+          { id: 'c2', title: 'Homeowners · water damage, kitchen', detail: 'Plumber notes mention a slow leak', suggestion: 'Needs review: "sudden vs gradual leak" exclusion may apply (HO-3 Section I, p.11)', manualMinutes: 30, overrideNote: 'Right call to check it yourself. The brief flagged the exclusion instead of guessing.' },
+          { id: 'c3', title: 'Auto liability · parking lot, two vehicles', detail: 'Caller gave a wrong policy number; matched on VIN', suggestion: 'Appears covered. Bodily injury and property damage liability (Form PA-02 p.2)', manualMinutes: 30 },
+          { id: 'c4', title: 'Commercial general liability · slip and fall', detail: 'Custom 140-page policy', suggestion: 'No brief: out of scope for v1. Policy documents gathered and linked', manualMinutes: 30, overrideNote: 'Exactly what should happen. Commercial liability stays with adjusters until it clears its own test set.' },
+        ],
+      },
+      after: "The brief does the finding and citing; the adjuster still decides. In the pilot, adjusters with 10+ years confirmed briefs only 41% of the time until every citation opened the policy page in one click. Then it was 63%.",
+    },
+    {
+      title: 'Pilot week 2: something is wrong',
+      frame: "It's Tuesday of pilot week 2. Press play.",
+      block: 'run',
+      data: {
+        tickMs: 900,
+        events: [
+          { at: '9:12am', text: 'Adjuster flags a roof claim: the brief cites an endorsement that was added after the storm.' },
+          { at: '9:40am', text: 'Root cause: the system read the current policy, not the version in force on the date of loss.' },
+          { at: '10:15am', text: 'Query across all pilot briefs: the same mistake on 3% of claims, all with mid-term policy changes.' },
+          { at: '10:20am', text: 'No wrong payment has gone out: every brief is confirmed by an adjuster before a decision.' },
+        ],
+        checkpoint: {
+          afterEvent: 4,
+          question: 'What do you do before lunch?',
+          options: [
+            {
+              id: 'route', label: 'Send every mid-term-change claim to "needs review" now', continueWith: [
+                { at: '11:00am', text: 'Rule live: claims with a mid-term change get "needs review". The pilot keeps running.' },
+                { at: 'Week 3', text: 'Tech lead\'s team ships retrieval by date of loss; 60 claims like it join the test set.' },
+                { at: 'Week 5', text: 'Eval run 4: wrong-version errors go from 31% of all errors to none.' },
+              ],
+            },
+            {
+              id: 'pause', label: 'Pause the whole pilot until it is fixed', continueWith: [
+                { at: '11:00am', text: 'Pilot paused. 28 adjusters go back to the old way.' },
+                { at: 'Week 3', text: 'Fix ships. Restarting costs a week and some goodwill: "it broke once, will it break again?"' },
+                { at: 'Week 5', text: 'Eval run 4: wrong-version errors are gone, but the pilot is a week behind.' },
+              ],
+            },
+            {
+              id: 'later', label: 'Log it and fix it next sprint', continueWith: [
+                { at: 'Wed', text: 'Two more adjusters hit the same bug. Trust drops; confirm rates fall.' },
+                { at: 'Week 3', text: 'VP of Claims hears about it from the floor before hearing it from you.' },
+                { at: 'Week 4', text: 'Fix ships, but the rollout decision slips a month.' },
+              ],
+            },
+          ],
+        },
+      },
+      after: "What actually happened: contain it the same day without stopping the value, fix the cause properly, and add the failure to the test set so it can't quietly come back. Every brief needing an adjuster's confirmation is why no wrong payment went out. Try the other options to see how they play out.",
+    },
+  ],
+  closing: {
+    kicker: 'Week 14 of 16',
+    title: 'The recommendation for the VP of Claims',
+    body: "Roll the coverage brief out to all 140 personal-lines adjusters in three waves at a 0.85 threshold. Keep commercial liability out until it clears 98.5% on its own test set, and revisit reserve suggestions after the 6-month leakage read.",
+    points: [
+      'Pilot teams reached a coverage decision in 12 minutes vs 30 for comparison teams, with fewer coverage errors (1.1% vs 2.3%).',
+      'At 0.85, 98.9% of ready briefs were correct on a 1,200-claim test set labeled by senior adjusters.',
+      'The one serious pilot bug was caught, contained the same day, fixed, and added to the test set.',
+      'What adjusters asked for ("show me the page", "deductible first") shipped; patterns like date-of-loss retrieval go back to the platform team as product requests.',
+    ],
+    cta: "This is the AI Strategist job as I'd do it at Distyl: embed with the people doing the work, pick the problem worth solving, prove accuracy before anyone relies on it, and drive adoption with the tech lead. Larkfield Mutual is made up; all people and numbers are illustrative. Not affiliated with Distyl.",
+  },
+};
+
+/* ---------- Small helpers ---------- */
+function h(tag, attrs, children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of [].concat(children ?? [])) if (c != null && c !== false) e.append(c);
+  return e;
+}
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Blocks ----------
+   BLOCKS[name](root, data, done, prev) builds into root.
+   - call done(result) when the reader has finished the interaction
+   - prev is the earlier result (or unfinished draft) when the reader comes back: show it
+   - call save(draft) to keep unfinished work if the reader leaves mid-way
+   - may return a cleanup function, called when the reader leaves      */
+const BLOCKS = {
+  /* Make the call. data: { situation: { title, facts: [[label, value]] },
+     choices: [{ id, label }], recommended: id, why, outcomes: { [id]: text } }
+     result: { choice } */
+  call(root, data, done, prev) {
+    const label = (id) => data.choices.find((c) => c.id === id)?.label || id;
+    const reveal = h('div', { class: 'call-reveal', 'aria-live': 'polite' });
+    const buttons = data.choices.map((c) => h('button', {
+      class: 'btn call-choice', type: 'button', 'data-choice': c.id, 'aria-pressed': 'false',
+      onclick: () => choose(c.id),
+    }, c.label));
+    function choose(id) {
+      for (const b of buttons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.choice === id)); }
+      const same = id === data.recommended;
+      reveal.replaceChildren(h('div', { class: 'call-compare' }, [
+        h('div', { class: 'panel call-side' }, [
+          h('p', { class: 'kicker', text: 'Your call' }),
+          h('h3', { style: 'margin-top:6px', text: label(id) }),
+          h('p', { class: 'muted', style: 'margin-top:6px', text: data.outcomes?.[id] || '' }),
+        ]),
+        h('div', { class: 'panel call-side call-rec' }, [
+          h('p', { class: 'kicker', text: same ? 'The evidence agrees' : 'What the evidence says' }),
+          h('h3', { style: 'margin-top:6px', text: label(data.recommended) }),
+          same ? null : h('p', { class: 'muted', style: 'margin-top:6px', text: data.outcomes?.[data.recommended] || '' }),
+          h('p', { style: 'margin-top:8px', text: data.why }),
+        ]),
+      ]));
+      done({ choice: id });
+    }
+    const s = data.situation || {};
+    root.append(
+      h('div', { class: 'panel call-card' }, [
+        h('h3', { text: s.title }),
+        h('dl', { class: 'facts' }, (s.facts || []).flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])),
+      ]),
+      h('div', { class: 'call-choices', role: 'group', 'aria-label': 'Your call' }, buttons),
+      reveal,
+    );
+    if (prev) choose(prev.choice);
+  },
+
+  /* Pull the levers. data: { levers: [{ id, label, min, max, step, value, unit }],
+     compute: (values) => [{ label, value }], note }
+     result: the values object */
+  levers(root, data, done, prev, save) {
+    const values = Object.fromEntries(data.levers.map((l) => [l.id, prev?.[l.id] ?? l.value]));
+    const out = h('div', { class: 'lever-out', 'data-output': true, 'aria-live': 'polite' });
+    const fmt = (l, v) => (l.format ? l.format(v) : `${v}${l.unit || ''}`);
+    function update() {
+      out.replaceChildren(...data.compute({ ...values }).map((o) =>
+        h('div', { class: 'panel tile' }, [h('span', { class: 'muted small', text: o.label }), h('b', { text: o.value })])));
+    }
+    const controls = data.levers.map((l) => {
+      const id = 'lever-' + l.id;
+      const shown = h('span', { class: 'mono lever-val', text: fmt(l, values[l.id]) });
+      const input = h('input', {
+        type: 'range', id, min: l.min, max: l.max, step: l.step ?? 1, value: values[l.id], 'data-lever': l.id,
+        oninput: (e) => { values[l.id] = Number(e.target.value); shown.textContent = fmt(l, values[l.id]); update(); save({ ...values }); },
+      });
+      return h('div', { class: 'lever' }, [h('div', { class: 'lever-top' }, [h('label', { for: id, text: l.label }), shown]), input]);
+    });
+    root.append(h('div', { class: 'lever-grid' }, [
+      h('div', { class: 'panel lever-panel' }, [
+        ...controls,
+        data.note ? h('p', { class: 'muted small', text: data.note }) : null,
+        h('div', { class: 'row' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => done({ ...values }) }, 'Use these numbers')),
+      ]),
+      out,
+    ]));
+    update();
+  },
+  /* Watch it run. data: { events: [{ at, text }], tickMs (default 700),
+     checkpoint: { afterEvent, question, options: [{ id, label, continueWith: [{ at, text }] }] } }
+     Plays events[0..afterEvent), pauses for the reader's sign-off, then plays the
+     chosen option's continueWith followed by any remaining events.
+     result: { option } */
+  run(root, data, done, prev, save) {
+    const cp = data.checkpoint || null;
+    const cut = cp ? (cp.afterEvent ?? data.events.length) : data.events.length;
+    const before = data.events.slice(0, cut), rest = data.events.slice(cut);
+    const tick = data.tickMs ?? 700;
+    let timer = null, queue = [], onEmpty = null;
+    const log = h('ol', { class: 'log', 'aria-live': 'polite' });
+    const play = h('button', { class: 'btn btn-primary', type: 'button', 'data-play': true, onclick: start }, '▶ Play');
+    const skip = h('button', { class: 'btn', type: 'button', 'data-skip': true, hidden: true, onclick: flush }, 'Skip ahead');
+    const optButtons = cp ? cp.options.map((o) => h('button', {
+      class: 'btn', type: 'button', 'data-option': o.id, 'aria-pressed': 'false', onclick: () => decide(o.id),
+    }, o.label)) : [];
+    const checkpoint = cp ? h('div', { class: 'panel checkpoint', 'data-checkpoint': true, hidden: true }, [
+      h('p', { class: 'kicker', text: 'Needs you' }),
+      h('h3', { style: 'margin-top:6px', text: cp.question }),
+      h('div', { class: 'row', style: 'margin-top:12px' }, optButtons),
+    ]) : null;
+
+    const line = (ev) => h('li', {}, [h('span', { class: 'mono at', text: ev.at }), h('span', { text: ev.text })]);
+    const stop = () => { clearTimeout(timer); timer = null; };
+    function stepQueue() {
+      if (!queue.length) { stop(); skip.hidden = true; const f = onEmpty; onEmpty = null; f?.(); return; }
+      log.append(line(queue.shift()));
+      timer = setTimeout(stepQueue, tick);
+    }
+    function playList(list, then) {
+      queue = list.slice(); onEmpty = then;
+      if (reducedMotion()) { flush(); return; }
+      skip.hidden = false;
+      stepQueue();
+    }
+    function flush() { stop(); for (const ev of queue) log.append(line(ev)); queue = []; stepQueue(); }
+    function atCheckpoint() { if (checkpoint) checkpoint.hidden = false; else done({ option: null }); }
+    function start() { play.hidden = true; playList(before, atCheckpoint); }
+    function decide(id) {
+      for (const b of optButtons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.option === id)); }
+      save({ option: id });
+      const opt = cp.options.find((o) => o.id === id);
+      playList([...(opt?.continueWith || []), ...rest], () => done({ option: id }));
+    }
+
+    root.append(
+      h('div', { class: 'panel runbox' }, [
+        h('div', { class: 'row' }, [play, skip]),
+        log,
+      ]),
+      checkpoint,
+    );
+    if (prev) {
+      play.hidden = true;
+      for (const ev of before) log.append(line(ev));
+      if (checkpoint) {
+        checkpoint.hidden = false;
+        const opt = cp.options.find((o) => o.id === prev.option);
+        for (const b of optButtons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.option === prev.option)); }
+        for (const ev of [...(opt?.continueWith || []), ...rest]) log.append(line(ev));
+      }
+      done(prev); // a sign-off made before leaving counts as finished
+    }
+    return stop;
+  },
+  /* Clear the queue. data: { aiMinutes, items: [{ id, title, detail, suggestion,
+     manualMinutes, overrideNote? }] }. Accept takes the AI suggestion; Override
+     keeps it with a person. Minutes saved = manualMinutes - aiMinutes per accepted item.
+     result: { [id]: 'accept' | 'override' } */
+  queue(root, data, done, prev, save) {
+    const decisions = { ...(prev || {}) };
+    const ai = data.aiMinutes ?? 0;
+    const tally = h('p', { class: 'panel tally', 'data-tally': true, 'aria-live': 'polite' });
+    function updateTally() {
+      const ids = Object.keys(decisions);
+      const saved = data.items.filter((it) => decisions[it.id] === 'accept').reduce((n, it) => n + Math.max(0, (it.manualMinutes || 0) - ai), 0);
+      tally.replaceChildren(
+        h('span', {}, ['Cleared ', h('b', { text: `${ids.length} / ${data.items.length}` })]),
+        h('span', {}, ['Time saved ', h('b', { text: `${saved} min` })]),
+      );
+    }
+    const cards = data.items.map((it) => {
+      const note = h('p', { class: 'small qnote', hidden: true });
+      const card = h('li', { class: 'panel qitem', 'data-item': it.id });
+      const btn = (kind, text) => h('button', { class: 'btn', type: 'button', 'data-kind': kind, 'aria-pressed': 'false', onclick: () => decide(kind) }, text);
+      const accept = btn('accept', '✓ Confirm brief'), override = btn('override', 'Take it back');
+      function decide(kind, silent) {
+        decisions[it.id] = kind;
+        card.dataset.decision = kind;
+        accept.setAttribute('aria-pressed', String(kind === 'accept'));
+        override.setAttribute('aria-pressed', String(kind === 'override'));
+        note.hidden = false;
+        note.textContent = kind === 'accept' ? `Confirmed. ${it.suggestion}.` : (it.overrideNote || "You'd handle this one yourself.");
+        updateTally();
+        if (silent) return;
+        save({ ...decisions });
+        if (Object.keys(decisions).length === data.items.length) done({ ...decisions });
+      }
+      card.append(
+        h('div', { class: 'qmain' }, [h('h3', { text: it.title }), h('p', { class: 'muted small', text: it.detail })]),
+        h('p', { class: 'qsuggest small' }, [h('span', { class: 'kicker', text: 'Brief ' }), it.suggestion]),
+        h('div', { class: 'row' }, [accept, override]),
+        note,
+      );
+      if (decisions[it.id]) decide(decisions[it.id], true);
+      return card;
+    });
+    root.append(tally, h('ul', { class: 'qlist' }, cards));
+    updateTally();
+  },
+
+  /* Break it. data: { cleanRun, inputs: [{ id, label, input, caughtBy, whatTheySee }] }
+     result: ids tried, in order */
+  break(root, data, done, prev) {
+    const tried = [...(prev || [])];
+    let selected = null;
+    const result = h('div', { class: 'panel bresult', 'data-result': true, 'aria-live': 'polite' }, [
+      h('p', { class: 'kicker', text: 'Normal run' }), h('p', { style: 'margin-top:6px', text: data.cleanRun || '' }),
+    ]);
+    const preview = h('pre', { class: 'mono binput', hidden: true });
+    const run = h('button', { class: 'btn btn-primary', type: 'button', 'data-run': true, disabled: true, onclick: () => fire(selected) }, '▶ Run it');
+    const buttons = data.inputs.map((inp) => h('button', {
+      class: 'btn', type: 'button', 'data-input': inp.id, 'aria-pressed': 'false', 'data-tried': tried.includes(inp.id) ? 'true' : null,
+      onclick: () => select(inp.id),
+    }, inp.label));
+    function select(id) {
+      selected = id;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.input === id));
+      preview.hidden = false;
+      preview.textContent = data.inputs.find((i) => i.id === id).input;
+      run.disabled = false;
+    }
+    function show(id) {
+      const inp = data.inputs.find((i) => i.id === id);
+      result.replaceChildren(
+        h('p', { class: 'kicker', text: 'Caught by' }),
+        h('h3', { style: 'margin-top:6px', text: inp.caughtBy }),
+        h('p', { class: 'muted', style: 'margin-top:8px', text: 'What the person sees' }),
+        h('p', { text: inp.whatTheySee }),
+      );
+      result.classList.add('caught');
+    }
+    function fire(id) {
+      if (!id) return;
+      if (!tried.includes(id)) tried.push(id);
+      buttons.find((b) => b.dataset.input === id).dataset.tried = 'true';
+      show(id);
+      done([...tried]);
+    }
+    root.append(h('div', { class: 'bgrid' }, [
+      h('div', { class: 'panel' }, [
+        h('p', { class: 'kicker', text: 'Pick something messy' }),
+        h('div', { class: 'row', style: 'margin-top:10px' }, buttons),
+        preview,
+        h('div', { class: 'row', style: 'margin-top:12px' }, run),
+      ]),
+      result,
+    ]));
+    if (tried.length) { select(tried[tried.length - 1]); show(tried[tried.length - 1]); }
+  },
+  /* BLOCK-JS */
+};
+
+/* ---------- Shell ---------- */
+const state = { results: [], drafts: [], current: -1, cleanup: null };
+const screens = Object.fromEntries([...document.querySelectorAll('[data-screen]')].map((s) => [s.dataset.screen, s]));
+
+function show(name) {
+  if (state.cleanup) { try { state.cleanup(); } catch {} state.cleanup = null; }
+  for (const [k, s] of Object.entries(screens)) s.hidden = k !== name;
+  window.scrollTo({ top: 0 });
+}
+function focusHeading(screen) {
+  const hd = screen.querySelector('h1,h2');
+  if (hd) { hd.tabIndex = -1; try { hd.focus({ preventScroll: true }); } catch {} }
+}
+
+function showSetup() {
+  state.current = -1;
+  const s = DEMO.setup, el = screens.setup;
+  el.replaceChildren(
+    h('p', { class: 'kicker', text: s.kicker }),
+    h('h1', { id: 'setup-title', style: 'margin-top:10px', text: s.title }),
+    h('div', { class: 'setup-grid' }, [
+      h('div', {}, [
+        h('p', { class: 'lede', style: 'margin-top:0', text: s.body }),
+        h('p', { class: 'meta', text: `${DEMO.steps.length} steps · ${s.duration}` }),
+        h('div', { class: 'row', style: 'margin-top:20px' },
+          h('button', { class: 'btn btn-primary', type: 'button', 'data-start': true, onclick: () => goToStep(0) }, s.cta || 'Start')),
+      ]),
+      h('div', { class: 'panel' }, [
+        h('h3', { text: "What you'll do" }),
+        h('ol', { class: 'plan', style: 'margin-top:12px' }, DEMO.steps.map((st, i) =>
+          h('li', {}, [h('span', { class: 'n', text: String(i + 1).padStart(2, '0') }), h('span', { text: st.title })]))),
+      ]),
+    ]),
+  );
+  show('setup');
+  focusHeading(el);
+}
+
+function rail() {
+  return h('nav', { class: 'rail', 'data-rail': true, 'aria-label': 'Steps' },
+    h('ol', {}, DEMO.steps.map((st, i) => h('li', {},
+      h('button', {
+        type: 'button', 'data-step-index': i,
+        'aria-current': i === state.current ? 'step' : null,
+        'data-done': state.results[i] !== undefined ? 'true' : null,
+        onclick: () => goToStep(i),
+      }, [h('span', { class: 'dot', text: String(i + 1) }), st.title])))));
+}
+
+function goToStep(i) {
+  const st = DEMO.steps[i];
+  if (!st) return;
+  show('step');
+  state.current = i;
+  const el = screens.step;
+  const last = i === DEMO.steps.length - 1;
+  const after = h('div', { class: 'after', 'data-after': true, hidden: true }, [h('b', { text: 'What just happened' }), h('p', { text: st.after })]);
+  const root = h('div', { class: 'block', 'data-block': st.block });
+  const nav = rail();
+  el.replaceChildren(
+    nav,
+    h('div', { class: 'stephead' }, [
+      h('p', { class: 'kicker', text: `Step ${i + 1} of ${DEMO.steps.length}` }),
+      h('h2', { style: 'margin-top:8px', text: st.title }),
+      st.frame ? h('p', { class: 'frame', text: st.frame }) : null,
+    ]),
+    root,
+    after,
+    h('div', { class: 'stepnav' }, [
+      h('button', { class: 'btn', type: 'button', 'data-back': true, onclick: () => (i === 0 ? showSetup() : goToStep(i - 1)) }, '← Back'),
+      h('button', { class: 'btn btn-primary', type: 'button', 'data-next': true, onclick: () => (last ? showClosing() : goToStep(i + 1)) }, last ? 'Finish →' : 'Next step →'),
+    ]),
+  );
+  const markDone = () => {
+    after.hidden = false;
+    nav.querySelector(`[data-step-index="${i}"]`)?.setAttribute('data-done', 'true');
+  };
+  const done = (result) => {
+    if (state.current !== i) return;
+    state.results[i] = result;
+    markDone();
+  };
+  const save = (draft) => { if (state.current === i) state.drafts[i] = draft; };
+  const prev = state.results[i] ?? state.drafts[i];
+  const render = BLOCKS[st.block];
+  if (!render) root.append(h('p', { class: 'muted', text: `Unknown block "${st.block}".` }));
+  else {
+    const cleanup = render(root, st.data || {}, done, prev, save);
+    state.cleanup = typeof cleanup === 'function' ? cleanup : null;
+  }
+  if (state.results[i] !== undefined) markDone();
+  nav.querySelector('[aria-current="step"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  focusHeading(el);
+}
+
+function showClosing() {
+  state.current = -1;
+  const c = DEMO.closing, el = screens.closing;
+  el.replaceChildren(
+    h('p', { class: 'kicker', text: c.kicker }),
+    h('h1', { id: 'closing-title', style: 'margin-top:10px', text: c.title }),
+    c.body ? h('p', { class: 'lede', text: c.body }) : null,
+    c.points?.length ? h('ul', { class: 'points' }, c.points.map((p) => h('li', { text: p }))) : null,
+    c.cta ? h('p', { class: 'panel', style: 'margin-top:22px', text: c.cta }) : null,
+    h('div', { class: 'row', style: 'margin-top:22px' }, [
+      h('button', { class: 'btn', type: 'button', 'data-restart': true, onclick: () => { state.results = []; state.drafts = []; showSetup(); } }, '↺ Start over'),
+      DEMO.hasOriginal ? h('a', { class: 'btn', href: '../' }, 'See the original dashboard') : null,
+    ]),
+  );
+  show('closing');
+  focusHeading(el);
+}
+
+showSetup();
+</script>
+</body>
+</html>
