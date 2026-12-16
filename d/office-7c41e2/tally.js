@@ -34,25 +34,42 @@ function strokeLine(g, x0, y0, x1, y1, r) {
   g.stroke();
 }
 
-// Tally marks: groups of four uprights crossed by a fifth diagonal.
-function drawTally(g, n, x, y, color, r) {
+// Tally marks: groups of four uprights crossed by a fifth diagonal. They
+// shrink to fit the box (x, y, w, h), so a long hunt never runs into the
+// count or the margin note below.
+const STEP = 44, MARK_H = 150, GROUP_W = STEP * 4 + 56, ROW_H = 170;
+export function tallyLayout(n, w, h) {
+  const groups = Math.ceil(n / 5);
+  let best = { perRow: 1, scale: 0 };
+  for (let perRow = 1; perRow <= Math.max(1, groups); perRow++) {
+    const rows = Math.ceil(groups / perRow);
+    const scale = Math.min(1, w / (perRow * GROUP_W - 56 + 22), h / ((rows - 1) * ROW_H + MARK_H));
+    if (scale > best.scale) best = { perRow, scale };
+  }
+  return best;
+}
+
+function drawTally(g, n, x, y, w, h, color, r) {
+  if (n <= 0) return;
+  const { perRow, scale: k } = tallyLayout(n, w, h);
   g.strokeStyle = color;
-  g.lineWidth = 17;
+  g.lineWidth = Math.max(4, 17 * k);
   g.lineCap = 'round';
-  const step = 44, groupW = step * 4 + 56, rowH = 170, perRow = 2;
+  const step = STEP * k, groupW = GROUP_W * k, rowH = ROW_H * k, markH = MARK_H * k;
+  x += 22 * k; // room for the diagonal's overhang on the left
   for (let i = 0; i < n; i++) {
     const group = Math.floor(i / 5), inGroup = i % 5;
     const gx = x + (group % perRow) * groupW, gy = y + Math.floor(group / perRow) * rowH;
     if (inGroup < 4) {
       const lx = gx + inGroup * step;
-      strokeLine(g, lx, gy, lx + (r() - 0.5) * 10, gy + 150, r);
+      strokeLine(g, lx, gy, lx + (r() - 0.5) * 10 * k, gy + markH, r);
     } else {
-      strokeLine(g, gx - 22, gy + 115, gx + step * 3 + 22, gy + 30, r);
+      strokeLine(g, gx - 22 * k, gy + 115 * k, gx + step * 3 + 22 * k, gy + 30 * k, r);
     }
   }
 }
 
-function drawBoard(canvas, { rejections, interviews }) {
+export function drawBoard(canvas, { rejections, interviews }) {
   const g = canvas.getContext('2d');
   const cw = canvas.width, ch = canvas.height;
   const r = rng(7 + rejections * 31 + interviews * 131);
@@ -99,8 +116,10 @@ function drawBoard(canvas, { rejections, interviews }) {
   g.fillText(String(interviews), cw - 36, ch - 36);
 
   // tallies
-  drawTally(g, rejections, 80, 215, red, r);
-  drawTally(g, interviews, mid + 80, 215, blue, r);
+  // Tally box: under the headers, above the count and margin note.
+  const top = 200, boxH = ch - 175 - top, boxW = mid - 110;
+  drawTally(g, rejections, 55, top, boxW, boxH, red, r);
+  drawTally(g, interviews, mid + 55, top, boxW, boxH, blue, r);
 
   // margin notes
   g.textAlign = 'left';
