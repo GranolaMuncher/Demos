@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal Desk for Retell AI · interactive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- Theme: change --accent to suit the company ---------- */
+:root{
+  --accent:#17181c;--accent-ink:#fff;--accent-soft:#efeee8;
+  --bg:#f6f5f1;--panel:#fff;--ink:#17181c;--mute:#5f626b;--edge:#e2e0d8;--soft:#efeee8;
+  --ok:#1d7a4f;--okbg:#e3f3ea;--warn:#9a6200;--warnbg:#fbf0d6;--hi:#b4321f;--hibg:#fae3de;
+  --radius:12px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --accent:#eeeff2;--accent-ink:#121316;--accent-soft:#22242a;
+  --bg:#121316;--panel:#1b1c20;--ink:#eeeff2;--mute:#a2a5ae;--edge:#2c2e34;--soft:#22242a;
+  --ok:#5fd39a;--okbg:#173327;--warn:#f0bb52;--warnbg:#3a2d12;--hi:#ff8a75;--hibg:#3d1d18;
+}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.12}
+h1{font-size:clamp(28px,4.2vw,44px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;text-wrap:balance}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+h1:focus,h2:focus{outline:none}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.app{max-width:1100px;margin:0 auto;padding:clamp(20px,3.5vw,44px) max(5vw,16px) 64px}
+.kicker{font:500 13px/1.3 "IBM Plex Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.lede{color:var(--mute);margin-top:12px;max-width:66ch;font-size:17px}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:var(--radius);padding:clamp(14px,2vw,20px)}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);font:600 16px/1.2 "Inter Tight",system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--mute)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{filter:brightness(1.08);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default;filter:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* setup */
+.setup-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.plan li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:baseline}
+.plan .n{font:500 13px "IBM Plex Mono",monospace;color:var(--mute)}
+.meta{margin-top:14px;font-size:14px;color:var(--mute)}
+
+/* rail */
+.rail{margin:0 0 22px;overflow-x:auto;scrollbar-width:thin}
+.rail ol{list-style:none;margin:0;padding:2px;display:flex;gap:8px;min-width:max-content}
+.rail button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);color:var(--mute);font:600 14px/1.2 "Inter Tight",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.rail .dot{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);font:500 12px "IBM Plex Mono",monospace;color:var(--ink)}
+.rail button[data-done="true"] .dot{background:var(--okbg);color:var(--ok)}
+.rail button[aria-current="step"]{border-color:var(--accent);color:var(--ink);box-shadow:0 0 0 1px var(--accent)}
+.rail button[aria-current="step"] .dot{background:var(--accent);color:var(--accent-ink)}
+
+/* step */
+.stephead{margin-bottom:18px}
+.stephead .frame{color:var(--mute);margin-top:8px;max-width:70ch}
+.after{margin-top:16px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 var(--radius) var(--radius) 0;padding:14px 16px}
+.after b{display:block;font-size:13px;font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:4px}
+.stepnav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+/* closing */
+.points{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.points li{padding-left:22px;position:relative}
+.points li::before{content:"";position:absolute;left:0;top:.6em;width:10px;height:10px;border-radius:3px;background:var(--accent)}
+
+@media (max-width:760px){.setup-grid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Block styles ---------- */
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:12px 0 0}
+.facts dt{color:var(--mute);font-size:14px}
+.facts dd{margin:0;font-weight:600}
+.call-choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.call-choice[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
+.call-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.call-rec{border-color:var(--accent)}
+.lever-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+.lever-panel{display:grid;gap:16px}
+.lever-top{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.lever input[type=range]{width:100%;margin-top:6px;accent-color:var(--accent);min-height:28px}
+.lever-out{display:grid;gap:10px}
+.tile{display:grid;gap:2px}
+.tile b{font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1}
+@media (max-width:760px){.call-compare,.lever-grid{grid-template-columns:minmax(0,1fr)}}
+.runbox{display:grid;gap:12px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.log:empty{display:none}
+.log li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:8px;background:var(--soft);animation:logIn .25s ease-out}
+.log .at{color:var(--mute);font-size:13px;padding-top:2px}
+.checkpoint{margin-top:12px;border-color:var(--warn);background:var(--warnbg)}
+.checkpoint .kicker{color:var(--warn)}
+.checkpoint [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);opacity:1}
+@keyframes logIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.tally{display:flex;gap:24px;flex-wrap:wrap;margin:0 0 12px}
+.tally b{font-size:20px;margin-left:4px}
+.qlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.qitem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:6px 16px;align-items:center}
+.qitem[data-decision="accept"]{border-color:var(--ok)}
+.qitem[data-decision="override"]{border-color:var(--warn)}
+.qitem [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.qnote{grid-column:1/-1;color:var(--mute)}
+.qsuggest .kicker{font-size:11px}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.bgrid [aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.bgrid [data-tried="true"]::after{content:"tried";font:500 11px "IBM Plex Mono",monospace;color:var(--mute);margin-left:6px}
+.binput{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--soft);white-space:pre-wrap;word-break:break-word;font-size:13px}
+.bresult.caught{border-color:var(--ok);background:var(--okbg)}
+.bresult.caught .kicker{color:var(--ok)}
+@media (max-width:760px){.qitem,.bgrid{grid-template-columns:minmax(0,1fr)}}
+/* BLOCK-CSS */
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<main class="app">
+  <section data-screen="setup" aria-labelledby="setup-title"></section>
+  <section data-screen="step" hidden></section>
+  <section data-screen="closing" hidden aria-labelledby="closing-title"></section>
+</main>
+<script>
+/* =====================================================================
+   DEMO: everything a copy of this starter changes lives here.
+   - steps: 2 to 4 is the sweet spot. Each step names one block:
+     call | levers | run | queue | break  (see BLOCKS below for data shapes)
+   - hasOriginal: true when this demo sits in d/<slug>/v2/ next to an
+     original dashboard at d/<slug>/ (new-demo-v2.sh sets it).
+   ===================================================================== */
+// Sample pricing for the deal desk rules (placeholders, not Retell's real pricing).
+const LIST = 0.07, COST = 0.026;
+const SAMPLE_DEALS = [
+  { co: 'Northwind Dental Group', mins: 120000, price: 0.065, term: 12, net: 30, conc: 40, baa: true, sla: false, msa: false },
+  { co: 'Bluepeak Insurance', mins: 900000, price: 0.048, term: 24, net: 45, conc: 400, baa: false, sla: true, msa: false },
+  { co: 'Larch Property Mgmt', mins: 60000, price: 0.07, term: 1, net: 30, conc: 15, baa: false, sla: false, msa: false },
+  { co: 'Cobalt Lending', mins: 1500000, price: 0.042, term: 36, net: 60, conc: 800, baa: false, sla: true, msa: true },
+  { co: 'Meadow Home Services', mins: 250000, price: 0.059, term: 12, net: 30, conc: 120, baa: false, sla: false, msa: false },
+  { co: 'Harbor Telehealth', mins: 80000, price: 0.066, term: 12, net: 30, conc: 200, baa: true, sla: false, msa: false },
+];
+// Who has to approve a deal under a given set of rules.
+function approversFor(r, R) {
+  const disc = (1 - r.price / LIST) * 100, margin = (1 - COST / r.price) * 100, a = new Set();
+  if (disc > R.founder) { a.add('Sales lead'); a.add('Founder'); } else if (disc > R.auto) a.add('Sales lead');
+  if (margin < R.margin) a.add('Finance');
+  if (r.term < 12 && disc > 0) a.add('Sales lead');
+  if (r.net > R.net) a.add('Finance');
+  if (r.conc > Math.max(50, r.mins / 1500)) a.add('Engineering');
+  if (r.msa || r.sla) a.add('Legal');
+  return [...a];
+}
+const HOURS = { 'Sales lead': 2, Founder: 4, Finance: 8, Engineering: 8, Legal: 24 };
+
+const DEMO = {
+  hasOriginal: true,
+  setup: {
+    kicker: 'GTM operations · an interactive demo for Retell AI',
+    title: "You're the first GTM operations hire. Today the deal desk goes live.",
+    body: "Until now every non-standard quote was a Slack thread: an AE asks, a founder eventually answers, and nobody is sure what was approved. You've built a deal desk that checks every quote against pricing and terms rules, works out the margin after model and telephony costs, and routes it only to the people who need to see it. Run it for a morning.",
+    duration: 'About 6 minutes',
+    cta: 'Open the deal desk →',
+  },
+  steps: [
+    {
+      title: 'A quote comes in',
+      frame: "An AE has just saved a quote in the CRM that's off the standard price book. Press play to watch the deal desk pick it up.",
+      block: 'run',
+      data: {
+        tickMs: 800,
+        events: [
+          { at: '9:02:10', text: 'Marcus (AE) saves a quote for Bluepeak Insurance: 900,000 min/month at $0.048, 24 months, net 45.' },
+          { at: '9:02:11', text: 'Off the price book, so a deal desk request opens automatically. No form to fill in.' },
+          { at: '9:02:12', text: 'Discount 31% off list: above 25%, so the sales lead and a founder sign off.' },
+          { at: '9:02:12', text: 'Gross margin 46% after model and telephony costs: under the 55% floor. Net 45 is past standard. Finance reviews.' },
+          { at: '9:02:13', text: 'Custom uptime SLA requested: non-standard contract terms go to legal.' },
+          { at: '9:02:14', text: '#deal-desk: one message to the four approvers, with the numbers, the reasons and Approve / Counter / Decline buttons.' },
+        ],
+        checkpoint: {
+          afterEvent: 6,
+          question: 'Marcus DMs you: "They\'re comparing us with an in-house build and want to sign Friday. Can we skip legal on the SLA?"',
+          options: [
+            { id: 'standard', label: 'Offer our standard SLA instead', continueWith: [
+              { at: '9:20', text: 'Marcus offers the standard 99.9% SLA with service credits. Bluepeak accepts.' },
+              { at: '9:21', text: 'Legal drops off the request automatically; three approvers left.' },
+              { at: '11:40', text: 'Founder counters at $0.052 for 24 months; finance clears net 45. Approved before lunch.' },
+            ] },
+            { id: 'legal', label: 'Keep legal in, and ask them to prioritise', continueWith: [
+              { at: '9:25', text: 'Request tagged "competitive, Friday close". Legal sees it at the top of their queue.' },
+              { at: 'Thu', text: 'Legal redlines the SLA wording; approved Thursday evening.' },
+              { at: 'Fri', text: 'Signed on Friday, and the contract matches what was approved.' },
+            ] },
+            { id: 'skip', label: 'Skip legal this once', continueWith: [
+              { at: 'Fri', text: 'Signed Friday with a custom SLA nobody in legal has read.' },
+              { at: 'Month 3', text: 'An outage triggers the SLA. The credit clause costs four months of revenue.' },
+              { at: 'Month 3', text: 'Every AE now knows the rules bend if you ask in a DM.' },
+            ] },
+          ],
+        },
+      },
+      after: "Four seconds after the quote was saved, the right four people had everything they needed to decide. The rules aren't there to slow a deal down; they're there so a fast yes is a safe one.",
+    },
+    {
+      title: "Clear this morning's requests",
+      frame: 'Four more requests came in overnight. The deal desk has suggested a route for each. Accept it, or route it yourself.',
+      block: 'queue',
+      data: {
+        aiMinutes: 5,
+        items: [
+          { id: 'northwind', title: 'Northwind Dental Group · $94k/yr', detail: '$0.065/min (7% off), 12 months, net 30, HIPAA BAA', suggestion: 'Auto-approve. Inside every rule, and the BAA is our standard template', manualMinutes: 90 },
+          { id: 'larch', title: 'Larch Property Mgmt · month to month', detail: '$0.070/min (list), 1-month pilot, net 30', suggestion: 'Auto-approve. Month to month is fine at list price', manualMinutes: 60 },
+          { id: 'meadow', title: 'Meadow Home Services · $177k/yr', detail: '$0.059/min (16% off), 12 months, price-shopping two vendors', suggestion: 'Sales lead only. Above the 10% AE limit; margin 56% clears the floor', manualMinutes: 120 },
+          { id: 'harbor', title: 'Harbor Telehealth · $63k/yr', detail: '$0.066/min, 200 concurrent calls on 80,000 min/month', suggestion: 'Engineering only. Concurrency is high for the volume; confirm capacity', manualMinutes: 120, overrideNote: "Fair. You'd still want engineering to look before anyone promises 200 concurrent calls." },
+        ],
+      },
+      after: "Two of these never needed a person at all. The other two went to exactly one approver each, instead of a thread with everyone tagged.",
+    },
+    {
+      title: 'The biggest deal of the quarter',
+      frame: "Cobalt Lending wants to sign, but on their terms. The founders ask what you'd do.",
+      block: 'call',
+      data: {
+        situation: {
+          title: 'Cobalt Lending · $756k/yr',
+          facts: [
+            ['Volume', '1,500,000 minutes / month'],
+            ['Price asked', '$0.042/min (40% off list)'],
+            ['Gross margin at that price', '38% (floor is 55%)'],
+            ['Term and payment', '36 months, net 60'],
+            ['Contract', 'Their own MSA, custom uptime SLA'],
+          ],
+        },
+        choices: [
+          { id: 'approve', label: 'Approve as asked: it\'s the biggest logo' },
+          { id: 'counter', label: 'Counter: $0.050, net 30, our MSA' },
+          { id: 'decline', label: 'Decline: under the margin floor' },
+        ],
+        recommended: 'counter',
+        why: "A volume discount is right for 1.5M minutes, but at $0.042 every call keeps 38% after model and telephony costs, and those costs move. Net 60 on $756k a year ties up cash a startup needs, and their MSA means weeks of legal. Countering at $0.050 (48% margin) for 36 months on our paper keeps the deal and the economics; finance still signs off on the margin.",
+        outcomes: {
+          approve: "Signed this week, and it becomes the reference price every big prospect asks for. A 10% rise in model costs would take this deal's margin under 32%.",
+          counter: "Cobalt pushes back on net 30 and settles at net 45. Signed in two weeks at $0.050 on our MSA with their SLA exhibit.",
+          decline: "Protects margin, loses the quarter's biggest deal to a competitor who will happily take it at 38%.",
+        },
+      },
+      after: "The deal desk doesn't make the call for you. It puts margin, cash and contract risk on one page so the founders can decide in an hour, not a week.",
+    },
+    {
+      title: 'Tune the rules',
+      frame: "The founders ask: what if we loosen or tighten the rules? Move them and watch what happens to the six requests from this week.",
+      block: 'levers',
+      data: {
+        levers: [
+          { id: 'auto', label: 'AE can discount alone up to', min: 0, max: 20, step: 1, value: 10, unit: '%' },
+          { id: 'founder', label: 'Founder approval above', min: 15, max: 45, step: 1, value: 25, unit: '% off' },
+          { id: 'margin', label: 'Minimum gross margin', min: 30, max: 75, step: 1, value: 55, unit: '%' },
+          { id: 'net', label: 'Longest standard payment terms', min: 15, max: 90, step: 15, value: 30, format: (v) => 'net ' + v },
+        ],
+        compute: (R) => {
+          const routes = SAMPLE_DEALS.map((d) => approversFor(d, R));
+          const count = (who) => routes.filter((a) => a.includes(who)).length;
+          const hours = routes.map((a) => Math.max(0, ...a.map((x) => HOURS[x]))).sort((x, y) => x - y);
+          const median = (hours[2] + hours[3]) / 2;
+          const below = SAMPLE_DEALS.filter((d) => (1 - COST / d.price) * 100 < R.margin).length;
+          return [
+            { label: 'Requests that need no approver', value: `${routes.filter((a) => !a.length).length} of 6` },
+            { label: 'Requests a founder has to see', value: `${count('Founder')} of 6` },
+            { label: 'Requests under the margin floor, sent to finance', value: `${below} of 6` },
+            { label: 'Median time to an answer (was ~3 days)', value: median === 0 ? 'minutes' : `${median} h` },
+          ];
+        },
+        note: 'Sample pricing: list $0.070/min, cost $0.026/min after model and telephony. Placeholders, not Retell\'s real numbers.',
+      },
+      after: "Loose rules make the desk fast and leak margin; tight ones bury the founders. Every week the report shows cycle time, discounts and win rates on real deals, so the rules get tuned on evidence instead of opinion.",
+    },
+    {
+      title: 'Try to game it',
+      frame: "AEs are smart and quota is real. Try the tricks someone will try in month two.",
+      block: 'break',
+      data: {
+        cleanRun: 'A clean quote inside every rule is auto-approved in seconds and flows straight into the order form.',
+        inputs: [
+          { id: 'split', label: 'Split one deal into two quotes', input: 'Quote A: 9% off · Quote B: 9% off\nSame customer, same week', caughtBy: 'Account-level discount check', whatTheySee: 'Discounts for the same customer in 90 days are added up. 18% routes to the sales lead, with both quotes linked.' },
+          { id: 'edit', label: 'Change the price after approval', input: 'Approved at $0.055 · order form edited to $0.049', caughtBy: 'Approved terms lock', whatTheySee: 'Approved terms flow into the order form read-only. Any change reopens the request with the diff highlighted.' },
+          { id: 'below', label: 'Price below cost', input: '$0.024/min · cost is $0.026/min', caughtBy: 'Margin check', whatTheySee: 'Negative margin is blocked outright, not routed. The AE sees why and the floor price to quote instead.' },
+          { id: 'self', label: 'Approve your own deal', input: 'Sales lead is also the AE on the opportunity', caughtBy: 'Separation rule', whatTheySee: 'Nobody approves a deal they own. It skips to the next approver up, a founder, automatically.' },
+        ],
+      },
+      after: "Rules only work if they hold on the deals people care most about. Every workaround ends with a visible approval, never a quiet exception.",
+    },
+  ],
+  closing: {
+    kicker: 'End of the first morning',
+    title: 'What I would set up at Retell AI',
+    body: "Auto-approve every deal inside the pricing rules, and route the rest only to the approvers each one needs, with the reasons attached.",
+    points: [
+      'Weeks 1 to 2: write the price book and the rules with the founders, from the last quarter\'s real deals.',
+      'Weeks 3 to 4: wire it into the CRM and Slack, so a request opens itself and approval is one click.',
+      'Month 2: approved terms flow into the order form and contract, so what was approved is what gets signed.',
+      'Every week after: a report on cycle time, discounts and win rates, and the rules tuned on what it shows.',
+    ],
+    cta: "This is the GTM operations job as I'd do it as Retell AI's first hire. The customers, prices and costs here are made up to show how the rules work; they are not Retell's real pricing. Not affiliated with Retell AI.",
+  },
+};
+
+/* ---------- Small helpers ---------- */
+function h(tag, attrs, children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of [].concat(children ?? [])) if (c != null && c !== false) e.append(c);
+  return e;
+}
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Blocks ----------
+   BLOCKS[name](root, data, done, prev) builds into root.
+   - call done(result) when the reader has finished the interaction
+   - prev is the earlier result (or unfinished draft) when the reader comes back: show it
+   - call save(draft) to keep unfinished work if the reader leaves mid-way
+   - may return a cleanup function, called when the reader leaves      */
+const BLOCKS = {
+  /* Make the call. data: { situation: { title, facts: [[label, value]] },
+     choices: [{ id, label }], recommended: id, why, outcomes: { [id]: text } }
+     result: { choice } */
+  call(root, data, done, prev) {
+    const label = (id) => data.choices.find((c) => c.id === id)?.label || id;
+    const reveal = h('div', { class: 'call-reveal', 'aria-live': 'polite' });
+    const buttons = data.choices.map((c) => h('button', {
+      class: 'btn call-choice', type: 'button', 'data-choice': c.id, 'aria-pressed': 'false',
+      onclick: () => choose(c.id),
+    }, c.label));
+    function choose(id) {
+      for (const b of buttons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.choice === id)); }
+      const same = id === data.recommended;
+      reveal.replaceChildren(h('div', { class: 'call-compare' }, [
+        h('div', { class: 'panel call-side' }, [
+          h('p', { class: 'kicker', text: 'Your call' }),
+          h('h3', { style: 'margin-top:6px', text: label(id) }),
+          h('p', { class: 'muted', style: 'margin-top:6px', text: data.outcomes?.[id] || '' }),
+        ]),
+        h('div', { class: 'panel call-side call-rec' }, [
+          h('p', { class: 'kicker', text: same ? 'The numbers agree' : 'What the numbers say' }),
+          h('h3', { style: 'margin-top:6px', text: label(data.recommended) }),
+          same ? null : h('p', { class: 'muted', style: 'margin-top:6px', text: data.outcomes?.[data.recommended] || '' }),
+          h('p', { style: 'margin-top:8px', text: data.why }),
+        ]),
+      ]));
+      done({ choice: id });
+    }
+    const s = data.situation || {};
+    root.append(
+      h('div', { class: 'panel call-card' }, [
+        h('h3', { text: s.title }),
+        h('dl', { class: 'facts' }, (s.facts || []).flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])),
+      ]),
+      h('div', { class: 'call-choices', role: 'group', 'aria-label': 'Your call' }, buttons),
+      reveal,
+    );
+    if (prev) choose(prev.choice);
+  },
+
+  /* Pull the levers. data: { levers: [{ id, label, min, max, step, value, unit }],
+     compute: (values) => [{ label, value }], note }
+     result: the values object */
+  levers(root, data, done, prev, save) {
+    const values = Object.fromEntries(data.levers.map((l) => [l.id, prev?.[l.id] ?? l.value]));
+    const out = h('div', { class: 'lever-out', 'data-output': true, 'aria-live': 'polite' });
+    const fmt = (l, v) => (l.format ? l.format(v) : `${v}${l.unit || ''}`);
+    function update() {
+      out.replaceChildren(...data.compute({ ...values }).map((o) =>
+        h('div', { class: 'panel tile' }, [h('span', { class: 'muted small', text: o.label }), h('b', { text: o.value })])));
+    }
+    const controls = data.levers.map((l) => {
+      const id = 'lever-' + l.id;
+      const shown = h('span', { class: 'mono lever-val', text: fmt(l, values[l.id]) });
+      const input = h('input', {
+        type: 'range', id, min: l.min, max: l.max, step: l.step ?? 1, value: values[l.id], 'data-lever': l.id,
+        oninput: (e) => { values[l.id] = Number(e.target.value); shown.textContent = fmt(l, values[l.id]); update(); save({ ...values }); },
+      });
+      return h('div', { class: 'lever' }, [h('div', { class: 'lever-top' }, [h('label', { for: id, text: l.label }), shown]), input]);
+    });
+    root.append(h('div', { class: 'lever-grid' }, [
+      h('div', { class: 'panel lever-panel' }, [
+        ...controls,
+        data.note ? h('p', { class: 'muted small', text: data.note }) : null,
+        h('div', { class: 'row' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => done({ ...values }) }, 'Use these numbers')),
+      ]),
+      out,
+    ]));
+    update();
+  },
+  /* Watch it run. data: { events: [{ at, text }], tickMs (default 700),
+     checkpoint: { afterEvent, question, options: [{ id, label, continueWith: [{ at, text }] }] } }
+     Plays events[0..afterEvent), pauses for the reader's sign-off, then plays the
+     chosen option's continueWith followed by any remaining events.
+     result: { option } */
+  run(root, data, done, prev, save) {
+    const cp = data.checkpoint || null;
+    const cut = cp ? (cp.afterEvent ?? data.events.length) : data.events.length;
+    const before = data.events.slice(0, cut), rest = data.events.slice(cut);
+    const tick = data.tickMs ?? 700;
+    let timer = null, queue = [], onEmpty = null;
+    const log = h('ol', { class: 'log', 'aria-live': 'polite' });
+    const play = h('button', { class: 'btn btn-primary', type: 'button', 'data-play': true, onclick: start }, '▶ Play');
+    const skip = h('button', { class: 'btn', type: 'button', 'data-skip': true, hidden: true, onclick: flush }, 'Skip ahead');
+    const optButtons = cp ? cp.options.map((o) => h('button', {
+      class: 'btn', type: 'button', 'data-option': o.id, 'aria-pressed': 'false', onclick: () => decide(o.id),
+    }, o.label)) : [];
+    const checkpoint = cp ? h('div', { class: 'panel checkpoint', 'data-checkpoint': true, hidden: true }, [
+      h('p', { class: 'kicker', text: 'Needs you' }),
+      h('h3', { style: 'margin-top:6px', text: cp.question }),
+      h('div', { class: 'row', style: 'margin-top:12px' }, optButtons),
+    ]) : null;
+
+    const line = (ev) => h('li', {}, [h('span', { class: 'mono at', text: ev.at }), h('span', { text: ev.text })]);
+    const stop = () => { clearTimeout(timer); timer = null; };
+    function stepQueue() {
+      if (!queue.length) { stop(); skip.hidden = true; const f = onEmpty; onEmpty = null; f?.(); return; }
+      log.append(line(queue.shift()));
+      timer = setTimeout(stepQueue, tick);
+    }
+    function playList(list, then) {
+      queue = list.slice(); onEmpty = then;
+      if (reducedMotion()) { flush(); return; }
+      skip.hidden = false;
+      stepQueue();
+    }
+    function flush() { stop(); for (const ev of queue) log.append(line(ev)); queue = []; stepQueue(); }
+    function atCheckpoint() { if (checkpoint) checkpoint.hidden = false; else done({ option: null }); }
+    function start() { play.hidden = true; playList(before, atCheckpoint); }
+    function decide(id) {
+      for (const b of optButtons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.option === id)); }
+      save({ option: id });
+      const opt = cp.options.find((o) => o.id === id);
+      playList([...(opt?.continueWith || []), ...rest], () => done({ option: id }));
+    }
+
+    root.append(
+      h('div', { class: 'panel runbox' }, [
+        h('div', { class: 'row' }, [play, skip]),
+        log,
+      ]),
+      checkpoint,
+    );
+    if (prev) {
+      play.hidden = true;
+      for (const ev of before) log.append(line(ev));
+      if (checkpoint) {
+        checkpoint.hidden = false;
+        const opt = cp.options.find((o) => o.id === prev.option);
+        for (const b of optButtons) { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.option === prev.option)); }
+        for (const ev of [...(opt?.continueWith || []), ...rest]) log.append(line(ev));
+      }
+      done(prev); // a sign-off made before leaving counts as finished
+    }
+    return stop;
+  },
+  /* Clear the queue. data: { aiMinutes, items: [{ id, title, detail, suggestion,
+     manualMinutes, overrideNote? }] }. Accept takes the AI suggestion; Override
+     keeps it with a person. Minutes saved = manualMinutes - aiMinutes per accepted item.
+     result: { [id]: 'accept' | 'override' } */
+  queue(root, data, done, prev, save) {
+    const decisions = { ...(prev || {}) };
+    const ai = data.aiMinutes ?? 0;
+    const tally = h('p', { class: 'panel tally', 'data-tally': true, 'aria-live': 'polite' });
+    function updateTally() {
+      const ids = Object.keys(decisions);
+      const saved = data.items.filter((it) => decisions[it.id] === 'accept').reduce((n, it) => n + Math.max(0, (it.manualMinutes || 0) - ai), 0);
+      tally.replaceChildren(
+        h('span', {}, ['Cleared ', h('b', { text: `${ids.length} / ${data.items.length}` })]),
+        h('span', {}, ['Time saved ', h('b', { text: `${saved} min` })]),
+      );
+    }
+    const cards = data.items.map((it) => {
+      const note = h('p', { class: 'small qnote', hidden: true });
+      const card = h('li', { class: 'panel qitem', 'data-item': it.id });
+      const btn = (kind, text) => h('button', { class: 'btn', type: 'button', 'data-kind': kind, 'aria-pressed': 'false', onclick: () => decide(kind) }, text);
+      const accept = btn('accept', '✓ Accept route'), override = btn('override', 'Route it myself');
+      function decide(kind, silent) {
+        decisions[it.id] = kind;
+        card.dataset.decision = kind;
+        accept.setAttribute('aria-pressed', String(kind === 'accept'));
+        override.setAttribute('aria-pressed', String(kind === 'override'));
+        note.hidden = false;
+        note.textContent = kind === 'accept' ? `Routed. ${it.suggestion}.` : (it.overrideNote || "You'd handle this one yourself.");
+        updateTally();
+        if (silent) return;
+        save({ ...decisions });
+        if (Object.keys(decisions).length === data.items.length) done({ ...decisions });
+      }
+      card.append(
+        h('div', { class: 'qmain' }, [h('h3', { text: it.title }), h('p', { class: 'muted small', text: it.detail })]),
+        h('p', { class: 'qsuggest small' }, [h('span', { class: 'kicker', text: 'Route ' }), it.suggestion]),
+        h('div', { class: 'row' }, [accept, override]),
+        note,
+      );
+      if (decisions[it.id]) decide(decisions[it.id], true);
+      return card;
+    });
+    root.append(tally, h('ul', { class: 'qlist' }, cards));
+    updateTally();
+  },
+
+  /* Break it. data: { cleanRun, inputs: [{ id, label, input, caughtBy, whatTheySee }] }
+     result: ids tried, in order */
+  break(root, data, done, prev) {
+    const tried = [...(prev || [])];
+    let selected = null;
+    const result = h('div', { class: 'panel bresult', 'data-result': true, 'aria-live': 'polite' }, [
+      h('p', { class: 'kicker', text: 'Normal run' }), h('p', { style: 'margin-top:6px', text: data.cleanRun || '' }),
+    ]);
+    const preview = h('pre', { class: 'mono binput', hidden: true });
+    const run = h('button', { class: 'btn btn-primary', type: 'button', 'data-run': true, disabled: true, onclick: () => fire(selected) }, '▶ Run it');
+    const buttons = data.inputs.map((inp) => h('button', {
+      class: 'btn', type: 'button', 'data-input': inp.id, 'aria-pressed': 'false', 'data-tried': tried.includes(inp.id) ? 'true' : null,
+      onclick: () => select(inp.id),
+    }, inp.label));
+    function select(id) {
+      selected = id;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.input === id));
+      preview.hidden = false;
+      preview.textContent = data.inputs.find((i) => i.id === id).input;
+      run.disabled = false;
+    }
+    function show(id) {
+      const inp = data.inputs.find((i) => i.id === id);
+      result.replaceChildren(
+        h('p', { class: 'kicker', text: 'Caught by' }),
+        h('h3', { style: 'margin-top:6px', text: inp.caughtBy }),
+        h('p', { class: 'muted', style: 'margin-top:8px', text: 'What the person sees' }),
+        h('p', { text: inp.whatTheySee }),
+      );
+      result.classList.add('caught');
+    }
+    function fire(id) {
+      if (!id) return;
+      if (!tried.includes(id)) tried.push(id);
+      buttons.find((b) => b.dataset.input === id).dataset.tried = 'true';
+      show(id);
+      done([...tried]);
+    }
+    root.append(h('div', { class: 'bgrid' }, [
+      h('div', { class: 'panel' }, [
+        h('p', { class: 'kicker', text: 'Pick something messy' }),
+        h('div', { class: 'row', style: 'margin-top:10px' }, buttons),
+        preview,
+        h('div', { class: 'row', style: 'margin-top:12px' }, run),
+      ]),
+      result,
+    ]));
+    if (tried.length) { select(tried[tried.length - 1]); show(tried[tried.length - 1]); }
+  },
+  /* BLOCK-JS */
+};
+
+/* ---------- Shell ---------- */
+const state = { results: [], drafts: [], current: -1, cleanup: null };
+const screens = Object.fromEntries([...document.querySelectorAll('[data-screen]')].map((s) => [s.dataset.screen, s]));
+
+function show(name) {
+  if (state.cleanup) { try { state.cleanup(); } catch {} state.cleanup = null; }
+  for (const [k, s] of Object.entries(screens)) s.hidden = k !== name;
+  window.scrollTo({ top: 0 });
+}
+function focusHeading(screen) {
+  const hd = screen.querySelector('h1,h2');
+  if (hd) { hd.tabIndex = -1; try { hd.focus({ preventScroll: true }); } catch {} }
+}
+
+function showSetup() {
+  state.current = -1;
+  const s = DEMO.setup, el = screens.setup;
+  el.replaceChildren(
+    h('p', { class: 'kicker', text: s.kicker }),
+    h('h1', { id: 'setup-title', style: 'margin-top:10px', text: s.title }),
+    h('div', { class: 'setup-grid' }, [
+      h('div', {}, [
+        h('p', { class: 'lede', style: 'margin-top:0', text: s.body }),
+        h('p', { class: 'meta', text: `${DEMO.steps.length} steps · ${s.duration}` }),
+        h('div', { class: 'row', style: 'margin-top:20px' },
+          h('button', { class: 'btn btn-primary', type: 'button', 'data-start': true, onclick: () => goToStep(0) }, s.cta || 'Start')),
+      ]),
+      h('div', { class: 'panel' }, [
+        h('h3', { text: "What you'll do" }),
+        h('ol', { class: 'plan', style: 'margin-top:12px' }, DEMO.steps.map((st, i) =>
+          h('li', {}, [h('span', { class: 'n', text: String(i + 1).padStart(2, '0') }), h('span', { text: st.title })]))),
+      ]),
+    ]),
+  );
+  show('setup');
+  focusHeading(el);
+}
+
+function rail() {
+  return h('nav', { class: 'rail', 'data-rail': true, 'aria-label': 'Steps' },
+    h('ol', {}, DEMO.steps.map((st, i) => h('li', {},
+      h('button', {
+        type: 'button', 'data-step-index': i,
+        'aria-current': i === state.current ? 'step' : null,
+        'data-done': state.results[i] !== undefined ? 'true' : null,
+        onclick: () => goToStep(i),
+      }, [h('span', { class: 'dot', text: String(i + 1) }), st.title])))));
+}
+
+function goToStep(i) {
+  const st = DEMO.steps[i];
+  if (!st) return;
+  show('step');
+  state.current = i;
+  const el = screens.step;
+  const last = i === DEMO.steps.length - 1;
+  const after = h('div', { class: 'after', 'data-after': true, hidden: true }, [h('b', { text: 'What just happened' }), h('p', { text: st.after })]);
+  const root = h('div', { class: 'block', 'data-block': st.block });
+  const nav = rail();
+  el.replaceChildren(
+    nav,
+    h('div', { class: 'stephead' }, [
+      h('p', { class: 'kicker', text: `Step ${i + 1} of ${DEMO.steps.length}` }),
+      h('h2', { style: 'margin-top:8px', text: st.title }),
+      st.frame ? h('p', { class: 'frame', text: st.frame }) : null,
+    ]),
+    root,
+    after,
+    h('div', { class: 'stepnav' }, [
+      h('button', { class: 'btn', type: 'button', 'data-back': true, onclick: () => (i === 0 ? showSetup() : goToStep(i - 1)) }, '← Back'),
+      h('button', { class: 'btn btn-primary', type: 'button', 'data-next': true, onclick: () => (last ? showClosing() : goToStep(i + 1)) }, last ? 'Finish →' : 'Next step →'),
+    ]),
+  );
+  const markDone = () => {
+    after.hidden = false;
+    nav.querySelector(`[data-step-index="${i}"]`)?.setAttribute('data-done', 'true');
+  };
+  const done = (result) => {
+    if (state.current !== i) return;
+    state.results[i] = result;
+    markDone();
+  };
+  const save = (draft) => { if (state.current === i) state.drafts[i] = draft; };
+  const prev = state.results[i] ?? state.drafts[i];
+  const render = BLOCKS[st.block];
+  if (!render) root.append(h('p', { class: 'muted', text: `Unknown block "${st.block}".` }));
+  else {
+    const cleanup = render(root, st.data || {}, done, prev, save);
+    state.cleanup = typeof cleanup === 'function' ? cleanup : null;
+  }
+  if (state.results[i] !== undefined) markDone();
+  nav.querySelector('[aria-current="step"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  focusHeading(el);
+}
+
+function showClosing() {
+  state.current = -1;
+  const c = DEMO.closing, el = screens.closing;
+  el.replaceChildren(
+    h('p', { class: 'kicker', text: c.kicker }),
+    h('h1', { id: 'closing-title', style: 'margin-top:10px', text: c.title }),
+    c.body ? h('p', { class: 'lede', text: c.body }) : null,
+    c.points?.length ? h('ul', { class: 'points' }, c.points.map((p) => h('li', { text: p }))) : null,
+    c.cta ? h('p', { class: 'panel', style: 'margin-top:22px', text: c.cta }) : null,
+    h('div', { class: 'row', style: 'margin-top:22px' }, [
+      h('button', { class: 'btn', type: 'button', 'data-restart': true, onclick: () => { state.results = []; state.drafts = []; showSetup(); } }, '↺ Start over'),
+      DEMO.hasOriginal ? h('a', { class: 'btn', href: '../' }, 'See the original dashboard') : null,
+    ]),
+  );
+  show('closing');
+  focusHeading(el);
+}
+
+showSetup();
+</script>
+</body>
+</html>
