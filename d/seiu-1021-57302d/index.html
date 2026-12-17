@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Member Data Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--ink:#141a24;--mute:#566072;--edge:#dde2ea;--acc:#1d6b52;--accbg:#e2f1ea;--c3:#b45309;--good:#17784a;--goodbg:#e2f3ea;--bad:#b42318;--badbg:#fce7e4;--warn:#8a5a00;--warnbg:#fdf1d6;--grey:#5b6476;--greybg:#eceff3;--grid:#e8ebf0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1118;--panel:#151b25;--ink:#e7ebf2;--mute:#9aa4b5;--edge:#263042;--acc:#7fd6b2;--accbg:#163326;--c3:#f5a53a;--good:#6fd49a;--goodbg:#14301f;--bad:#ff8f84;--badbg:#3a1a18;--warn:#f2c060;--warnbg:#382b11;--grey:#b4bccb;--greybg:#222a37;--grid:#1f2836}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15}
+h1{font:700 clamp(30px,4.4vw,48px)/1.08 "Fraunces",Georgia,serif;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:19px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:15.5px;font-weight:600}
+p{margin:0}
+.band{padding:clamp(24px,3.5vw,44px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+.lede{color:var(--mute);margin-top:12px;max-width:74ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--mute)}
+.facts b{color:var(--ink);font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px;border-bottom:1px solid var(--edge)}
+.tabs button{font:600 14.5px "Inter",sans-serif;min-height:46px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);cursor:pointer;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+button{font:600 14px "Inter",sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--panel)}
+button[aria-pressed=true]{background:var(--accbg);border-color:var(--acc)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+.panel{display:none;margin-top:20px}.panel.on{display:block}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:18px}
+.boxhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px 12px;margin-bottom:12px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid3{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px}
+.mt{margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.v-build{background:var(--goodbg);color:var(--good)}.v-pilot{background:var(--accbg);color:var(--acc)}.v-data{background:var(--warnbg);color:var(--warn)}.v-no{background:var(--badbg);color:var(--bad)}.v-grey{background:var(--greybg);color:var(--grey)}
+tr.uc{cursor:pointer}tr.uc:hover td{background:var(--bg)}
+tr.uc[aria-selected=true] td{background:var(--accbg)}
+tr.uc td:first-child{border-left:3px solid transparent}tr.uc[aria-selected=true] td:first-child{border-left-color:var(--acc)}
+.ctrl label{display:block;font-size:14px;color:var(--mute);margin-top:10px}
+.ctrl output{float:right;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:34px;accent-color:var(--acc)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:-4px}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:14.5px}
+.redflag{border:1.5px solid var(--bad);background:var(--badbg);border-radius:12px;padding:18px}
+.redflag h2{color:var(--bad)}
+.redflag ul,.box ul{margin:8px 0 0;padding-left:20px;font-size:14.5px}
+.redflag li,.box li{margin:5px 0}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.callout{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--accbg);font-size:14.5px}
+/* stepper */
+.samples{display:flex;flex-direction:column;gap:8px}
+.samples button{text-align:left;padding:10px 12px;min-height:56px;line-height:1.35}
+.samples button small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 14px;padding:0;list-style:none}
+.steps li{border:1px solid var(--edge);border-radius:10px;padding:10px;font-size:13px;color:var(--mute);background:var(--bg);position:relative}
+.steps li b{display:block;color:var(--ink);font-size:13.5px}
+.steps li.on{border-color:var(--acc);background:var(--accbg);color:var(--ink)}
+.steps li.done{border-color:var(--good)}
+.steps li.done::after{content:"✓";position:absolute;top:8px;right:10px;color:var(--good);font-weight:800}
+.fields td{font-size:13.5px}
+.fields td q{color:var(--mute);font-style:italic}
+.conf{font-variant-numeric:tabular-nums;font-weight:600}
+.lo{color:var(--bad)}.hi{color:var(--good)}
+.route{margin-top:12px;padding:14px;border-radius:10px;font-size:15px}
+.route.ok{background:var(--goodbg)}.route.legal{background:var(--badbg)}.route.human{background:var(--warnbg)}
+td.run{white-space:nowrap}
+.log{font:12.5px/1.6 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--edge);border-radius:8px;padding:10px 12px;white-space:pre-wrap;margin-top:12px;min-height:44px}
+#spec{margin-top:16px}
+#spec[hidden]{display:none}
+.spec h3{margin:14px 0 4px}
+.spec ol{margin:6px 0 0;padding-left:22px;font-size:14.5px}
+.spec ol li{margin:5px 0}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--edge);border-radius:4px;padding:0 4px}
+/* KPIs */
+.kgroup{border-radius:12px;padding:14px;border:1px solid var(--edge);background:var(--panel)}
+.kgroup>h2{font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kgroup>p{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.kgroup.early{border-style:dashed}
+.kgroup.measured{border:2px solid var(--good)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpis div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.kpis b{display:block;font:700 25px/1.1 "Inter",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpis span{font-size:12.5px;color:var(--mute);display:block}
+.bar{height:8px;border-radius:99px;background:var(--grid);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.mods{display:flex;gap:4px;margin-top:6px}
+.mods span{flex:1;height:8px;border-radius:3px;background:var(--grid)}
+.mods span.d{background:var(--good)}
+.champ{padding:12px 0;border-top:1px solid var(--edge);font-size:14px}
+.champ:first-of-type{border-top:0;padding-top:0}
+.champ .tpl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.champ .tpl span{font-size:12.5px;border:1px solid var(--edge);border-radius:6px;padding:2px 8px;background:var(--bg)}
+footer{border-top:1px solid var(--edge);color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:960px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#decisionBox{margin-top:28px;background:var(--panel,#fff);border:2px solid var(--acc,#333);border-radius:14px;padding:18px}
+#decisionBox h2{margin:0 0 4px}
+#decisionBox .dx-rec{font-size:17px;line-height:1.5;margin:8px 0 14px}
+#decisionBox .dx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#decisionBox h3{font-size:14px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute,#666)}
+#decisionBox ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}
+#decisionBox li{margin:4px 0}
+#decisionBox .dx-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#decisionBox button{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--acc,#333);background:var(--acc,#333);color:var(--panel);cursor:pointer}
+#decisionBox button:focus-visible{outline:3px solid #3d7cf5;outline-offset:2px}
+#decisionBox .dx-note{font-size:13px;color:var(--mute,#666)}
+@media(max-width:820px){#decisionBox .dx-grid{grid-template-columns:minmax(0,1fr)}}
+.flow{display:flex;gap:6px;flex-wrap:wrap}
+.fstep{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:120px;min-height:76px;padding:10px 12px;text-align:left;border-radius:10px;line-height:1.3}
+.fstep b{font-size:20px;font-variant-numeric:tabular-nums}
+.fstep span{font-size:13px;font-weight:500}
+.fstep[aria-pressed=true]{background:var(--panel)}
+.fstep.f-yes{background:var(--accbg);border-color:var(--acc)}
+.fstep.f-later{background:var(--warnbg);border-color:var(--warn)}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--edge)}
+.fstep[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.stepinfo{margin-top:14px;padding-top:14px;border-top:1px solid var(--edge)}
+.fun,.wave{padding:8px 0;border-top:1px solid var(--edge);font-size:14px}
+.fun:first-child,.wave:first-child{border-top:0}
+.funtop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.funtop b{font-variant-numeric:tabular-nums}
+.kv td:first-child{color:var(--mute);width:110px;font-size:13px}
+.kpis.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+svg text{font-family:"Inter",sans-serif}
+@media(max-width:960px){.kpis.four{grid-template-columns:repeat(2,minmax(0,1fr))}.fstep{min-width:calc(50% - 3px)}}
+.seg2{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.acct{padding:12px 0;border-top:1px solid var(--edge)}
+.acct:first-child{border-top:0;padding-top:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tags span{font-size:12.5px;border-radius:6px;padding:2px 8px;background:var(--badbg);color:var(--bad)}
+.callout.bad{background:var(--badbg)}
+.samples small .pill{margin-top:4px}
+</style>
+</head>
+<body>
+<div class="nickbar" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px max(5vw,16px);font-size:14px;border-bottom:1px solid rgba(127,127,127,.25)"><span style="opacity:.75">A demo built by Nicholas Day</span><a href="https://nick.day" style="color:inherit;font-weight:700">See more of my work at nick.day →</a></div>
+<header class="band"><div class="wrap">
+  <p class="eyebrow">Member data operations · working sketch</p>
+  <h1>Every member counted, every dues dollar reconciled</h1>
+  <p class="lede">How I'd run Member Data Operations at SEIU Local 1021: bring every employer file in through one checked pipeline, reconcile dues every month so no revenue goes missing, keep member contact data good enough for organizers to use, and give every department numbers it can trust, with member privacy set as a rule, not an afterthought.</p>
+  <div class="facts"><span>Membership: <b>about 54,000</b> (public figure)</span><span>Everything else on this page: <b>made up</b>, including employer names</span><span>Month shown: <b>November</b></span></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-in" aria-controls="in" aria-selected="true" data-p="in">1. Employer files<small>Ingest, checks, exceptions</small></button>
+    <button role="tab" id="t-dues" aria-controls="dues" aria-selected="false" data-p="dues" tabindex="-1">2. Dues revenue<small>Reconcile and project</small></button>
+    <button role="tab" id="t-dq" aria-controls="dq" aria-selected="false" data-p="dq" tabindex="-1">3. Data quality &amp; the team<small>Standards, BI, ethics</small></button>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+  <!-- TAB 1 -->
+  <section class="panel on" id="in" role="tabpanel" aria-labelledby="t-in">
+    <div class="kpis four">
+      <div><b>42</b><span>Employer files due this month</span></div>
+      <div><b>31</b><span>Loaded clean</span></div>
+      <div><b>9</b><span>Loaded with exceptions to work</span></div>
+      <div><b>2</b><span>Late or failed checks</span></div>
+    </div>
+    <div class="grid3">
+      <div class="box">
+        <h2>This month's files</h2>
+        <p class="note" style="margin:4px 0 10px">Select an employer to see its checks.</p>
+        <div class="samples" id="files"></div>
+      </div>
+      <div class="box">
+        <div class="boxhead"><h2 id="fName"></h2><span class="note" style="margin:0" id="fMeta"></span></div>
+        <div class="tablewrap"><table style="min-width:0"><thead><tr><th>Check</th><th>Result</th><th>Status</th></tr></thead><tbody id="fChecks"></tbody></table></div>
+        <div id="fNext"></div>
+      </div>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="box">
+        <h2>Today vs the pipeline I'd build</h2>
+        <table style="min-width:0;margin-top:10px"><thead><tr><th></th><th>Today</th><th>Target</th></tr></thead><tbody>
+          <tr><td><b>How files arrive</b></td><td>Email attachments in 14 layouts</td><td>Secure upload, one layout per employer, mapped once</td></tr>
+          <tr><td><b>Checks</b></td><td>Someone eyeballs the spreadsheet</td><td>The same 6 checks run on every file, every month</td></tr>
+          <tr><td><b>Loading</b></td><td>Copy and paste into the member database</td><td>Load from a staging table only after checks pass</td></tr>
+          <tr><td><b>Exceptions</b></td><td>Notes in personal inboxes</td><td>One queue, each item owned, with a due date</td></tr>
+          <tr><td><b>Visibility</b></td><td>Ask the one person who knows</td><td>A status board every department can see</td></tr>
+        </tbody></table>
+      </div>
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Pilot: the 3 largest employers</h2><span class="note" style="margin:0">3 months before vs 3 months after, per month</span></div>
+        <table style="min-width:0"><thead><tr><th>Measure</th><th class="n">Before</th><th class="n">After</th></tr></thead><tbody>
+          <tr><td>Staff hours to process their files</td><td class="n">46</td><td class="n hi"><b>9</b></td></tr>
+          <tr><td>Days from file received to loaded</td><td class="n">11</td><td class="n hi"><b>2</b></td></tr>
+          <tr><td>New hires reaching organizers within a week</td><td class="n">38%</td><td class="n hi"><b>94%</b></td></tr>
+          <tr><td>Errors found later by members or stewards</td><td class="n">27</td><td class="n hi"><b>4</b></td></tr>
+        </tbody></table>
+        <p class="note">Before and after, not a controlled test. The new-hire number matters most to the rest of the union: organizers get to new workers while they're still deciding whether to join.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section class="panel" id="dues" role="tabpanel" aria-labelledby="t-dues">
+    <div class="kpis four">
+      <div><b>$5.12M</b><span>Dues expected in November, from authorizations on file</span></div>
+      <div><b>$5.03M</b><span>Dues remitted by employers</span></div>
+      <div><b class="lo">−$90K</b><span>Gap to explain (1.8%)</span></div>
+      <div><b>71%</b><span>Of last quarter's gap recovered</span></div>
+    </div>
+    <div class="grid2">
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Where November's $90K went</h2><span class="note" style="margin:0">Member-by-member match of authorizations to deductions</span></div>
+        <table style="min-width:0"><thead><tr><th>Exception</th><th class="n">Members</th><th class="n">Dues</th><th>Who fixes it</th></tr></thead><tbody>
+          <tr><td><b>Authorized, but nothing deducted</b></td><td class="n">610</td><td class="n">$58K</td><td>Data team sends the employer a list; Labor Relations if it repeats</td></tr>
+          <tr><td><b>Deducted at the wrong rate</b></td><td class="n">420</td><td class="n">$20K</td><td>Data team; mostly raises the employer hasn't applied</td></tr>
+          <tr><td><b>Deducted, but not in our records</b></td><td class="n">95</td><td class="n">$9K</td><td>Data team: usually a new member card not entered yet</td></tr>
+          <tr><td><b>File late</b></td><td class="n">1 employer</td><td class="n">$3K</td><td>Data team follows up; arrives next cycle</td></tr>
+        </tbody></table>
+        <p class="note">The biggest line is fixable. Most of the 610 are members who changed jobs inside the same employer and fell off the deduction list. A monthly check finds them in weeks instead of at the annual audit.</p>
+      </div>
+      <div class="box ctrl">
+        <h2>Dues projection for next year's budget</h2>
+        <label for="pM">Membership change <output id="oM"></output></label><input type="range" id="pM" min="-4" max="5" step="0.5" value="1">
+        <label for="pW">Average raise in contracts (dues follow pay) <output id="oW"></output></label><input type="range" id="pW" min="0" max="6" step="0.5" value="3">
+        <label for="pC">Collection rate <output id="oC"></output></label><input type="range" id="pC" min="95" max="99.5" step="0.1" value="98.2">
+        <div class="kpis" id="projK" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px"></div>
+        <div class="callout" id="projNote"></div>
+      </div>
+    </div>
+    <div class="box tablewrap mt">
+      <div class="boxhead"><h2>Dues by employer, November</h2><span class="note" style="margin:0">8 largest of 42 employers, 68% of dues</span></div>
+      <table style="min-width:640px"><thead><tr><th>Employer</th><th class="n">Expected</th><th class="n">Remitted</th><th class="n">Gap</th><th style="width:28%">Collection rate</th></tr></thead><tbody id="empRows"></tbody></table>
+      <p class="note">Three employers account for nearly half of November's $90K gap. That's where a conversation through Labor Relations pays off first. City of Bayview is reconciled once its file is re-run.</p>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section class="panel" id="dq" role="tabpanel" aria-labelledby="t-dq">
+    <div class="grid2">
+      <div class="box">
+        <div class="boxhead"><h2>Member data quality</h2><span class="note" style="margin:0">Share of active members, target in brackets</span></div>
+        <div id="dqBars"></div>
+        <p class="note">Mobile and email lag because employer files rarely carry them; members give them to stewards and organizers. That makes contact data a joint project with the field, not a data-team job alone.</p>
+      </div>
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Worksites organizers can't reach</h2><span class="note" style="margin:0">Under 60% of members with a working mobile</span></div>
+        <table style="min-width:0"><thead><tr><th>Worksite</th><th class="n">Members</th><th class="n">Mobile on file</th></tr></thead><tbody>
+          <tr><td>Alder County Public Works yard</td><td class="n">310</td><td class="n lo">41%</td></tr>
+          <tr><td>Eastshore USD custodial, night shift</td><td class="n">265</td><td class="n lo">44%</td></tr>
+          <tr><td>Bayview General, environmental services</td><td class="n">190</td><td class="n lo">52%</td></tr>
+          <tr><td>Harbor Transit maintenance</td><td class="n">148</td><td class="n lo">57%</td></tr>
+        </tbody></table>
+        <div class="callout"><b>Contact drive:</b> stewards at these 4 worksites get a printed list of members missing a mobile and a 2-minute update form. A pilot at 2 worksites raised coverage from 46% to 73% in 6 weeks.</div>
+      </div>
+    </div>
+
+    <div class="grid2 mt">
+      <div class="box tablewrap">
+        <div class="boxhead"><h2>Team queues and standards</h2><span class="note" style="margin:0">7 data specialists, last 4 weeks</span></div>
+        <table style="min-width:0"><thead><tr><th>Work</th><th class="n">Items</th><th class="n">Standard</th><th class="n">On time</th></tr></thead><tbody>
+          <tr><td>New member cards entered</td><td class="n">1,240</td><td class="n">5 days</td><td class="n hi">96%</td></tr>
+          <tr><td>Employer file exceptions</td><td class="n">1,125</td><td class="n">10 days</td><td class="n">88%</td></tr>
+          <tr><td>Contact and address updates</td><td class="n">2,310</td><td class="n">3 days</td><td class="n hi">97%</td></tr>
+          <tr><td>Dues questions and refunds</td><td class="n">84</td><td class="n">5 days</td><td class="n lo">71%</td></tr>
+        </tbody></table>
+        <p class="note">Dues questions miss most often because one person knows how to answer them. Two more specialists are being trained so the work doesn't stop when that person is out.</p>
+      </div>
+      <div class="box">
+        <h2>Numbers for every department</h2>
+        <table style="min-width:0;margin-top:10px"><thead><tr><th>Department</th><th>What they get</th></tr></thead><tbody>
+          <tr><td><b>Organizing</b></td><td>New hires and non-members by worksite, weekly, with contact coverage</td></tr>
+          <tr><td><b>Finance</b></td><td>Dues reconciliation and the budget projection, monthly</td></tr>
+          <tr><td><b>Field reps &amp; stewards</b></td><td>Worksite rosters with job class and shift</td></tr>
+          <tr><td><b>Political</b></td><td>Members by district, with no more detail than the program needs</td></tr>
+          <tr><td><b>Leadership</b></td><td>Membership, density and dues trends on one page</td></tr>
+        </tbody></table>
+        <p class="note">Each report is defined once in the BI tool, from the same cleaned tables, so two departments never quote different membership numbers.</p>
+      </div>
+    </div>
+
+    <div class="box mt">
+      <h2>Data ethics: how member data is handled</h2>
+      <div class="grid2" style="gap:8px 24px;margin-top:4px">
+        <ul style="margin:0">
+          <li><b>Members' data is used only for union work.</b> It's never sold, and never shared outside the union except where the law or a contract requires.</li>
+          <li><b>Least access.</b> Each role sees only what its work needs; leaving staff lose access the same day.</li>
+          <li><b>Sensitive fields are kept to the minimum.</b> No more personal detail is stored than dues and representation need.</li>
+        </ul>
+        <ul style="margin:0">
+          <li><b>Every export is logged:</b> who, what, when and why.</li>
+          <li><b>Members can see and correct their own record</b> through their steward or the member center.</li>
+          <li><b>New uses get a check first,</b> including any use of AI tools: no member data goes into an outside tool without approval.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+<section id="decisionBox" aria-labelledby="dxTitle"><h2 id="dxTitle">The decision this page supports</h2><p class="dx-note">For the Head of Operations &amp; Labor Relations</p><p class="dx-rec"><b>Recommendation:</b> Move every employer file onto one checked pipeline over two quarters, starting with the 8 largest employers (68% of dues); reconcile dues member by member every month; and run a contact-data drive with stewards to bring working mobile numbers from 71% to 85%.</p><div class="dx-grid"><div><h3>Evidence on this page</h3><ul><li>In the 3-employer pilot, file processing fell from 46 to 9 staff hours a month, and 94% of new hires reached organizers within a week, up from 38%.</li><li>November&#x27;s $90K dues gap (1.8%) is explained member by member; 610 members were authorized but not deducted.</li><li>Each point of collection rate is worth about $0.6M a year in dues.</li></ul></div><div><h3>Assumptions to check</h3><ul><li>Apart from the membership figure, all employers and numbers here are made up.</li><li>Large employers will agree to a secure upload with a fixed layout; Labor Relations can raise it where they don&#x27;t.</li></ul></div><div><h3>What would change the call</h3><ul><li>If an employer can&#x27;t send a fixed layout, map its layout once and keep it in the pipeline, rather than waiting.</li><li>If less than half of a quarter&#x27;s dues gap is recovered, take the repeat employers to Labor Relations before the next budget cycle.</li></ul></div></div><div class="dx-actions"><button type="button" id="dxCopy">Copy executive summary</button><span class="dx-note">Plain text, ready to paste into an email or a doc.</span></div><textarea id="dxText" hidden>Recommendation for the Head of Operations &amp; Labor Relations: Move every employer file onto one checked pipeline over two quarters, starting with the 8 largest employers (68% of dues); reconcile dues member by member every month; and run a contact-data drive with stewards to bring working mobile numbers from 71% to 85%.
+
+Evidence:
+- In the 3-employer pilot, file processing fell from 46 to 9 staff hours a month, and 94% of new hires reached organizers within a week, up from 38%.
+- November&#x27;s $90K dues gap (1.8%) is explained member by member; 610 members were authorized but not deducted.
+- Each point of collection rate is worth about $0.6M a year in dues.
+
+Assumptions:
+- Apart from the membership figure, all employers and numbers here are made up.
+- Large employers will agree to a secure upload with a fixed layout; Labor Relations can raise it where they don&#x27;t.
+
+What would change the call:
+- If an employer can&#x27;t send a fixed layout, map its layout once and keep it in the pipeline, rather than waiting.
+- If less than half of a quarter&#x27;s dues gap is recovered, take the repeat employers to Labor Relations before the next budget cycle.
+
+Demo: https://demos.nick.day/d/seiu-1021-57302d/</textarea></section>
+</div></main>
+
+<footer class="band"><div class="wrap">Built by Nicholas Day as a demo for SEIU Local 1021. Apart from the public membership figure, all employers, people and numbers are made up. Not affiliated with SEIU. <a href="https://nick.day">nick.day</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* Tab 1: files */
+const P="v-build",W="v-data",F="v-no";
+const FILES=[
+  {n:"Alder County",t:"County · 6,420 members",st:"Loaded, 52 exceptions",pill:W,rows:"6,512 rows",ck:[["Layout matches the mapping","All 24 columns",P],["Members matched to our records","99.2%",P],["New hires found","84, sent to organizers",P],["Separations","37 marked inactive",P],["Dues deducted vs expected","$603,700 vs $608,600 (−0.8%)",W],["Members authorized but not deducted","52",W]],next:"52 members go on the employer's correction list today. 41 of them changed departments in October."},
+  {n:"Eastshore Unified School District",t:"Schools · 4,980 members",st:"Loaded clean",pill:P,rows:"5,040 rows",ck:[["Layout matches the mapping","All 19 columns",P],["Members matched to our records","99.6%",P],["New hires found","61, sent to organizers",P],["Separations","22 marked inactive",P],["Dues deducted vs expected","$471,700 vs $472,100 (−0.1%)",P],["Members authorized but not deducted","4",P]],next:"Nothing to do. The 4 are within the normal range and were checked automatically against new cards."},
+  {n:"City of Bayview",t:"City · 3,210 members",st:"Failed checks, not loaded",pill:F,rows:"3,190 rows",ck:[["Layout matches the mapping","2 columns renamed",F],["Members matched to our records","Not run",F],["New hires found","Not run",F],["Separations","Not run",F],["Dues deducted vs expected","Not run",F],["Members authorized but not deducted","Not run",F]],next:"The city's new payroll system renamed two columns. Nothing loaded, so no bad data got in. The mapping is updated once, with the city's payroll contact, and the file is re-run."},
+  {n:"Bayview General Hospital",t:"Public health care · 2,870 members",st:"Loaded, 130 exceptions",pill:W,rows:"2,955 rows",ck:[["Layout matches the mapping","All 22 columns",P],["Members matched to our records","97.1%",W],["New hires found","118, sent to organizers",P],["Separations","29 marked inactive",P],["Dues deducted vs expected","$254,600 vs $272,100 (−6.4%)",F],["Members authorized but not deducted","130",F]],next:"The biggest gap this month. The hospital's October raises weren't applied to dues, and 130 members are missing. Raised with Labor Relations as well as payroll, because it's the second month in a row."},
+  {n:"Valley Water District",t:"Special district · 32 members",st:"Late",pill:F,rows:"No file yet",ck:[["File received","Due Nov 10, not received",F]],next:"Second reminder sent Nov 14. Its $3K of expected dues rolls into next month's reconciliation."},
+  {n:"Mission Community Clinics",t:"Non-profit · 640 members",st:"Loaded clean",pill:P,rows:"648 rows",ck:[["Layout matches the mapping","All 17 columns",P],["Members matched to our records","99.8%",P],["New hires found","9, sent to organizers",P],["Separations","3 marked inactive",P],["Dues deducted vs expected","$60,700 vs $60,700",P],["Members authorized but not deducted","0",P]],next:"Nothing to do."}
+];
+let fs=0;
+$("files").innerHTML=FILES.map((f,i)=>'<button aria-pressed="'+(i===0)+'" data-i="'+i+'">'+esc(f.n)+'<small>'+esc(f.t)+' · <span class="pill '+f.pill+'">'+esc(f.st)+'</span></small></button>').join("");
+function file(){const f=FILES[fs];$("fName").textContent=f.n;$("fMeta").textContent=f.rows;
+  $("fChecks").innerHTML=f.ck.map(c=>'<tr><td><b>'+esc(c[0])+'</b></td><td>'+esc(c[1])+'</td><td><span class="pill '+c[2]+'">'+(c[2]===P?"Pass":c[2]===W?"Check":"Fail")+'</span></td></tr>').join("");
+  $("fNext").innerHTML='<div class="callout'+(f.pill===F?' bad':'')+'"><b>Next step:</b> '+esc(f.next)+'</div>';
+  $("files").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",i===fs));}
+$("files").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b){fs=+b.dataset.i;file()}});file();
+
+/* Tab 2: projection + employers */
+const BASE={m:54000,d:94.80};
+function proj(){
+  const m=+$("pM").value/100,w=+$("pW").value/100,c=+$("pC").value/100;
+  $("oM").textContent=(m>0?"+":"")+(m*100).toFixed(1)+"%";$("oW").textContent=(w*100).toFixed(1)+"%";$("oC").textContent=(c*100).toFixed(1)+"%";
+  const now=BASE.m*BASE.d*12*0.982/1e6, nxt=BASE.m*(1+m)*BASE.d*(1+w)*12*c/1e6, pt=BASE.m*(1+m)*BASE.d*(1+w)*12*0.01/1e6;
+  $("projK").innerHTML=[["Projected dues next year","$"+nxt.toFixed(1)+"M"],["Change vs this year",(nxt>=now?"+":"−")+"$"+Math.abs(nxt-now).toFixed(1)+"M"]].map(k=>'<div><b>'+k[1]+'</b><span>'+k[0]+'</span></div>').join("");
+  $("projNote").innerHTML="This year: $"+now.toFixed(1)+"M at a 98.2% collection rate. <b>Each point of collection rate is worth about $"+pt.toFixed(2)+"M a year</b>, which is why the monthly reconciliation pays for itself. Raises come from the contract calendar; membership from organizing's plan.";
+}
+["pM","pW","pC"].forEach(id=>$(id).addEventListener("input",proj));proj();
+const EMP=[["Northbay County",748.9,737.1],["Westvale USD",611.5,597.9],["Alder County",608.6,603.7],["Eastshore USD",472.1,471.7],["City of Bayview",304.3,null],["Bayview General Hospital",272.1,254.6],["Coastline County",262.6,259.5],["Bay Superior Court",199.1,198.5]];
+$("empRows").innerHTML=EMP.map(e=>{if(e[2]===null)return '<tr><td><b>'+e[0]+'</b></td><td class="n">$'+e[1].toFixed(1)+'K</td><td class="n">Pending</td><td class="n">—</td><td><span class="pill v-no">File failed checks; re-run</span></td></tr>';const g=e[2]-e[1],r=e[2]/e[1];return '<tr><td><b>'+e[0]+'</b></td><td class="n">$'+e[1].toFixed(1)+'K</td><td class="n">$'+e[2].toFixed(1)+'K</td><td class="n '+(g<-10?"lo":"")+'">'+(g<0?"−$"+Math.abs(g).toFixed(1)+"K":"$0")+'</td><td><span class="conf">'+(r*100).toFixed(1)+'%</span><div class="bar"><i style="width:'+((r-.9)/.1*100)+'%;background:'+(r<.97?"var(--bad)":r<.99?"var(--c3)":"var(--acc)")+'"></i></div></td></tr>'}).join("");
+
+/* Tab 3 */
+const DQ=[["Home address verified",88,90],["Worksite and job class",93,95],["Working mobile number",71,85],["Email address",64,75],["Possible duplicate records",1.9,0.5,true]];
+$("dqBars").innerHTML=DQ.map(d=>{const ok=d[3]?d[1]<=d[2]:d[1]>=d[2];return '<div class="fun"><div class="funtop"><span>'+d[0]+' <span class="note" style="margin:0">('+(d[3]?"under ":"")+d[2]+'%)</span></span><b class="'+(ok?"hi":"lo")+'">'+d[1]+'%</b></div>'+(d[3]?'<span class="note" style="margin:2px 0 0;display:block">1,030 records; merged weekly after a person confirms each pair</span>':'<div class="bar"><i style="width:'+d[1]+'%;background:'+(ok?"var(--acc)":"var(--c3)")+'"></i></div>')+'</div>'}).join("");
+
+/* tabs */
+const tabs=[...document.querySelectorAll(".tabs button")];
+function show(b){tabs.forEach(x=>{const on=x===b;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1});document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p))}
+tabs.forEach((b,i)=>{b.addEventListener("click",()=>show(b));b.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];show(n);n.focus()}})});
+}
+</script>
+<script>(function(){var b=document.getElementById("dxCopy"),t=document.getElementById("dxText");if(!b)return;b.addEventListener("click",function(){var v=t.value;var show=function(){t.hidden=false;t.style.cssText="width:100%;margin-top:10px;font:13px/1.5 ui-monospace,monospace";t.rows=12;t.focus();t.select();done("Text shown below: copy it")};var done=function(m){b.textContent=m;setTimeout(function(){b.textContent="Copy executive summary"},1800)};if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){done("Copied")},function(){show()})}else{show()}});})();</script>
+</body>
+</html>
